@@ -1,0 +1,4 @@
+__pycache__/
+*.wav
+build/*
+!build/serum-essai.dsk
