@@ -8,9 +8,9 @@ La technique est connue pour rejouer des sons enregistrés. Ici, le Z80 **calcul
 
 ## Une onde à la longueur de la note
 
-Une onde fait M points, 40 à 119 dans la maquette (24 au minimum). Elle contient un nombre entier de périodes de la note, et tourne en boucle.
+Une onde fait 20 à 127 points. Elle contient un nombre entier de périodes de la note, et tourne en boucle.
 
-- **Justesse :** au pire 9,5 centièmes de demi-ton d'écart, du do 36 au do 96 du clavier MIDI. Pour les notes graves, et pour tomber plus juste sur certaines autres, chaque point est joué deux fois.
+- **Justesse :** 4 centièmes de demi-ton d'écart en moyenne, 12,5 au pire, molette et vibrato compris. En dessous de la note MIDI 50 (un ré grave), les points sont deux fois moins nombreux : 7 812 par seconde.
 - **Pas de souffle :** la même onde se répète à l'identique, donc les erreurs d'arrondi tombent sur les harmoniques de la note, pas à côté.
 
 Pendant qu'une onde joue, la suivante se calcule. Elle prend sa place à la fin d'un cycle, sans saut.
@@ -23,14 +23,21 @@ oscillateur A ─┐
 oscillateur B ─┘
 ```
 
-- **Oscillateurs :** chacun lit une image de 256 points. Une table d'ondes contient 32 images qui se fondent l'une dans l'autre ; changer d'image pendant la note fait évoluer le timbre.
-- **Saturation :** une table de 256 valeurs.
-- **Filtre :** un passe-bas à deux intégrateurs. Pour chaque point : `bas += f × bande`, `haut = entrée − bas − q × bande`, `bande += f × haut`. Les multiplications sont des tables : 31 coupures (plus « ouvert ») et 15 résonances (plus « aucune »).
+- **Oscillateurs :** chacun lit une image de 256 points, parmi les 128 des deux banques d'ondes. Changer d'image pendant la note fait évoluer le timbre.
+- **Saturation :** une table de 256 valeurs, quatre formes au choix.
+- **Filtre :** passe-bas ou passe-bande, à deux intégrateurs. Pour chaque point : `bas += f × bande`, `haut = entrée − bas − q × bande`, `bande += f × haut`. Les multiplications sont des tables : 31 coupures (plus « ouvert ») et 15 résonances (plus « aucune »).
+- **Le frein du filtre :** le calcul tient sur 8 bits et ne doit jamais déborder. Quand la résonance devient forte, l'amortissement augmente, comme avec les diodes d'un filtre analogique.
 - **Sortie :** le volume le plus proche parmi les 16, qui ne sont pas régulièrement espacés. L'erreur est ajoutée au point suivant.
+
+## Ce qui fait vivre une note
+
+Entre deux ondes, le CPC avance d'un pas les deux enveloppes, le LFO, le vibrato, le glissé et les modulations. Un pas dure 9 à 29 ms selon la note ; les vitesses en tiennent compte, pour que tout aille à la même allure sur tout le clavier.
+
+Un son tient en une cinquantaine de réglages : voir [tools/sons.py](../tools/sons.py).
 
 ## Le noyau : un point toutes les 64 µs
 
-Le CPC exécute une instruction simple par microseconde (1 NOP). Envoyer un point prend 25 NOP, dans l'autre jeu de registres :
+Le CPC exécute une instruction simple par microseconde (1 NOP). Envoyer un point prend 24 NOP, dans l'autre jeu de registres :
 
 ```
 exx
@@ -38,7 +45,6 @@ ld l,(hl)        ; le point suivant (liste chaînée)
 inc h
 ld a,(hl)        ; son niveau
 dec h
-sub e            ; l'atténuation ; un résultat négatif donne le silence
 ld b,#F4
 out (c),a        ; le niveau vers la puce
 ld b,#F6
@@ -47,50 +53,59 @@ out (c),0
 exx
 ```
 
-Il reste 39 NOP pour calculer. `tools/gen_moteur.py` coupe donc tout le programme en morceaux de 39 NOP exactement et glisse le noyau entre eux.
+Un niveau négatif met à 1 le bit 4 du registre de volume : la puce prend alors le volume de son enveloppe, arrêtée à zéro. Le silence ne coûte donc aucun test.
 
-**Écrire aux autres voies de la puce** (sous-basse, batterie) ou lire le clavier dépasse un peu ces 39 NOP. Le point suivant part alors avec 3 µs de retard (15 pour le clavier). Une première version sautait ce point : le défaut n'était que 20 dB sous le son « Voix », il est maintenant à 39 dB.
+Il reste 40 NOP pour tout le reste. `tools/tranches.py` découpe le programme : il glisse le noyau entre les instructions et complète chaque chemin, pour que le point parte toujours à l'heure. Les 7 100 lignes de `src/moteur.asm` sont écrites ainsi, par un programme.
 
-**La touche S** fait écrire le noyau à l'adresse `#E6xx` au lieu de `#F6xx`. Le CPC reconnaît alors à la fois la puce et la prise imprimante : une impulsion sort sur STROBE sans coûter un seul NOP. Dans la boucle du filtre, le noyau peut lire un bit sur BUSY à chaque point calculé.
+**Écrire aux autres voies de la puce ou lire le clavier du CPC** dépasse un peu ces 40 NOP. Le point suivant part alors avec 2 µs de retard (14 pour le clavier). Le bruit ajouté est 33 dB sous le son, ou moins.
 
-## Une ligne de partition
+## Le départ d'une note
 
-La partition donne tous les réglages, 32 fois par seconde. Une ligne dure toujours 488 tranches de 64 µs, soit 31,2 ms :
+Une note qui arrive interrompt le calcul en cours. Sa première onde se calcule à mi-cadence : le filtre finit un point pendant que la puce en joue un, donc **la note part dès le premier point calculé**. À partir de la note 50, la deuxième onde prend le relais à pleine cadence, au même endroit du cycle.
 
-| Travail | Tranches |
+Depuis le silence, en simulation :
+
+| Note (numéro MIDI) | Temps moyen avant le premier point |
 |---|---|
-| réglages, 7 écritures dans la puce, clavier | 42 |
-| attente, pour garder le tempo | le reste |
-| oscillateurs et saturation | 1 par point |
-| filtre et sortie | 2 par point |
-| dessin de l'onde à l'écran | 80 |
+| 36 | 15,5 ms |
+| 48 | 11,5 ms |
+| 60 | 9,6 ms |
+| 72 | 8,9 ms |
+| 90 | 10,2 ms |
 
-Sans l'attente ni le dessin, une onde prend 7 à 26 ms selon la note. C'est ce qui fixera le temps de réponse au clavier MIDI.
+## L'écran et le clavier du CPC
+
+Après chaque onde, une vingtaine de tranches servent à l'écran : une colonne des modulations, puis une seule tâche (une touche du piano, un morceau de la liste, ou douze tirets d'une courbe). Trois lignes du clavier du CPC sont lues au passage.
 
 ## La mémoire
 
 | Adresse | Contenu |
 |---|---|
-| `#0100-#0FFF` | le moteur |
-| `#1000-#35FF` | la partition du son en cours, 256 lignes de 38 octets |
-| `#3600-#7FFF` | le menu, les textes, les six sons compressés |
-| `#8000-#96FF` | tables q du filtre, sortie, saturation, l'onde qui joue |
+| `#0000-#1FFF` | le moteur, première partie, et ses variables |
+| `#2000-#3BFF` | niveaux de sortie, saturations |
+| `#3C00-#3EFF` | la liste chaînée, les deux ondes, l'onde avant le filtre |
+| `#4000-#7FFF` | la fenêtre des banques |
+| `#8000-#90FF` | tables q du filtre, contrôle des messages |
+| `#9100-#94FF` | les seize sons |
+| `#9500-#A3FF` | le moteur, deuxième partie |
+| `#A400-#B3FF` | tables de l'écran |
+| `#B400-#BFFF` | tracé des courbes, pile |
 | banque 4 | ondes : sinus, triangle, scie, carré, impulsion, puis modulation de fréquence |
-| banque 5 | tables f du filtre, calculées au démarrage |
-| banque 6 | ondes : voyelles, scies douces, accord |
+| banque 5 | tables f du filtre |
+| banque 6 | ondes : voyelles, scies douces, quinte, accord, orgue, cloches |
+| banque 7 | enveloppes, LFO, hauteurs, résonances |
 
-Pendant le jeu, `#4000-#7FFF` montre les banques : le moteur doit donc rester en dessous.
+Les interruptions sont coupées et les ROM absentes : le moteur a toute la machine. ESC la rend en redémarrant le CPC.
 
 ## Ce qui est vérifié
 
-- **Contre un modèle en Python** (`tools/modele.py`) : 2 600 ondes calculées par le Z80 simulé, deux tours complets de chaque son, toutes identiques. Chaque point joué est le bon, et aucun n'est sauté.
-- **Dans Caprice32, avec les ROM d'origine :** 318 277 écritures dans la puce comparées à celles du simulateur, mêmes valeurs et mêmes instants, avec et sans STROBE.
-- **Lecture des bits sur BUSY**, avec un Pro Micro simulé : 100 374 bits, aucune erreur.
-
-Ce ne sont que des simulations. Seul un vrai CPC dira si la puce, le haut-parleur et la prise imprimante se comportent pareil.
+- **Contre un modèle en Python** (`tools/modele.py`) : chaque onde calculée par le Z80 simulé est identique, point par point, et aucun point n'est sauté.
+- **Justesse** de toutes les notes de 21 à 108 : 10 centièmes de demi-ton d'écart au pire.
+- **Dans Caprice32, avec les ROM d'origine :** la vraie disquette, jouée au hasard, donne exactement les mêmes écritures dans la puce que le simulateur, à la microseconde près. Les touches du CPC et ESC y marchent aussi.
+- **Sur un vrai CPC 6128 :** la première version du moteur, avec des démos calculées d'avance ([essai n° 1](essai-1/README.md)). La version jouée en direct reste à essayer.
 
 ## Ses limites
 
 - Une seule note à la fois. Un accord doit être rangé dans la table d'ondes, avec des intervalles fixes.
 - 16 niveaux de volume : un peu de grain, surtout sur les sons doux.
-- Rien au-dessus de 7,8 kHz. C'est 3,9 kHz quand chaque point est joué deux fois : dans la maquette, les sons Acide, Wobble et Accords.
+- Rien au-dessus de 7,8 kHz, et de 3,9 kHz pour les notes graves.

@@ -1,81 +1,47 @@
-"""vues.py : les écrans du programme, tels que le CPC simulé les affiche.
+"""vues.py : l'écran du synthé en plein jeu, photographié dans le CPC simulé.
 
-    python tools/vues.py <dossier> [numéro du son, 0 = menu]...
+Le programme est lu sur la disquette (build/serum.dsk) ; on y joue une phrase et
+on garde la dernière note enfoncée.
+
+    RASM=... python tools/vues.py <dossier> [numéro du son]...     (après build.sh)
 """
 import os
-import struct
 import sys
-import zlib
+from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from test_serum import allumer, frapper  # noqa: E402
+import banc  # noqa: E402
+import dessin as D  # noqa: E402
+import sons as S  # noqa: E402
+import test_disque  # noqa: E402
 
-NIV = (0, 128, 255)
-# numéro du Gate Array -> couleur du firmware (0 à 26)
-GA = {0x54: 0, 0x44: 1, 0x55: 2, 0x5C: 3, 0x58: 4, 0x5D: 5, 0x4C: 6, 0x45: 7, 0x4D: 8, 0x56: 9, 0x46: 10, 0x57: 11,
-      0x5E: 12, 0x40: 13, 0x5F: 14, 0x4E: 15, 0x47: 16, 0x4F: 17, 0x52: 18, 0x42: 19, 0x53: 20, 0x5A: 21, 0x59: 22,
-      0x5B: 23, 0x4A: 24, 0x43: 25, 0x4B: 26}
-
-
-def rvb(n):
-    """Couleur du firmware -> (rouge, vert, bleu)."""
-    return NIV[n // 3 % 3], NIV[n // 9], NIV[n % 3]
+MS = 1000
+DOCS = 1, 3, 9, 12                                     # les sons montrés dans la documentation
+GRAVES = 1, 2, 3, 4                                    # les basses se jouent une ou deux octaves plus bas
 
 
-def encres(cpc):
-    """Les encres et la bordure (16), d'après les écritures dans le Gate Array."""
-    e, choix = {}, 0
-    for _, v in cpc.gate_array:
-        if v & 0xC0 == 0:
-            choix = 16 if v & 0x10 else v & 15
-        elif v & 0xC0 == 0x40:
-            e[choix] = GA[v]
-    return e
-
-
-def points(cpc):
-    """L'écran mode 1 : 200 lignes de 320 encres."""
-    L = []
-    for y in range(200):
-        a = 0xC000 + y // 8 * 80 + y % 8 * 0x800
-        r = []
-        for b in cpc.peek(a, 80):
-            r += [(b >> 7 - k & 1) | (b >> 3 - k & 1) << 1 for k in range(4)]
-        L.append(r)
-    return L
-
-
-def png(chemin, L, pal, sx=2, sy=2, bord=16):
-    """Écrit l'image, avec sa bordure."""
-    f = bytes(rvb(pal[16]))
-    larg = (len(L[0]) + 2 * bord) * sx
-    vide = b"\0" + f * larg
-    raw = vide * bord * sy
-    for r in L:
-        d = b"".join(bytes(rvb(pal[p])) * sx for p in r)
-        raw += (b"\0" + f * bord * sx + d + f * bord * sx) * sy
-    raw += vide * bord * sy
-
-    def bloc(t, d):
-        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
-    with open(chemin, "wb") as fic:
-        fic.write(b"\x89PNG\r\n\x1a\n" + bloc(b"IHDR", struct.pack(">IIBBBBB", larg, (len(L) + 2 * bord) * sy, 8, 2, 0, 0, 0))
-                  + bloc(b"IDAT", zlib.compress(raw, 9)) + bloc(b"IEND", b""))
-
-
-def main():
-    dossier, sons = sys.argv[1], [int(x) for x in sys.argv[2:]] or range(7)
-    for n in sons:
-        cpc = allumer()
-        cpc.run_until("ATTEND")
-        if n:
-            frapper(cpc, n, "MOTEUR" if n > 1 else "JOUE_PUCE")
-            for _ in range(60):                        # deux secondes de musique
-                cpc.step()
-                cpc.run_until("M_LIGNE" if n > 1 else "JP_1")
-        png(os.path.join(dossier, "ecran%d.png" % n), points(cpc), encres(cpc))
-        print("ecran%d.png" % n)
+def vue(numero, dossier):
+    """Une image : le son choisi, une petite phrase, la dernière note tenue."""
+    code = banc.assembler()
+    c = test_disque.charger()
+    test_disque.demarrer(c, code[1]["MOTEUR"])
+    b = banc.Banc(code, cpc=c)
+    b.jouer(c.t + 60 * MS)
+    b.pm.reglage(c.t, 2, numero - 1)
+    b.jouer(c.t + 60 * MS)
+    base = 36 if numero in GRAVES else 60
+    tenu = dict(S.DEFAUT, **S.SONS[numero - 1])["amp"][2] < 24          # (sinon le son s'éteint : photo plus tôt)
+    for n, duree in ((base, 700), (base + 7, 250), (base + 10, 900 if tenu else 330)):
+        b.pm.note(c.t, n, 110)
+        b.jouer(c.t + duree * MS)
+    assert not b.erreurs, b.erreurs[:3]
+    chemin = os.path.join(dossier, "son%02d.png" % numero)
+    D.png(chemin, D.points(c.peek(0xC000, 0x4000)))
+    return "%s : %s" % (chemin, S.SONS[numero - 1]["nom"])
 
 
 if __name__ == "__main__":
-    main()
+    dossier, numeros = sys.argv[1], [int(x) for x in sys.argv[2:]] or DOCS
+    with Pool(min(8, len(numeros))) as p:
+        for l in p.starmap(vue, [(n, dossier) for n in numeros], chunksize=1):
+            print("OK   ", l)

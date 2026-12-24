@@ -3,6 +3,7 @@
     image     l'écran entier, point par point, contre un dessin refait en Python
               à partir des réglages en mémoire : rien d'oublié, rien en trop
     courbes   chaque tiret à la bonne hauteur : oscillateurs, filtre, onde de sortie
+    repos     au silence aussi, les cadres montrent le son choisi
     touches   les 32 touches de notes, les flèches, ESPACE, ESC
 
 La cadence du son est vérifiée dans chaque essai.
@@ -135,6 +136,29 @@ def image(graine):
     verifier(b)
     assert n > 20, n
     return "%d images identiques, %d ondes" % (n, len(b.ondes))
+
+
+def repos():
+    """Un son choisi au silence, sans jouer : ses propres images et son filtre s'affichent."""
+    b, vus = preparer(), set()
+    for i in [0] + random.Random(1).sample(range(1, 16), 15) + [0]:
+        b.pm.reglage(b.c.t, 2, i)
+        attendre(b, 130)
+        assert b.v("aff_son") == i and b.v("muet") and not b.ondes
+        r = dict(zip(S.CHAMPS, S.bloc(S.SONS[i])))
+        for o, base, old in (("a", E.BASE_A, E.OLD_A), ("b", E.BASE_B, E.OLD_B)):
+            image_o = b.c.bank_peek(r["banque"] & 7, r[o + "page"] + r[o + "base"] // 2 << 8, 256)
+            for x, a in enumerate(mots(b, old, 24)):
+                v = image_o[11 * x] - 256 * (image_o[11 * x] > 127)
+                assert abs(hauteur_de(a, base, x, 13) - (max(-63, min(63, v)) + 63) / 126 * 12) <= .51, (S.SONS[i]["nom"], o, x)
+        vu = [hauteur_de(a, E.BASE_F, x, 13) for x, a in enumerate(mots(b, E.OLD_F, 24))]
+        x = 2 ** ((2 * np.arange(24) - .75 * (r["coupe"] & 0xFE)) / 1.5 * 5.95 / (O.NF - 2))
+        q = b.c.mem[b.sym["M_FLQ"] + 1] & 15
+        ecart = np.abs(np.array(vu) - np.clip(7 - 10 * np.log10((1 - x * x) ** 2 + (O.amort(q) * x) ** 2) / 3.6, 0, 12))
+        assert len(set(vu)) == 1 if q == 15 else np.median(ecart) < .6 and ecart.max() < 2.6, (S.SONS[i]["nom"], q, vu)
+        vus.add(i)
+    verifier(b)
+    return "%d sons montrés avant la première note" % len(vus)
 
 
 def hauteur_de(a, base, x, n):
@@ -289,7 +313,7 @@ def quitter():
     return "%.0f ms, puce muette" % ((c.t - t) / MS)
 
 
-ESSAIS = dict([("image %d" % k, lambda k=k: image(k)) for k in range(6)] + [("courbes %d" % k, lambda k=k: courbes(k)) for k in range(12)]
+ESSAIS = dict([("repos", repos)] + [("image %d" % k, lambda k=k: image(k)) for k in range(6)] + [("courbes %d" % k, lambda k=k: courbes(k)) for k in range(12)]
               + [("modulations", modulations), ("touches sans MIDI", lambda: touches(False)), ("touches avec MIDI", lambda: touches(True)),
                  ("commandes", commandes), ("quitter", quitter)])
 

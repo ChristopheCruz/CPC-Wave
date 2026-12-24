@@ -3,7 +3,7 @@
 Le CPC de cet essai fait ce que fait le programme : il regarde BUSY toutes les
 0,13 ms pendant ses calculs, demande une fois par ligne s'il y a du nouveau, et
 vient tout de suite quand la ligne tombe.  Ici ses temps sont tirés au hasard.
-(L'essai avec le vrai programme du CPC : tools/test_serum.py.)
+(L'essai avec le vrai programme du CPC : tools/test_ensemble.py.)
 
     AVR8JS=... PROMICRO_HEX=... python tools/test_liaison.py
 """

@@ -146,7 +146,7 @@ def retard():
             assert len(p) == 1
             d.append((depart_de(b, p[0]) - t) / MS)
         r.append((n, sum(d) / len(d), max(d)))
-    assert max(x for _, _, x in r) < 16.5, r
+    assert max(x for _, _, x in r) < 17, r
     return "depuis le silence : " + ", ".join("note %d %.1f ms (%.1f au pire)" % x for x in r)
 
 

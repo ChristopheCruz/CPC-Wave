@@ -1,6 +1,6 @@
 """lz.py : la compression des images et des partitions (repris de CPC-MIDI).
 
-Jetons, décompressés par src/bas.asm (delz) et src/loader.asm (ld_unlz) :
+Jetons, décompressés par src/serum.asm (delz) et src/loader.asm (ld_unlz) :
     c = 0 à 127    : c + 1 octets bruts suivent
     c = 128 à 255  : copie de c - 125 octets (3 à 130), pris d octets en arrière
                      dans ce qui est déjà écrit (d : 2 octets, poids faible d'abord)

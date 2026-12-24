@@ -225,12 +225,19 @@ def son_nouveau():
           .appel m_reglages
           ld a,(s_brp) : ld d,a : ld c,6
           .appel m_ay
+          ld a,(s_abase) : srl a : ld hl,s_apage : add a,(hl) : ld (m_fa1+1),a      ; au silence rien ne se calcule :
+          ld a,(s_bbase) : srl a : ld hl,s_bpage : add a,(hl) : ld (m_fb1+1),a      ;   de quoi montrer ce son
+          ld a,(s_coupe) : ld hl,dcad : add a,(hl) : ld b,63
+          .min b
+          or #%02X : ld l,a : ld h,#%02X : ld b,(hl)
+          ld a,b : and #FE : add a,#40 : ld (m_fl2+1),a
+          srl b : ld hl,(reson_p) : ld a,l : add a,b : ld l,a : ld a,(hl) : ld (m_flq+1),a
           ld a,(porte) : or a
           .court nz                     ; une note est tenue : elle repart avec ce son
             ld a,1 : ld (neuve),a
           .fin
         .fin
-    """ % (NB_SONS - 1, SONS, CHAMPS[0], "\n".join(["ldi"] * LG), FORME0, LFO0)
+    """ % (NB_SONS - 1, SONS, CHAMPS[0], "\n".join(["ldi"] * LG), FORME0, LFO0, COUPURE, DIVERS)
 
 
 def note_neuve():

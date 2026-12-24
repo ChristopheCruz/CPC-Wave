@@ -3,62 +3,69 @@
 Un synthé à tables d'ondes pour l'Amstrad CPC 6128, joué au clavier MIDI.
 Projet en cours ; « CPC-SERUM » est un nom de travail.
 
-![L'image de chargement](docs/img/chargement.png)
+![Le son Wobble en plein jeu](docs/img/son03.png)
 
 ## Où en est-on
 
-**Une disquette d'essai est prête** : six sons à écouter sur un vrai CPC 6128, sans rien brancher.
+- **Le moteur sonore marche sur un vrai CPC 6128.** Essai n° 1, le 24 décembre 2026 : six démos, le même son que dans la simulation ([mesures](docs/essai-1/README.md)).
+- **Le synthé se joue au clavier MIDI**, à travers le Pro Micro de [CPC-MIDI](https://github.com/ChristopheCruz/CPC-MIDI), ou avec les touches du CPC. Cette version réussit tous ses essais en simulation, mais **elle n'a pas encore tourné sur un vrai CPC** : c'est l'[essai n° 2](docs/essai.md).
 
-1. Mets [build/serum-essai.dsk](build/serum-essai.dsk) sur ta disquette ou ta clé Gotek.
-2. Tape `RUN"SERUM`.
-3. Suis la [fiche d'essai](docs/essai.md) : elle dit quoi écouter.
+## Jouer
 
-Le programme passe tous les essais dans deux simulations indépendantes, dont une avec les ROM d'origine. **Il n'a pas encore tourné sur un vrai CPC.**
+1. Mets le programme [promicro/promicro.ino](promicro/promicro.ino) dans le Pro Micro, une seule fois. MIDITEST continue de marcher avec lui.
+2. Mets [build/serum.dsk](build/serum.dsk) sur ta disquette ou ta clé Gotek.
+3. Tape `RUN"SERUM`.
 
-| Touche | Son | Ce que c'est |
-|---|---|---|
-| 1 | Aujourd'hui | la puce seule : un carré, comme dans MIDITEST |
-| 2 | Acide | la même mélodie avec le nouveau moteur : un filtre résonant qui s'ouvre à chaque note |
-| 3 | Wobble | un LFO ouvre et ferme le filtre et fait défiler la table d'ondes |
-| 4 | Voix | la table d'ondes passe de a à é, i, o, ou |
-| 5 | Unisson | deux scies un peu décalées, en arpège |
-| 6 | Accords | un accord majeur contenu dans une seule onde |
+Tout est expliqué dans le [mode d'emploi](docs/jouer.md) : mise à jour du Pro Micro, molettes, touches du CPC, les seize sons.
 
-![Le son 2 pendant qu'il joue](docs/img/ecran2.png)
+## Ce que sait faire le synthé
 
-## Ce que sait faire le moteur
+- **Une note à la fois, mais riche :** deux oscillateurs à tables d'ondes, une saturation, un filtre résonant, deux enveloppes, un LFO, plus une sous-basse et un souffle sur les deux autres voies de la puce.
+- **Seize sons :** basses, solos, voix, cordes, nappe, orgue, cloche, accord, flûte.
+- **Il répond vite :** une douzaine de millisecondes entre la touche et le son, moins de 18 neuf fois sur dix (en simulation, avec le vrai programme du Pro Micro).
+- **L'écran vit pendant le jeu :** les ondes, le filtre, les enveloppes, le LFO et la sortie, tels qu'ils sont calculés.
 
-- Une note à la fois : deux oscillateurs à tables d'ondes, une saturation, un filtre passe-bas résonant.
-- Il calcule l'onde pendant qu'elle joue, 15 625 points par seconde, et la renouvelle 32 fois par seconde.
-- Il laisse libres les deux autres voies de la puce : une sous-basse et une batterie.
+Tout est calculé par le Z80 pendant que tu joues : 15 625 points par seconde envoyés à la puce, sans un trou.
 
-Le détail est dans [docs/moteur.md](docs/moteur.md).
+## En savoir plus
 
-Dans cette maquette, les notes, les enveloppes et le LFO sont calculés d'avance sur le PC et rangés dans une partition. Le moteur, lui, tourne entièrement sur le CPC.
+| Document | Contenu |
+|---|---|
+| [docs/jouer.md](docs/jouer.md) | le mode d'emploi |
+| [docs/essai.md](docs/essai.md) | la fiche de l'essai n° 2 |
+| [docs/moteur.md](docs/moteur.md) | comment le CPC calcule le son |
+| [docs/liaison.md](docs/liaison.md) | comment les notes arrivent du Pro Micro |
+| [docs/essai-1](docs/essai-1/README.md) | le premier essai sur un vrai CPC |
 
 ## Les étapes
 
-1. **La disquette d'essai**, à écouter sur le vrai CPC.
-2. Jouer au clavier MIDI, à travers le Pro Micro de [CPC-MIDI](https://github.com/ChristopheCruz/CPC-MIDI). Le CPC demandera les bits un par un avec le fil STROBE.
-3. Les enveloppes, le LFO et les molettes calculés par le CPC.
-4. L'écran du synthé : réglages, et sons enregistrés sur disquette.
-5. Un mode accords, avec plusieurs notes à la fois.
-6. Un vrai nom, puis la publication en français, en anglais et en espagnol.
+1. ~~La disquette d'essai, à écouter sur le vrai CPC.~~
+2. Jouer au clavier MIDI : **à essayer sur le vrai CPC**.
+3. Modifier les sons à l'écran et les enregistrer sur disquette.
+4. Un mode accords, avec plusieurs notes à la fois.
+5. Un vrai nom, puis la publication en français, en anglais et en espagnol.
 
 ## Fabriquer la disquette
 
-Il faut [RASM](https://github.com/EdouardBERGE/rasm), Python avec `numpy`, et le projet CPC-DISK dans le dossier voisin.
+Il faut [RASM](https://github.com/EdouardBERGE/rasm), Python avec `numpy` et `z80`, et le projet CPC-DISK dans le dossier voisin.
 
 ```
 RASM=/chemin/rasm PYTHON=python3 ./build.sh        (Linux, ou WSL sous Windows)
 ```
 
-Les essais demandent aussi `pip install z80` :
+Les essais, tous en simulation :
 
 ```
-python tools/test_serum.py --lignes 520            le programme entier, comparé au modèle
-python tools/test_disque.py                        la disquette, de RUN"SERUM au menu
+python tools/test_moteur.py        les notes, les réglages, les seize sons, comparés à un modèle
+python tools/test_ecran.py         l'écran point par point, les touches du CPC
+python tools/test_filtre.py        le filtre ne déborde jamais
+python tools/test_tranches.py      le découpage du programme en tranches de 64 µs
+python tools/test_disque.py        la disquette, de RUN"SERUM aux premières notes
+python tools/test_liaison.py       le programme du Pro Micro, dans une puce simulée
+python tools/test_ensemble.py      toute la chaîne : octets MIDI, Pro Micro, disquette, CPC
 ```
+
+Les deux derniers demandent aussi `node` et `avr8js` (`npm install avr8js`, puis `AVR8JS` = son dossier).
 
 ## Crédits
 

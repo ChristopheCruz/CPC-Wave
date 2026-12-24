@@ -19,6 +19,7 @@ Unités
     vamp       ce que la force de frappe enlève au volume (63 : beaucoup)
     vol        dB à enlever, pour que tous les sons se valent
     gliss      millisecondes par demi-ton, quand deux notes se chevauchent
+    legato     1 : dans ce cas les enveloppes ne repartent pas (pour les sons qui tiennent)
 """
 import courbes as K
 from ondes import ACCORD, CLOCHE, DEUX, FM, ORGUE, RACINE, SCIE, SCIES, SCIES_INV, TROIS
@@ -91,7 +92,7 @@ def fixe(i):
 
 SONS = [
     dict(nom="Acide", a=fixe(SCIE), b=fixe(SCIE), q=12, gain=MOYEN, coupure=8, c_env=13, c_vel=4, c_mol=8, suivi=.3,
-         amp=(1, 1500, 48, 40), env2=(1, 260, 0, 100), sub=8, legato=1, gliss=8, vamp=16),
+         amp=(1, 1500, 48, 40), env2=(1, 260, 0, 100), sub=8, gliss=8, vamp=16),
     dict(nom="Basse FM", a=(FM, FM + 3, FM + 28), b=(FM, FM + 2, FM + 20), bsuit=1, p_env=20, p_suivi=-.5, q=1, gain=MOYEN, coupure=19, c_env=4,
          c_vel=5, c_mol=6, suivi=.5, amp=(1, 900, 30, 60), env2=(1, 200, 6, 80), sub=9, vamp=24),
     dict(nom="Wobble", a=(FM + 3, FM + 17, FM + 30), b=fixe(SCIE), derive=.35, p_lfo=13, q=10, gain=MOYEN, vol=2.25, forme=DOUCE, coupure=10, c_lfo=8,
