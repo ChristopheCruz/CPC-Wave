@@ -199,6 +199,7 @@ class CPC:
         self.keys = set()                     # touches enfoncées
         self.frame = 0
         self.strict = []                      # zones à durées vérifiées
+        self.firmware = True                  # False : le programme a pris sa place en mémoire
         self.ay = [0] * 16                    # registres de l'AY
         self.ay_sel = 0
         self.ay_writes = []                   # (instant, registre, valeur)
@@ -382,7 +383,7 @@ class CPC:
     def step(self):
         m = self.m
         pc = m.pc
-        if pc in FW:
+        if pc in FW and self.firmware:
             self._firmware(FW[pc])
             return
         op = self.mem[pc]

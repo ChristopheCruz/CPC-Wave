@@ -120,30 +120,34 @@ def depart_de(b, r):
 
 # --- les essais ---------------------------------------------------------------------------
 def silence():
-    """Rien à jouer : la puce reçoit un point constant, le CPC demande sans cesse."""
-    b = preparer()
-    n0 = b.pm.impulsions
+    """Rien à jouer : la puce reçoit un point constant, le CPC regarde BUSY sans cesse."""
+    b, regards = preparer(), []
+    b.c.ligne_busy = lambda t: regards.append(t) or b.pm.busy(t + 2)
     b.jouer(b.c.t + 200 * MS)
     assert not b.ondes and not b.cadence() and {v & 0x10 for _, _, v in b.points} == {0x10}
-    cadence = (b.pm.impulsions - n0) / 200
-    assert cadence > 1.5, cadence
-    return "%.1f demandes par milliseconde" % cadence
+    trou = max(y - x for x, y in zip(regards, regards[1:])) / MS
+    assert trou < 1.6 and len(regards) > 200, (trou, len(regards))
+    return "un regard sur BUSY toutes les %.1f ms au plus" % trou
 
 
 def retard():
-    """Le temps entre la demande du Pro Micro et le premier point de la note."""
-    r = []
+    """Le temps entre la demande du Pro Micro et le premier point de la note, à cinq instants."""
+    r, code = [], banc.assembler()
     for n in (36, 48, 60, 72, 90):
-        b = preparer({}, silence=(20 + n * .013) * MS)
-        t = b.c.t + 37
-        b.pm.note(t, n, 100)
-        b.jouer(t + 60 * MS)
-        verifier(b)
-        p = premieres(b)
-        assert len(p) == 1
-        r.append((n, (depart_de(b, p[0]) - t) / MS))
-    assert max(x for _, x in r) < 15, r
-    return "depuis le silence : " + ", ".join("note %d %.1f ms" % x for x in r)
+        d = []
+        for k in range(5):
+            b = banc.Banc(code, sons=[FRANCHE])
+            b.jouer((20 + k * .433 + n * .013) * MS)
+            t = b.c.t + 37
+            b.pm.note(t, n, 100)
+            b.jouer(t + 40 * MS)
+            verifier(b)
+            p = premieres(b)
+            assert len(p) == 1
+            d.append((depart_de(b, p[0]) - t) / MS)
+        r.append((n, sum(d) / len(d), max(d)))
+    assert max(x for _, _, x in r) < 16.5, r
+    return "depuis le silence : " + ", ".join("note %d %.1f ms (%.1f au pire)" % x for x in r)
 
 
 def une_note(n):
@@ -365,7 +369,8 @@ def durees():
         t = tenir(b, n, 600)
         o = ondes_depuis(b, t)
         att = next(x.t for x in o if x.e1 == 2) - o[0].t
-        e2 = next(x.t for x in o if x.e2 >= 60) - o[0].t
+        haut = max(range(len(o)), key=lambda i: o[i].e2)
+        e2 = next(x.t for x in o[haut:] if x.e2 < o[haut].e2) - o[0].t      # (le début de son déclin)
         assert max(x.att for x in o if x.e1 == 2) <= 17 and o[-1].e2 in (20, 21), (max(x.att for x in o), o[-1].e2)
         d = [(x.t, x.att) for x in o if x.e1 == 2 and 2 < x.att < 14]
         pente = (d[-1][0] - d[0][0]) / (d[-1][1] - d[0][1]) * 64 / MS                 # ms pour 64 pas

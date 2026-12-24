@@ -9,6 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import courbes as K  # noqa: E402
+import gen_ecran as E  # noqa: E402
 import gen_moteur as G  # noqa: E402
 import ondes as O  # noqa: E402
 import sons as S  # noqa: E402
@@ -60,6 +61,7 @@ def zones(liste=None):
     z = {(0, G.SORTIE0 << 8): sorties(), (0, G.FORME0 << 8): formes(), (0, G.CRC << 8): K.table_crc(), (0, G.SONS): sons(liste),
          (0, G.Q0 << 8): b"".join(O.table_q(i) for i in range(O.NQ)),
          (5, 0x4000): b"".join(b"".join(O.table_f(i)) for i in range(O.NF)), (7, 0x4000): banque7()}
+    z.update({(0, a): d for a, d in E.zones().items()})
     for b, images in O.banques().items():
         z[b, 0x4000] = b"".join(O.octets(i) for i in images)
     return z

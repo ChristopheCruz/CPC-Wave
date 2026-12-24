@@ -14,7 +14,7 @@ import numpy as np
 
 FE = 1_000_000 / 64           # points par seconde, à pleine cadence
 T0 = 4.0                      # ms : la durée de ligne où logT = 0
-FIXES = 60                    # tranches d'une ligne en plus des 3 par point
+FIXES = 76                    # tranches d'une ligne en plus des 3 par point
 PAS_DB = 0.75
 DEMI, PLEIN = (35, 65), (47, 96)       # notes de chaque table (mi-cadence, pleine cadence)
 MARGE = 3                     # demi-tons de plus de chaque côté : molette et vibrato

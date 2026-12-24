@@ -38,6 +38,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import courbes as K  # noqa: E402
+import gen_ecran as E  # noqa: E402
 import tranches as T  # noqa: E402
 from sons import CHAMPS, LG  # noqa: E402
 
@@ -57,6 +58,7 @@ RESON, RESON_G = 0x4E, 0x7E   # 16 résonances x 32 coupures -> la table d'amort
 HAUT_DEMI, HAUT_PLEIN = 0x5000, 0x6210        # hauteurs : 16 octets par huitième de demi-ton
 SONS, NB_SONS = 0x9100, 16    # 64 octets par son
 HAUT, FIN_HAUT = 0x9500, 0xA400               # la partie haute du programme
+COURBES, FIN_COURBES = E.FIN, 0xBF00          # le tracé des courbes ; la pile est au-dessus
 VARS = 0x1F00                 # les variables, après la partie basse
 
 NON = "ld b,#E6"              # le noyau écrit aussi sur le port imprimante : STROBE
@@ -223,7 +225,6 @@ def son_nouveau():
           .court nz                     ; une note est tenue : elle repart avec ce son
             ld a,1 : ld (neuve),a
           .fin
-          ld a,1 : ld (v_son),a
         .fin
     """ % (NB_SONS - 1, SONS, CHAMPS[0], "\n".join(["ldi"] * LG), FORME0, LFO0)
 
@@ -234,7 +235,7 @@ def note_neuve():
     return """
         ld a,(neuve) : or a
         .si nz
-          xor a : ld (neuve),a : ld (muet),a : inc a : ld (etape),a
+          xor a : ld (neuve),a : ld (muet),a : ld (mod_x),a : inc a : ld (etape),a
           ld a,8 : ld (premiere),a : ld a,10 : ld (dcad),a
           ld a,(note) : ld (v_note),a
           ld hl,s_transp : add a,(hl) : ld l,a : ld h,#%02X : ld a,(hl) : ld (nf),a
@@ -526,7 +527,7 @@ class Moteur(T.Tranches):
     def __init__(self, connues):
         super().__init__()
         self.connues = connues                # les retenues du passage précédent
-        self.bas, self.haut = self.l, []      # deux morceaux de mémoire (HAUT)
+        self.bas, self.haut, self.courbes = self.l, [], []       # trois morceaux de mémoire
         self.phases = {}
 
     def patchs(self, liste, code):
@@ -702,11 +703,6 @@ class Moteur(T.Tranches):
         ecran(self)
 
 
-def ecran_vide(c):
-    c.vers_debut(impair=True)
-    c.tranche([], ["jp m_echange"])
-
-
 VARIABLES = """
 ; --- les variables ------------------------------------------------------------------
 ctl:                            ; les réglages du clavier MIDI, dans l'ordre des messages
@@ -764,8 +760,7 @@ ecart:    dw 0
 tmp:      db 0
 tmp_h:    dw 0
 e_ay:     db #FF,#FF,#FF,#FF    ; ce que la puce a reçu : R0, R1, R8, R10
-v_son:    db 0                  ; pour l'écran
-v_note:   db 60
+v_note:   db 60                 ; pour l'écran
 m_fin:    db 127                ; dernière case de l'onde qui joue
 m_deb:    db 0                  ; première case de l'onde calculée
 m_debj:   db 0                  ; première case de l'onde qui joue
@@ -819,7 +814,7 @@ mo_1:   ld a,l                  ;   et une onde muette
 """
 
 
-def fabriquer(ecran=ecran_vide):
+def fabriquer(ecran=E.ecran):
     connues = []
     while True:
         c = Moteur(connues)
@@ -829,7 +824,7 @@ def fabriquer(ecran=ecran_vide):
         connues = list(c.retenues)
 
 
-def ecrire(ecran=ecran_vide):
+def ecrire(ecran=E.ecran):
     c = fabriquer(ecran)
     rst = []
     for l in T.noyau_rst():
@@ -838,8 +833,9 @@ def ecrire(ecran=ecran_vide):
     with open(SORTIE, "w", encoding="utf-8", newline="\n") as f:
         f.write(ENTETE + "\n".join(rst) + "\n        assert $ <= #40\n        ds #40-$\n"
                 + ENTREE % (PILE, LIEN, LIEN, LIEN) + "\n".join(c.bas) + "\nm_fin_bas:\n        assert $ <= #%04X\n        org #%04X\n" % (VARS, VARS)
-                + VARIABLES + variables_son() + "        assert $ <= #%04X\n        org #%04X\nm_haut:\n" % (VARS + 0x100, HAUT)
-                + "\n".join(c.haut) + "\nm_fin_haut:\n        assert $ <= #%04X\n" % FIN_HAUT)
+                + VARIABLES + E.VARIABLES + variables_son() + "        assert $ <= #%04X\n        org #%04X\nm_haut:\n" % (VARS + 0x100, HAUT)
+                + "\n".join(c.haut) + "\nm_fin_haut:\n        assert $ <= #%04X\n        org #%04X\n" % (FIN_HAUT, COURBES)
+                + "\n".join(c.courbes) + "\nm_fin_courbes:\n        assert $ <= #%04X\n" % FIN_COURBES)
     return c
 
 

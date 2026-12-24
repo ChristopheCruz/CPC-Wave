@@ -390,7 +390,9 @@ class Tranches:
         debut = self.phase
         self.controle(contenu)
         if sinon is None:
-            self.vers(debut)
+            fin = contenu[-1]
+            if not (isinstance(fin, str) and fin.startswith(".saut ")):       # (sinon la suite est inaccessible)
+                self.vers(debut)
             self.etiquette(e)
             self.t = t0 + 3                   # (le temps compté est celui du chemin court)
             return

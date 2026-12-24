@@ -96,7 +96,7 @@ SONS = [
          c_vel=5, c_mol=6, suivi=.5, amp=(1, 900, 30, 60), env2=(1, 200, 6, 80), sub=9, vamp=24),
     dict(nom="Wobble", a=(FM + 3, FM + 17, FM + 30), b=fixe(SCIE), derive=.35, p_lfo=13, q=10, gain=MOYEN, forme=DOUCE, coupure=10, c_lfo=8,
          c_mol=6, suivi=.3, amp=(2, 5000, 4, 80), lfo=3.0, lforet=1, sub=10),
-    dict(nom="Basse ronde", a=(8, 11, 16), b=(8, 9, 16), derive=.3, q=4, gain=FORT, coupure=9, c_env=6, c_vel=3, c_mol=6, suivi=.5,
+    dict(nom="Basse sub", a=(8, 11, 16), b=(8, 9, 16), derive=.3, q=4, gain=FORT, coupure=9, c_env=6, c_vel=3, c_mol=6, suivi=.5,
          amp=(1, 1400, 14, 60), env2=(1, 350, 8, 100), sub=11, vamp=24),
     dict(nom="Solo scie", banque=BANQUE_6, a=S_, b=S_, p_suivi=1, derive=1.1, q=5, gain=MOYEN, coupure=19, c_env=4, c_vel=3, suivi=.6, vib=.22,
          vibmol=.5, lfo=5.6, fondu=700, amp=(4, 4000, 4, 120), env2=(1, 500, 20, 200), gliss=4, legato=1),

@@ -102,7 +102,8 @@ class Banc:
         self.pm = FauxProMicro()
         c.pro_micro = lambda z: self.pm.impulsion(z.t + 3)
         c.ligne_busy = lambda t: self.pm.busy(t + 2)
-        c.strict = [(0, 0x2000), (G.HAUT, G.FIN_HAUT)]
+        c.firmware = False
+        c.strict = [(0, 0x2000), (G.HAUT, G.FIN_HAUT), (G.COURBES, G.FIN_COURBES)]
         self.points, self.puce, self.ondes, self.erreurs = [], [], [], []
         c.on_ay = self._ay
         self.controler = controler
