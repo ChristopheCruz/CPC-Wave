@@ -14,6 +14,8 @@ Trois sortes de noyaux :
             de contrôle, il remplace le simple quand A ou F servent encore.
   appelé    33 NOP, par RST 8, gardé aussi : dans les morceaux qui changent la
             cadence, les tranches impaires passent toutes par ce seul endroit.
+            RST #20 : le même pour les tranches paires.  Un octet au lieu de dix-huit :
+            la démo, qui doit tenir en 16 Ko, les emploie presque partout.
 Dans tous les cas la puce reçoit le point 19 NOP après le début de la tranche.
 
 Le code de contrôle est du texte :
@@ -26,10 +28,17 @@ Le code de contrôle est du texte :
     .boucle                 bloc répété ; .jusqua z le termine
     .min b   .max b         A = le plus petit (le plus grand) de A et B, 4 NOP
     .appel nom              sous-programme : phases fixées par sa définition
-    .saut nom               saut à un point dont la phase est connue (.saut_si z nom)
+    .saut nom               saut à un point dont la phase est connue (.saut_si z nom ; si ce
+                              point n'existe pas encore, sa phase sera celle d'ici)
     .vers 40                attend la phase 40 ; .etiquette nom
+    .compte nom             ajoute au temps la valeur de nom (en paires de tranches)
+    .marque nom             retient l'instant, pour calculer une durée
 Un bloc « si » dure un nombre entier de paires : il coûte son complément quand
 il est exécuté, rien quand il est sauté.
+
+Le temps.  Le trajet le plus court est connu d'avance.  Quand compter est vrai,
+chaque bloc exécuté ajoute sa propre durée au registre E', en paires : la démo sait
+ainsi l'heure exacte, quel que soit le chemin suivi.
 """
 import os
 import re
@@ -42,13 +51,13 @@ sys.path.insert(0, HERE)
 import cpcsim  # noqa: E402
 
 RASM = os.environ.get("RASM", "rasm")
-RST_NOYAU = 0x08
+RST_NOYAU, RST_PAIR, RST_ATTENTE = 0x08, 0x20, 0x38
 PAIRE, TRANCHE = 128, 64
 SIMPLE = 24                                   # durée du noyau simple
 LIBRE = TRANCHE - SIMPLE                      # ce qui reste dans une tranche : 40 NOP
 ENVOI = 19                                    # la puce reçoit le point après 19 NOP
-APPELE, IMPAIR, PAIR = 59, 63, 127            # phases où commencent les noyaux gardés
-APRES = (25, 89, 92)                          # et où le contrôle reprend après eux
+APPELE, IMPAIR, PAIR, APPELE_P = 59, 63, 127, 123     # phases où commencent les noyaux gardés
+APRES = (25, 28, 89, 92)                      # et où le contrôle reprend après eux
 
 INVERSE = dict(nz="z", z="nz", nc="c", c="nc", po="pe", pe="po", p="m", m="p")
 RESERVES = set("""a b c d e f h l i r af bc de hl ix iy sp ixh ixl iyh iyl nz z nc po pe p m
@@ -208,7 +217,11 @@ class Tranches:
         self.l, self.t = [], 0
         self.retenues, self.netiq = [], 0
         self.points = {}                      # étiquettes et sous-programmes : (phase d'entrée, de sortie)
-        self.appels = False                   # True : noyaux impairs appelés (RST 8)
+        self.appels = 0                       # 1 : noyaux impairs appelés (RST 8) ; 2 : les pairs aussi
+        self.longueurs = {}                   # durée des sous-programmes, en NOP
+        self.tasse = False                    # True : attentes en peu d'octets (il faut une pile)
+        self.compter = False                  # True : les blocs ajoutent leur durée à E'
+        self.comptes, self.marques = {}, {}   # durées (paires), instants retenus
 
     # --- les briques --------------------------------------------------------------
     @property
@@ -229,9 +242,14 @@ class Tranches:
 
     def nops(self, n):
         assert n >= 0, n
+        self.t += n
+        if self.tasse:
+            for d, i in (19, ["rst #%02X" % RST_ATTENTE]), (7, ["push hl", "pop hl"]), (3, ["jr $+2"]):
+                while n >= d:
+                    self.poser(i)
+                    n -= d
         if n:
             self.l.append("        ds %d" % n)
-            self.t += n
 
     def etiquette(self, nom):
         self.l.append(nom + ":")
@@ -258,6 +276,21 @@ class Tranches:
                                "ld b,#F4", "out (c),a", strobe or "ld b,#F6", "out (c),c", "out (c),0", "exx"]
         self.poser(k)
         self.t += SIMPLE - 1 + entre
+
+    def compte(self, nom):
+        """E' += nom, sans toucher aux registres (AF' est perdu)."""
+        self._place(8)
+        self.dire(["ex af,af'", "exx", "ld a,e", "add a," + nom, "ld e,a", "exx", "ex af,af'"])
+
+    def _compte(self):
+        nom = "q_%d" % len(self.comptes)
+        self.comptes[nom] = 0
+        self.compte(nom)
+        return nom
+
+    def durer(self, nom, nops):
+        assert nops >= 0 and nops % PAIRE == 0, (nom, nops)
+        self.comptes[nom] = nops // PAIRE
 
     # --- les boucles réglées à la main ----------------------------------------------
     def noyau(self, strobe=None):
@@ -286,14 +319,14 @@ class Tranches:
         if p <= TRANCHE:
             fin = APPELE if self.appels else IMPAIR + libre
         else:
-            fin = PAIR + libre
+            fin = APPELE_P if self.appels == 2 else PAIR + libre
         assert SIMPLE <= p <= fin and not TRANCHE < p < TRANCHE + SIMPLE, "phase %d" % p
         return fin - p
 
     def _garde(self, libre=False):
         """Le noyau, à son heure."""
-        if self.phase == APPELE and self.appels:
-            self.poser(["rst #%02X" % RST_NOYAU])
+        if self.appels and self.phase == APPELE or self.appels == 2 and self.phase == APPELE_P:
+            self.poser(["rst #%02X" % (RST_NOYAU if self.phase == APPELE else RST_PAIR)])
             self.t += 4 + 1 + SIMPLE + 1 + 3
         elif libre:
             self._noyau(self.phase == TRANCHE)
@@ -308,7 +341,7 @@ class Tranches:
 
     def passe(self, libre=False):
         """Attend et pose le prochain noyau."""
-        libre = libre and not (self.appels and 0 < self.phase <= TRANCHE)
+        libre = libre and not (self.appels == 2 or self.appels and 0 < self.phase <= TRANCHE)
         self.nops(self._borne(libre))
         self._garde(libre)
 
@@ -325,12 +358,16 @@ class Tranches:
         self._place(duree(_nus([i])), [_parties(i)[0][1]] + list(suite))
         self.dire([i])
 
-    def vers(self, phase):
-        """Avance jusqu'à une phase donnée."""
+    def vers(self, phase, saut=False):
+        """Avance jusqu'à une phase donnée.  saut : pour partir ailleurs, où un noyau en
+        ligne prendra la suite (un noyau appelé partirait plus tôt)."""
         phase %= PAIRE
         for _ in range(4):
             p = self.phase
-            if p <= phase and (phase - p) <= self._borne():
+            borne = self._borne()
+            if saut and self.appels and p not in (0, TRANCHE):
+                borne = (IMPAIR if p <= TRANCHE else PAIR) - p
+            if p <= phase and (phase - p) <= borne:
                 return self.nops(phase - p)
             self.passe()
         raise AssertionError((self.phase, phase))
@@ -378,11 +415,15 @@ class Tranches:
             for bas in APRES:                 # (et ce saut vient après un noyau)
                 if bas - 1 <= self.phase < bas + 3:
                     self.nops(bas + 3 - self.phase)
-            e, debut = self.nouvelle(), self.phase
+            e, debut, t0 = self.nouvelle(), self.phase, self.t
             self.etiquette(e)
             self.controle(contenu)
+            q = self._compte() if self.compter else None      # (chaque tour)
             self.vers(debut - 3)
             self.dire(["jp %s,%s" % (INVERSE[args[0]], e)])
+            if q:
+                self.durer(q, self.t - t0)
+                self.t = t0
             return
         self._place(3)
         e, t0 = self.nouvelle(), self.t
@@ -392,20 +433,31 @@ class Tranches:
         if sinon is None:
             fin = contenu[-1]
             if not (isinstance(fin, str) and fin.startswith(".saut ")):       # (sinon la suite est inaccessible)
+                q = self._compte() if self.compter else None
                 self.vers(debut)
+                if q:
+                    self.durer(q, self.t - t0 - 3)
             self.etiquette(e)
             self.t = t0 + 3                   # (le temps compté est celui du chemin court)
             return
         f = self.nouvelle()
+        q1 = self._compte() if self.compter else None
         self._place(3)
         self.dire(["jp " + f])
         t1, fin = self.t, self.phase
         self.etiquette(e)
         self.t = t0 + 3
         self.controle(sinon)
+        q2 = self._compte() if self.compter else None
         self.vers(fin)
         self.etiquette(f)
-        self.t = max(self.t, t1)
+        if q1:                                # (la branche la plus courte ne compte rien)
+            court = min(self.t, t1)
+            self.durer(q1, t1 - court)
+            self.durer(q2, self.t - court)
+            self.t = court
+        else:
+            self.t = max(self.t, t1)
 
     def controle(self, arbre):
         """Du texte, ou un arbre rendu par lire()."""
@@ -436,14 +488,23 @@ class Tranches:
                 self.vers(int(args[0]))
             elif mot == ".etiquette":
                 self.etiquette(args[0])
+            elif mot == ".compte":
+                self.compte(args[0])
+            elif mot == ".marque":
+                self.marques[args[0]] = self.t
             elif mot == ".appel":
                 entree, sortie = self.points[args[0]]
-                self.vers(entree - 5)
+                self.vers(entree - 5, saut=True)
                 self.dire(["call " + args[0]])
-                self.t += (sortie - entree) % PAIRE
+                self.t += self.longueurs[args[0]]
+                assert self.phase == sortie, args[0]
             elif mot in (".saut", ".saut_si"):
+                if mot == ".saut_si" and args[-1] not in self.points:
+                    self._place(3)
+                    self.points[args[-1]] = ((self.t + 3) % PAIRE, None)
+                    self.marques[args[-1]] = self.t + 3
                 phase = self.points[args[-1]][0]
-                self.vers(phase - 3)
+                self.vers(phase - 3, saut=mot == ".saut")
                 self.dire(["jp " + ",".join(args)])
             else:
                 assert not mot.startswith("."), x
@@ -464,6 +525,7 @@ class Tranches:
             self.vers(sortie - 3)
         self.dire(["ret"])
         self.points[nom] = (entree % PAIRE, self.phase)
+        self.longueurs[nom] = self.t - t
         return self.t - t
 
     def _precharger(self, arbre):
@@ -504,7 +566,12 @@ class Tranches:
         self.sous("m_touches", 117, touches)
 
 
-def noyau_rst():
-    """Le noyau gardé des tranches impaires, à placer à l'adresse RST_NOYAU."""
-    return ["ex af,af'", "exx", "&m_impair ld l,(hl)", "inc h", "ld a,(hl)", "dec h", "ld b,#F4", "out (c),a",
-            "ld b,#F6", "out (c),c", "out (c),0", "exx", "ex af,af'", "ret"]
+def noyau_rst(impair=True):
+    """Le noyau gardé des tranches impaires, à placer à l'adresse RST_NOYAU ; ou
+    des tranches paires, à l'adresse RST_PAIR."""
+    return ["ex af,af'", "exx", "&m_impair ld l,(hl)" if impair else "ld l,(hl)", "inc h", "ld a,(hl)", "dec h",
+            "ld b,#F4", "out (c),a", "ld b,#F6", "out (c),c", "out (c),0", "exx", "ex af,af'", "ret"]
+
+
+# À l'adresse RST_ATTENTE : 19 NOP en un octet, appel et retour compris.
+ATTENTE = ["ex (sp),hl", "ex (sp),hl", "ret"]

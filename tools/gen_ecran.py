@@ -505,7 +505,7 @@ qu_puce: db 7,#3F, 8,0, 9,0, 10,0, #FF
 def ecran(c):
     """Pose tout ceci dans le moteur (c : tranches.Tranches), à partir de m_ecran."""
     c.controle("""
-        ld a,(etape) : or a
+        &m_porte ld a,(etape) : or a    ; (pendant la démo : jp m_noel)
         .si nz                          ; une note démarre : l'écran attendra
           .saut m_echange
         .fin
