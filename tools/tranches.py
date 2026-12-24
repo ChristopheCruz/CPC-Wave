@@ -8,16 +8,18 @@ Le temps est compté par paires de tranches (128 NOP) : à mi-cadence, l'onde
 n'avance que dans les tranches paires.  Une même instruction doit donc toujours
 s'exécuter au même endroit de la paire, sa « phase » (0 à 127).
 
-Deux sortes de noyaux :
-  simple    24 NOP, dans les boucles réglées à la main ; se sert de A et F
-  gardé     dans le code de contrôle : A et F sont préservés (dans AF', qui est
-            perdu).  Les tranches paires le contiennent, les impaires l'appellent
-            par RST 8 : un seul endroit à changer pour passer à mi-cadence.
+Trois sortes de noyaux :
+  simple    24 NOP ; se sert de A et F
+  gardé     26 NOP : A et F sont préservés (dans AF', qui est perdu).  Dans le code
+            de contrôle, il remplace le simple quand A ou F servent encore.
+  appelé    33 NOP, par RST 8, gardé aussi : dans les morceaux qui changent la
+            cadence, les tranches impaires passent toutes par ce seul endroit.
 Dans tous les cas la puce reçoit le point 19 NOP après le début de la tranche.
 
-Le code de contrôle est du texte, une instruction par ligne :
-    ld a,b : add a,c        plusieurs instructions qu'un noyau ne sépare jamais
+Le code de contrôle est du texte :
+    ld a,b : add a,c        des instructions (un noyau peut les séparer)
     &nom ld a,0             étiquette (l'opérande est en nom+1)
+    .place 26               que 26 NOP tiennent avant le prochain noyau
     .court c                petit bloc, même durée qu'il soit exécuté ou non ;
                               .sinon ; .fin.  Il tient entre deux noyaux.
     .si nz                  bloc de toute taille, exécuté si Z = 0 ; .sinon ; .fin
@@ -45,8 +47,8 @@ PAIRE, TRANCHE = 128, 64
 SIMPLE = 24                                   # durée du noyau simple
 LIBRE = TRANCHE - SIMPLE                      # ce qui reste dans une tranche : 40 NOP
 ENVOI = 19                                    # la puce reçoit le point après 19 NOP
-IMPAIR, PAIR = 59, 127                        # phases où commencent les noyaux gardés
-APRES = (25, 92)                              # et où le contrôle reprend après eux
+APPELE, IMPAIR, PAIR = 59, 63, 127            # phases où commencent les noyaux gardés
+APRES = (25, 89, 92)                          # et où le contrôle reprend après eux
 
 INVERSE = dict(nz="z", z="nz", nc="c", c="nc", po="pe", pe="po", p="m", m="p")
 RESERVES = set("""a b c d e f h l i r af bc de hl ix iy sp ixh ixl iyh iyl nz z nc po pe p m
@@ -104,6 +106,63 @@ def _nus(instrs):
     return [x for i in instrs for _, x in _parties(i)]
 
 
+def _effets(i):
+    """Ce qu'une instruction lit et remplace, parmi A, la retenue (C) et les autres
+    indicateurs (Z).  Ce qui est mal connu compte comme lu : on protège trop, jamais trop peu."""
+    mot, _, reste = i.partition(" ")
+    ops = [x.strip() for x in reste.split(",")] if reste else []
+    d, src = (ops + ["", ""])[:2]
+    if mot == "ld":
+        return ("A" if src == "a" else ""), ("A" if d == "a" else "")
+    if mot in ("add", "adc", "sbc") and d != "a":
+        return ("" if mot == "add" else "C"), ("C" if mot == "add" else "CZ")
+    if mot in ("add", "adc", "sub", "sbc", "and", "or", "xor", "cp"):
+        op = src if d == "a" and src else d
+        if (mot, op) == ("xor", "a"):
+            return "", "ACZ"
+        if (mot, op) == ("sbc", "a"):
+            return "C", "ACZ"
+        return "A" + "C" * (mot in ("adc", "sbc")), "CZ" + "A" * (mot != "cp")
+    if mot in ("inc", "dec"):
+        if d in ("bc", "de", "hl", "sp", "ix", "iy"):
+            return "", ""
+        return ("A" if d == "a" else ""), "Z"
+    if mot in ("rlca", "rrca", "rla", "rra"):
+        return "A" + "C" * (mot in ("rla", "rra")), "C"
+    if mot in ("rl", "rr", "rlc", "rrc", "sla", "sra", "srl"):
+        return ("A" if d == "a" else "") + "C" * (mot in ("rl", "rr")), "CZ"
+    if mot == "bit":
+        return ("A" if src == "a" else ""), "Z"
+    if mot in ("res", "set"):
+        return ("A" if src == "a" else ""), ""
+    if mot == "cpl":
+        return "A", ""
+    if mot == "neg":
+        return "A", "CZ"
+    if mot == "scf":
+        return "", "C"
+    if mot == "out" and d == "(c)":
+        return ("A" if src == "a" else ""), ""
+    if mot in ("ex", "exx", "nop", "ldi") or mot in ("push", "pop") and d != "af":
+        return "", ""
+    return "ACZ", ""
+
+
+def libres(suite):
+    """Vrai si les instructions qui suivent ne lisent plus ni A ni les indicateurs actuels."""
+    reste = set("ACZ")
+    for i in suite:
+        if not isinstance(i, str) or i.startswith("."):
+            return False
+        lu, ecrit = _effets(i)
+        if reste & set(lu):
+            return False
+        reste -= set(ecrit)
+        if not reste:
+            return True
+    return False
+
+
 def lire(texte):
     """Le texte du contrôle -> arbre : instructions (str) et blocs [mot, condition, contenu, sinon]."""
     pile = [[]]
@@ -149,6 +208,7 @@ class Tranches:
         self.l, self.t = [], 0
         self.retenues, self.netiq = [], 0
         self.points = {}                      # étiquettes et sous-programmes : (phase d'entrée, de sortie)
+        self.appels = False                   # True : noyaux impairs appelés (RST 8)
 
     # --- les briques --------------------------------------------------------------
     @property
@@ -218,39 +278,52 @@ class Tranches:
         return reste
 
     # --- le code de contrôle ----------------------------------------------------------
-    def _borne(self):
-        """NOP jusqu'au prochain noyau gardé."""
+    def _borne(self, libre=False):
+        """NOP jusqu'au prochain noyau ; libre : A et F ne servent plus, il sera simple."""
         p = self.phase
-        assert SIMPLE <= p <= IMPAIR or TRANCHE + SIMPLE <= p <= PAIR, "phase %d" % p
-        return (IMPAIR if p <= IMPAIR else PAIR) - p
+        if p in (0, TRANCHE):                 # (on y est déjà : c'est le noyau de cette tranche)
+            return 0
+        if p <= TRANCHE:
+            fin = APPELE if self.appels else IMPAIR + libre
+        else:
+            fin = PAIR + libre
+        assert SIMPLE <= p <= fin and not TRANCHE < p < TRANCHE + SIMPLE, "phase %d" % p
+        return fin - p
 
-    def _garde(self):
-        """Le noyau gardé, à son heure."""
-        if self.phase == IMPAIR:
+    def _garde(self, libre=False):
+        """Le noyau, à son heure."""
+        if self.phase == APPELE and self.appels:
             self.poser(["rst #%02X" % RST_NOYAU])
             self.t += 4 + 1 + SIMPLE + 1 + 3
+        elif libre:
+            self._noyau(self.phase == TRANCHE)
         else:
-            assert self.phase == PAIR, self.phase
+            assert self.phase in (IMPAIR, PAIR), self.phase
+            impair = self.phase == IMPAIR
             self.poser(["ex af,af'"])
             self.t += 1
-            self._noyau(False)
+            self._noyau(impair)
             self.poser(["ex af,af'"])
             self.t += 1
 
-    def passe(self):
-        """Attend et pose le prochain noyau gardé."""
-        self.nops(self._borne())
-        self._garde()
+    def passe(self, libre=False):
+        """Attend et pose le prochain noyau."""
+        libre = libre and not (self.appels and 0 < self.phase <= TRANCHE)
+        self.nops(self._borne(libre))
+        self._garde(libre)
 
-    def _place(self, d):
-        """Que d NOP tiennent avant le prochain noyau."""
-        if d > self._borne():
-            self.passe()
+    def _place(self, d, suite=None):
+        """Que d NOP tiennent avant le prochain noyau.  suite : ce qui vient après."""
+        libre = suite is not None and libres(suite)
+        apres = suite is not None and libres(suite[1:])
+        if d > self._borne(apres):
+            self.passe(libre)
             assert d <= self._borne(), (d, self.phase)
 
-    def instr(self, ligne):
-        self._place(duree(_nus([ligne])))
-        self.dire([ligne])
+    def instr(self, i, suite=()):
+        """Une instruction ; suite : les suivantes, pour savoir si A et F servent encore."""
+        self._place(duree(_nus([i])), [_parties(i)[0][1]] + list(suite))
+        self.dire([i])
 
     def vers(self, phase):
         """Avance jusqu'à une phase donnée."""
@@ -264,9 +337,9 @@ class Tranches:
 
     def vers_debut(self, impair=None):
         """Jusqu'au début d'une tranche, où la suite commence par un noyau simple."""
-        if impair is not None and (self.phase <= IMPAIR) != impair:      # la tranche d'après
+        if impair is not None and (self.phase <= TRANCHE) != impair:      # la tranche d'après
             self.passe()
-        self.nops(self._borne() + 1 + 4 * (self.phase <= IMPAIR))
+        self.nops(-self.phase % TRANCHE)
 
     def _court(self, b):
         """Deux chemins de même durée, sans noyau au milieu."""
@@ -303,7 +376,7 @@ class Tranches:
         if mot == ".boucle":
             self._place(5)                    # la place du saut, à la même phase en fin de tour
             for bas in APRES:                 # (et ce saut vient après un noyau)
-                if bas - 4 <= self.phase < bas + 3:
+                if bas - 1 <= self.phase < bas + 3:
                     self.nops(bas + 3 - self.phase)
             e, debut = self.nouvelle(), self.phase
             self.etiquette(e)
@@ -337,7 +410,14 @@ class Tranches:
         if isinstance(arbre, str):
             arbre = lire(arbre)
             self._precharger(arbre)
+        atomes = []                           # instructions une à une, directives et blocs
         for x in arbre:
+            if isinstance(x, list) or x.startswith("."):
+                atomes.append(x)
+            else:
+                atomes += [("&%s " % n if n else "") + i for n, i in _parties(x)]
+        nues = [x if isinstance(x, list) or x.startswith(".") else _parties(x)[0][1] for x in atomes]
+        for k, x in enumerate(atomes):
             if isinstance(x, list):
                 self._bloc(x)
                 continue
@@ -348,6 +428,8 @@ class Tranches:
                 self.poser(["cp " + args[0], "jr %s,%s" % ("c" if mot == ".min" else "nc", e), "ld a," + args[0]])
                 self.etiquette(e)
                 self.t += 4
+            elif mot == ".place":
+                self._place(int(args[0]))
             elif mot == ".vers":
                 self.vers(int(args[0]))
             elif mot == ".etiquette":
@@ -363,7 +445,7 @@ class Tranches:
                 self.dire(["jp " + ",".join(args)])
             else:
                 assert not mot.startswith("."), x
-                self.instr(x)
+                self.instr(x, nues[k + 1:k + 24])
 
     def sous(self, nom, entree, corps, sortie=None):
         """Un sous-programme : corps = du texte, ou une fonction qui pose le code."""

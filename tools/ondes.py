@@ -177,15 +177,21 @@ def table_forme(mode="droite", drive=1.0):
     return octets(np.clip(np.round(y * AMP), -AMP, AMP))
 
 
-def table_sortie(gain=1.0):
-    """Valeur du filtre -> niveau de la puce (0 à 15) et erreur, reportée au point suivant."""
-    niv, err = [], []
+def table_sortie(gain=1.0, baisse=0.0):
+    """Valeur du filtre -> niveau de la puce (0 à 15) et erreur, reportée au point suivant.
+    baisse (dB) : tout le signal diminue, son milieu aussi, comme quand on ôte 1 au
+    niveau (3 dB) ; un son qui s'éteint descend donc sans à-coups."""
+    niv, err, s = [], [], 10 ** (-baisse / 20)
     for v in V8:
-        y = 0.5 + v * gain / (2 * AMP)
-        n = int(np.argmin(np.abs(DAC - np.clip(y, 0, 1))))
+        y = s * (0.5 + v * gain / (2 * AMP))
+        n = int(np.argmin(np.abs(DAC - np.clip(y, 0, s))))
         niv.append(n)
-        err.append(int(round(v - (DAC[n] - 0.5) * 2 * AMP / gain)) if 0 <= y <= 1 else 0)
+        err.append(int(np.clip(round(v - (DAC[n] / s - 0.5) * 2 * AMP / gain), -128, 127)) if 0 <= y <= s else 0)
     return octets(niv), octets(err)
+
+
+FORMES = [("droite", 1.0), ("sature", 1.6), ("sature", 3.0), ("replie", 2.0)]
+GAINS = [0.60, 0.85, 1.10]
 
 
 # --- la justesse --------------------------------------------------------------------------

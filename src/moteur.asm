@@ -1,199 +1,201 @@
 ; ============================================================================
 ; Fichier généré par tools/gen_moteur.py - ne pas modifier à la main.
+; Le moteur sonore joué en direct : voir ce programme et docs/moteur.md.
 ;
-; Le moteur sonore : une onde par ligne de partition, jouée à 15 625 points par
-; seconde pendant que la suivante se calcule.  Le principe, les registres et le
-; format des lignes sont expliqués dans tools/gen_moteur.py et docs/moteur.md.
-;
-;   call moteur     HL = première ligne ; interruptions coupées, tables prêtes.
-;                   Revient quand une touche des lignes 5 à 8 est enfoncée.
+;   jp moteur       interruptions coupées, tables prêtes, puce muette
 ; ============================================================================
-PARTITION  equ #1000
-LIGNE_T    equ 38
-M_Q        equ #80
-M_SORTIE   equ #90
-M_FORME    equ #92
-M_LIEN     equ #93
-M_ONDE     equ #94
-M_OSC      equ #96
-M_COL0     equ 216
-M_REG      equ 9
-M_NB_RET   equ 25
-M_FIXES    equ 122              ; tranches fixes d'une ligne
-
-moteur:
-        ld (m_pile),sp
-        ld (m_pl),hl
-        ld hl,m_puce            ; la puce : tout fermé, enveloppe arrêtée à 0
-        call puce_liste
-        ld hl,0
-        ld (m_sx),hl            ; le filtre au repos
-        ld (m_sy),hl
-        ld hl,#00FF             ; m_fin1 = 255, m_deb1 = 0
-        ld (m_fin1),hl
-        ld hl,#FFFF
-        ld (m_touche1),hl       ; aucune touche
-        ld hl,m_retenues        ; pleine cadence : chaque son part du même état
-        ld b,M_NB_RET
-m_e1:   ld e,(hl)
-        inc hl
-        ld d,(hl)
-        inc hl
-        ld a,#6E
-        ld (de),a
-        djnz m_e1
-        xor a
         ex af,af'
         exx
-        ld hl,M_LIEN*256+128    ; le noyau commence dans une onde muette
-        ld de,15
-        ld c,#80
-        exx
-        ld bc,#F400+M_REG       ; le registre du volume reste choisi
-        out (c),c
-        ld bc,#F6C0
-        out (c),c
-        out (c),0
-        ld hl,(m_pl)
-m_ligne:
-        exx
+m_impair:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld d,#93
-        ld a,(m_fin1)
-        ld e,a
-        ld a,(m_deb1)
-        ld (de),a
-        ld a,e
-        xor #80
-        ld e,a
-        ld (m_fin1),a
-        ld a,(m_deb1)
-        ld (de),a
-        ld a,(hl)
-        inc hl
+        ex af,af'
+        ret
+        assert $ <= #40
+        ds #40-$
+moteur:
+        ld sp,#C000
+        ld hl,#3C00            ; la liste chaînée : chacun mène au suivant,
+mo_1:   ld a,l                  ;   et une onde muette
+        inc a
+        ld (hl),a
+        inc h
+        ld (hl),#F0
+        dec h
+        inc l
+        jr nz,mo_1
+        ld h,#3C
+        ld l,127
+        ld (hl),0
+        ld a,127
+        ld (m_fin),a
         exx
-        ld e,a
+        ld hl,#3C00
+        ld bc,#F680
         exx
+        ld bc,#F409             ; le registre du volume reste choisi
+        out (c),c
+        ld bc,#F6C0
+        out (c),c
+        out (c),0
+        jp m_echange
+m_ay:
+        ld b,#F4
+        ld e,9
         ds 5
         exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,#C0
+        out (c),c
+        exx
+        out (c),a
+        out (c),0
+        exx
+        out (c),d
+        exx
+        out (c),c
+        out (c),0
+        exx
+        out (c),e
+        exx
+        out (c),a
+        out (c),0
 m_h0:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld a,(hl)
-        ld (m_h0),a
-        ld (m_h1),a
-        ld (m_h2),a
-        ld (m_h3),a
-        ld (m_h4),a
-        ld (m_h5),a
-        ld (m_h6),a
-        ld (m_h7),a
-        ld (m_h8),a
-        ds 1
+        ret
+m_touches:
+        ld d,#92
+        ld hl,#82C0
+        ld bc,#F40E
+        ds 3
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld a,(hl)
-        ld (m_h9),a
-        ld (m_h10),a
-        ld (m_h11),a
-        ld (m_h12),a
-        ld (m_h13),a
-        ld (m_h14),a
-        ld (m_h15),a
-        ld (m_h16),a
-        ld (m_h17),a
-        ds 1
+        ld a,9
+        out (c),c
+        inc b
+        inc b
+        out (c),l
+        out (c),0
+        inc b
+        out (c),d
+        dec b
+        out (c),e
+        dec b
+        dec b
+        in e,(c)
+        ld b,#F7
+        out (c),h
+        ld b,#F4
+        out (c),a
+        inc b
+        inc b
+        out (c),l
+        out (c),0
         exx
 m_h1:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld a,(hl)
-        ld (m_h18),a
-        ld (m_h19),a
-        ld (m_h20),a
-        ld (m_h21),a
-        ld (m_h22),a
-        ld (m_h23),a
-        ld (m_h24),a
+        ld a,e
+        ret
+m_salve:
+        ld hl,e_ay
+        ld c,0
+        ld d,(hl)
         inc hl
-        ds 7
+        ld b,#F4
+        ld e,9
+        ds 11
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld bc,#F409
-        ld e,c
-        ld c,(hl)
-        inc hl
-        ld d,(hl)
-        inc hl
-        ds 27
+        ld a,#C0
+        out (c),c
         exx
+        out (c),a
+        out (c),0
+        exx
+        out (c),d
+        exx
+        out (c),c
+        out (c),0
+        exx
+        out (c),e
+        exx
+        out (c),a
+        out (c),0
 m_h2:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ds 39
+        ld c,1
+        ld d,(hl)
+        inc hl
+        ld b,#F4
+        ld e,9
+        ds 28
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
@@ -220,24 +222,23 @@ m_h3:
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld c,(hl)
-        inc hl
+        ld c,8
         ld d,(hl)
         inc hl
+        ld b,#F4
+        ld e,9
         ds 28
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
@@ -264,24 +265,23 @@ m_h4:
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld c,(hl)
-        inc hl
+        ld c,10
         ld d,(hl)
         inc hl
+        ld b,#F4
+        ld e,9
         ds 28
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
@@ -308,514 +308,2613 @@ m_h5:
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld c,(hl)
-        inc hl
-        ld d,(hl)
-        inc hl
-        ds 28
+        ret
+m_reglages:
+        ld a,(ctl+1)
+        srl a
+        ld (mol),a
+        ld d,a
+        ld a,(s_vibmol)
+        ld e,a
+        ld a,d
+        add a,e
+        ld l,a
+        ld h,#40
+        ld b,(hl)
+        ld a,d
+        sub e
+        ld l,a
+        ld a,b
+        ex af,af'
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld a,#C0
-        out (c),c
+        ex af,af'
+        sub (hl)
+        srl a
+        ld b,a
+        ld a,(s_vib)
+        add a,b
+        ld b,63
+        cp b
+        jr c,m_x1
+        ld a,b
+m_x1:
+        ld (vibp),a
+        ld a,(ctl+4)
+        srl a
+        sub 32
+        ld (coupe_m),a
+        ld a,(ctl+5)
+        sub 64
+        ex af,af'
         exx
-        out (c),a
-        out (c),0
-        exx
-        out (c),d
-        exx
-        out (c),c
-        out (c),0
-        exx
-        out (c),e
-        exx
-        out (c),a
-        out (c),0
 m_h6:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld c,(hl)
-        inc hl
-        ld d,(hl)
-        inc hl
-        ds 28
+        ex af,af'
+        sra a
+        sra a
+        sra a
+        ld hl,s_q
+        add a,(hl)
+        jp p,m_x2
+        xor a
+        jr m_x3
+m_x2:
+        ds 4
+m_x3:
+        ld b,14
+        cp b
+        jr c,m_x4
+        ld a,b
+m_x4:
+        ld c,a
+        add a,#80
+        ld (m_flq+1),a
+        ld a,c
+        add a,#50
+        ld l,a
+        ld h,#4C
+        ds 2
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld a,#C0
-        out (c),c
+        ld a,(hl)
+        ld (coupe_x),a
+        ld a,(ctl+3)
+        cpl
+        and 127
+        srl a
+        srl a
+        ld (att_vol),a
+        ret
+m_ligne0:
+m_echange:
         exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
         out (c),a
-        out (c),0
-        exx
-        out (c),d
-        exx
+        ld b,#E6
         out (c),c
         out (c),0
         exx
-        out (c),e
+        ds 34
+        ld a,#F5
+        in a,(#FF)
+        ld e,a
         exx
-        out (c),a
-        out (c),0
 m_h7:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld c,(hl)
-        inc hl
-        ld d,(hl)
-        inc hl
-        ds 28
+        ld d,12
+        ld a,e
+m_masque:
+        and #40
+        jp nz,m_rien
+        ds 32
+m_bits:
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
-        ld b,#F6
+        ld b,#E6
         out (c),c
         out (c),0
         exx
-        ld a,#C0
-        out (c),c
+        rl e
+        rl e
+        adc hl,hl
+        rl c
+        ds 24
+        ld a,#F5
+        in a,(#FF)
+        ld e,a
         exx
-        out (c),a
-        out (c),0
-        exx
-        out (c),d
-        exx
-        out (c),c
-        out (c),0
-        exx
-        out (c),e
-        exx
-        out (c),a
-        out (c),0
 m_h8:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
-        ld b,#F6
+        ld b,#E6
         out (c),c
         out (c),0
         exx
-        ld c,(hl)
-        inc hl
-        ld d,(hl)
-        inc hl
-        ds 28
+        rl e
+        rl e
+        adc hl,hl
+        rl c
+        dec d
+        ds 20
+        ld a,#F5
+        in a,(#FF)
+        ld e,a
+        jp nz,m_bits
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld a,#C0
-        out (c),c
+        rl e
+        rl e
+        adc hl,hl
+        rl c
+        ld a,c
+        xor #5A
+        ld e,a
+        ld d,#90
+        ld a,(de)
+        xor h
+        ld e,a
+        ld a,(de)
+        cp l
+        ds 14
+        jp nz,m_rate
         exx
-        out (c),a
-        out (c),0
-        exx
-        out (c),d
-        exx
-        out (c),c
-        out (c),0
-        exx
-        out (c),e
-        exx
-        out (c),a
-        out (c),0
 m_h9:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
-        ld b,#F6
+        ld b,#E6
         out (c),c
         out (c),0
         exx
-        ds 36
+        ld a,1
+        ld (lien_ok),a
+        dec a
+        ld (echecs),a
+        ld a,c
+        ld b,h
+        add a,a
+        jp nc,m_x5
+        ld a,c
+        and 15
+        ld l,a
+        ld h,ctl/256
+        ld (hl),b
+        ld bc,#7FC7
+        out (c),c
+        ds 7
+        ex af,af'
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld a,(m_cl1+1)
-        xor 2
-        ld (m_cl1+1),a
-        ld (m_pl),hl
-        ld bc,#F40E
-m_cl1:
-        ld de,#9245
-        ld hl,#82C0
-        ds 15
+        ex af,af'
+        ds 38
+        ex af,af'
         exx
 m_h10:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ds 39
+        ex af,af'
+        ds 6
+        call m_reglages
+        jp m_x6
+m_x5:
+        ld a,b
+        and #60
+        ld hl,coup
+        ld e,(hl)
+        ld (hl),a
+        xor e
+        ld e,a
+        ld a,b
+        and 128
+        ld (porte),a
+        jp z,m_x7
+        ds 1
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld a,9
-        out (c),c
-        inc b
-        inc b
-        out (c),l
-        out (c),0
-        inc b
-        out (c),d
-        dec b
-        out (c),e
-        dec b
-        dec b
-        in e,(c)
-        ld b,#F7
-        out (c),h
-        ld b,#F4
-        out (c),a
-        inc b
-        inc b
-        out (c),l
-        out (c),0
+        ld a,e
+        or a
+        jp z,m_x8
+        ld a,c
+        ld (note),a
+        ld a,b
+        and 31
+        ld (velo),a
+        ld a,1
+        ld (neuve),a
+        ds 16
+        ex af,af'
         exx
 m_h11:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld a,e
-        ld (m_touche1),a
-        ld hl,(m_pl)
-        ds 14
+        ex af,af'
+        ds 38
+        ex af,af'
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld a,(m_cl2+1)
-        xor 14
-        ld (m_cl2+1),a
-        ld (m_pl),hl
-        ld bc,#F40E
-m_cl2:
-        ld de,#9246
-        ld hl,#82C0
-        ds 15
+        ex af,af'
+        ds 4
+m_x8:
+        ds 34
+        ex af,af'
         exx
 m_h12:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ds 39
+        ex af,af'
+        ds 38
+m_x7:
+        ex af,af'
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld a,9
-        out (c),c
-        inc b
-        inc b
-        out (c),l
-        out (c),0
-        inc b
-        out (c),d
-        dec b
-        out (c),e
-        dec b
-        dec b
-        in e,(c)
-        ld b,#F7
-        out (c),h
-        ld b,#F4
-        out (c),a
-        inc b
-        inc b
-        out (c),l
-        out (c),0
+        ex af,af'
+        ds 26
+m_x6:
+        ds 12
+        ex af,af'
         exx
 m_h13:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld a,e
-        ld (m_touche2),a
-        ld hl,(m_pl)
-        ds 14
-        exx
-        ld l,(hl)
-        inc h
-        ld a,(hl)
-        dec h
-        sub e
-        ld b,#F4
-        out (c),a
-        ld b,#F6
-        out (c),c
-        out (c),0
-        exx
-        ld a,(m_touche1)
-        ld de,m_touche2
-        ex de,hl
-        and (hl)
-        ex de,hl
-        inc a
-        jp nz,m_sortir
-        ld a,(hl)
-        inc hl
-        ld (m_fe+1),a
-        ld a,(hl)
-        inc hl
-        ld (m_bx+2),a
-        ld a,(hl)
-        inc hl
-        ld (m_deb1),a
+        ex af,af'
+        ds 8
+        jp m_ctl
+m_rate:
         exx
 m_h14:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
+        ld a,(m_masque+1)
+        or a
+        jp z,m_x9
+        ld a,1
+        ld (rate),a
+        ld hl,echecs
+        inc (hl)
         ld a,(hl)
-        inc hl
-        ld (m_moitie+1),a
-        ld e,(hl)
-        inc hl
-        ld d,(hl)
-        inc hl
-        ld (m_sa+1),de
-        ld e,(hl)
-        inc hl
-        ld d,(hl)
-        inc hl
-        ld (m_sb+1),de
+        cp 20
+        jr c,m_x10
+        xor a
+        ld (lien_ok),a
+        ld (hl),a
+        jr m_x11
+m_x10:
+        ds 9
+m_x11:
         ds 3
+        ex af,af'
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld a,(hl)
-        inc hl
-        ld (m_pa+2),a
-        ld a,(hl)
-        inc hl
-        ld (m_pb+3),a
-        ld a,(hl)
-        inc hl
-        ld (m_fa1+1),a
-        ld (m_fa2+1),a
-        ds 11
+        ex af,af'
+        ds 38
+        ex af,af'
         exx
 m_h15:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld a,(hl)
-        inc hl
-        ld (m_fb1+1),a
-        ld (m_fb2+1),a
-        ld a,(hl)
-        inc hl
-        ld (m_fl1+1),a
-        ld (m_fl2+1),a
-        ld a,(hl)
-        inc hl
-        ld (m_flq+1),a
+        ex af,af'
         ds 7
+m_x9:
+        ds 1
+        jp m_ctl
+m_rien:
+        ds 1
+        jp m_ctl
+m_ctl:
+        ld hl,veille
+        dec (hl)
+        ld a,(hl)
+        cp 2
+        ld a,#40
+        jr nc,m_x12
+        xor a
+m_x12:
+        ld (m_masque+1),a
+        ld bc,#7FC7
+        out (c),c
+        ds 2
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld a,(hl)
-        inc hl
-        ld (m_w+1),a
-        ld e,(hl)
-        inc hl
-        ld d,(hl)
-        inc hl
-        ld (m_sv+1),de
-        ld e,(hl)
-        inc hl
-        ld d,(hl)
-        inc hl
-        ld a,(de)
-        xor (hl)
-        ld (de),a
-        inc hl
-        ds 1
+        ld a,(ctl+2)
+        and #0F
+        ld hl,son
+        cp (hl)
+        jp z,m_x13
+        ld (hl),a
+        ld h,a
+        ld l,0
+        srl h
+        rr l
+        srl h
+        rr l
+        ld de,#9100
+        add hl,de
+        ld de,s_banque
+        ds 3
+        ex af,af'
         exx
 m_h16:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
+        ex af,af'
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ds 3
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
         ld a,(hl)
-        inc hl
-        ld h,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ds 3
+        ex af,af'
+        exx
+m_h17:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ds 3
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ds 3
+        ex af,af'
+        exx
+m_h18:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ds 4
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        exx
+m_h19:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ld a,(s_banque)
+        ld (m_bk+1),a
+        ds 2
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,(s_forme)
+        add a,#38
+        ld (m_fo1+1),a
+        ld (m_fo2+1),a
+        ld (m_fo3+1),a
+        ld (m_fo4+1),a
+        ld a,(s_type)
+        ld (m_type),a
+        ld a,(s_lfof)
+        add a,#46
+        ds 3
+        ex af,af'
+        exx
+m_h20:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld (m_lfo+1),a
+        ds 2
+        call m_reglages
+        ld a,(s_brp)
+        ld d,a
+        ld c,6
+        ds 8
+        ex af,af'
+        exx
+m_h21:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 25
+        call m_ay
+        ld a,(porte)
+        or a
+        jr z,m_x14
+        ld a,1
+        ld (neuve),a
+        jr m_x15
+m_x14:
+        ds 8
+m_x15:
+        ld a,1
+        ld (v_son),a
+        ds 12
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 13
+m_x13:
+        ld a,(neuve)
+        or a
+        jp z,m_x16
+        xor a
+        ld (neuve),a
+        ld (muet),a
+        inc a
+        ld (etape),a
+        ld a,8
+        ds 1
+        ex af,af'
+        exx
+m_h22:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld (premiere),a
+        ld a,10
+        ld (dcad),a
+        ld a,(note)
+        ld (v_note),a
+        ld hl,s_transp
+        add a,(hl)
         ld l,a
-        ld (m_pl),hl
+        ld h,#4D
+        ld a,(hl)
+        ld (nf),a
+        add a,a
+        ld d,a
+        ld e,0
+        ds 2
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld (cible),de
+        cp 100
+        ld hl,#4000
+        ld bc,#8246
+        ld a,1
+        jr c,m_x17
+        ld hl,#4C10
+        ld bc,#C05E
+        xor a
+        jr m_x18
+m_x17:
+        ds 9
+m_x18:
+        ld (p_table),hl
+        ld (demi),a
+        ds 2
+        exx
+m_h23:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,(e1_et)
+        dec a
+        cp 2
+        sbc a,a
+        ld (liee),a
+        ld hl,s_gliss
+        and (hl)
+        ld hl,(haut)
+        jr nz,m_x19
+        ld h,d
+        ld l,e
+        jr m_x20
+m_x19:
+        ds 4
+m_x20:
+        ld a,h
+        cp c
+        jr nc,m_x21
+        ld h,c
+        ld l,0
+        jr m_x22
+m_x21:
+        ds 5
+m_x22:
+        ds 1
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,h
+        cp b
+        jr c,m_x23
+        ld h,b
+        ld l,0
+        jr m_x24
+m_x23:
+        ds 5
+m_x24:
+        ld (haut),hl
+        ld a,(velo)
+        ld b,a
+        ld a,31
+        sub b
+        ld d,a
+        ld a,(s_vamp)
+        ld e,a
+        ld a,d
+        add a,e
+        ld l,a
+        ld h,#40
+        ld b,(hl)
+        ld a,d
+        sub e
+        ld l,a
+        ds 1
+        exx
+m_h24:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,b
+        sub (hl)
+        ld (att_note),a
+        ld a,(nf)
+        sub 60
+        ld d,a
+        ld a,(s_csuivi)
+        ld e,a
+        ld a,d
+        add a,e
+        ld l,a
+        ld h,#40
+        ld b,(hl)
+        ld a,d
+        sub e
+        ld l,a
+        ld a,b
+        sub (hl)
+        ld c,a
+        ld a,(velo)
+        sub 16
+        ld d,a
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,(s_cvel)
+        ld e,a
+        ld a,d
+        add a,e
+        ld l,a
+        ld h,#40
+        ld b,(hl)
+        ld a,d
+        sub e
+        ld l,a
+        ld a,b
+        sub (hl)
+        add a,c
+        ld hl,s_coupe
+        add a,(hl)
+        ld (coupe_n),a
+        ld a,(liee)
+        ld hl,s_legato
+        and (hl)
+        ds 2
+        ex af,af'
+        exx
+m_h25:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        jp nz,m_x25
+        ld a,(e1_et)
+        or a
+        ld a,(e1_att)
+        jr nz,m_x26
+        ld a,64
+        jr m_x27
+m_x26:
+        ds 4
+m_x27:
+        ld l,a
+        ld h,#4C
+        ld h,(hl)
+        ld l,0
+        ld (e1_ph),hl
+        ld a,1
+        ld (e1_et),a
+        ds 1
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld (e2_et),a
+        ld a,#43
+        ld (m_e1+1),a
+        ld a,64
+        ld (e1_max),a
+        ld a,(ctl+6)
+        srl a
+        ld b,a
+        ld a,(s_att)
+        add a,32
+        sub b
+        ld b,33
+        cp b
+        jr nc,m_x28
+        ld a,b
+m_x28:
+        ds 2
+        ex af,af'
+        exx
+m_h26:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld (e1_vit),a
+        ld a,(s_att2)
+        ld (e2_vit),a
+        ld a,(e2)
+        sub 63
+        ld (e2_ecart),a
+        ld a,63
+        ld (e2_cible),a
+        ld hl,0
+        ld (e2_ph),hl
+        ds 3
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld (br_ph),hl
+        ld (f_ph),hl
+        ld a,(s_lforet)
+        or a
+        jr z,m_x29
+        ld (l_ph),hl
+        jr m_x30
+m_x29:
+        ds 7
+m_x30:
+        ld a,(s_derive)
+        or a
+        ds 9
+        ex af,af'
+        exx
+m_h27:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        jr nz,m_x31
+        ld (derive),hl
+        jr m_x32
+m_x31:
+        ds 7
+m_x32:
+        ds 28
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 38
+        ex af,af'
+        exx
+m_h28:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 3
+m_x25:
+        ds 35
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 21
+m_x16:
+        ld a,(porte)
+        or a
+        jp nz,m_x33
+        ld a,(e1_et)
+        dec a
+        cp 2
+        ds 2
+        ex af,af'
+        exx
+m_h29:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        jp nc,m_x34
+        ld a,3
+        ld (e1_et),a
+        ld a,#44
+        ld (m_e1+1),a
+        ld a,(e1_att)
+        add a,a
+        add a,a
+        ld h,a
+        ld l,0
+        ld (e1_ph),hl
+        ld a,64
+        ld (e1_max),a
+        ds 4
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,(ctl+7)
+        srl a
+        ld b,a
+        ld a,(s_rel)
+        add a,32
+        sub b
+        ld b,33
+        cp b
+        jr nc,m_x35
+        ld a,b
+m_x35:
+        ld (e1_vit),a
+        ld a,(e2)
+        ld (e2_ecart),a
+        xor a
+        ld (e2_cible),a
+        ld l,a
+        ld h,a
+        ex af,af'
+        exx
+m_h30:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld (e2_ph),hl
+        ld a,2
+        ld (e2_et),a
+        ld a,(s_rel2)
+        ld (e2_vit),a
+        ds 19
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 38
+        ex af,af'
+        exx
+m_h31:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 3
+m_x34:
+        ds 35
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 29
+m_x33:
+        ld a,(e1_et)
+        or a
+        jp nz,m_x36
+        ds 2
+        exx
+m_h32:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,(muet)
+        or a
+        ds 4
+        jp nz,m_ecran
+        ds 27
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 37
+m_x36:
+        ds 2
+        exx
+m_h33:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,(veille)
+        cp 11
+        jr c,m_x37
+        sub 8
+        jr m_x38
+m_x37:
+        ds 4
+m_x38:
+        ld (veille),a
+        ld a,(logt)
+        ld c,a
+        ld a,(e1_vit)
+        add a,c
+        ld l,a
+        ld h,#41
+        ld e,(hl)
+        inc h
+        ld d,(hl)
+        ds 4
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld hl,(e1_ph)
+        add hl,de
+        jp nc,m_x39
+        ld a,(e1_et)
+        dec a
+        jp nz,m_x40
+        ld a,2
+        ld (e1_et),a
+        ld a,#44
+        ld (m_e1+1),a
+        ld hl,(s_dec)
+        ld a,l
+        ds 1
+        ex af,af'
+        exx
+m_h34:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld (e1_vit),a
+        ld a,h
+        ld (e1_max),a
+        ld hl,0
+        jp m_x41
+m_x40:
+        ld hl,#FFFF
+        ld a,(e1_max)
+        cp 63
+        jr c,m_x42
+        xor a
+        ld (e1_et),a
+        jr m_x43
+m_x42:
+        ds 7
+m_x43:
+        ex af,af'
+        exx
+m_h35:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 15
+m_x41:
+        ds 23
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 11
+m_x39:
+        ld (e1_ph),hl
+        ld l,h
+m_e1:
+        ld h,#43
+        ld b,(hl)
+        ld a,(e1_max)
+        cp b
+        jr c,m_x44
+        ld a,b
+m_x44:
+        ld (e1_att),a
+        ld a,(e2_vit)
+        add a,c
+        ex af,af'
+        exx
+m_h36:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld l,a
+        ld h,#41
+        ld e,(hl)
+        inc h
+        ld d,(hl)
+        ld hl,(e2_ph)
+        add hl,de
+        jp nc,m_x45
+        ld a,(e2_et)
+        dec a
+        ld hl,#FFFF
+        jp nz,m_x46
+        ld a,2
+        ld (e2_et),a
+        ds 3
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,(s_dec2)
+        ld (e2_vit),a
+        ld a,(s_sus2)
+        ld (e2_cible),a
+        ld b,a
+        ld a,63
+        sub b
+        ld (e2_ecart),a
+        ld hl,0
+        ds 12
+        ex af,af'
+        exx
+m_h37:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 30
+m_x46:
+        ds 8
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 38
+        ex af,af'
+        exx
+m_h38:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 19
+m_x45:
+        ld (e2_ph),hl
+        ld l,h
+        ld h,#45
+        ld d,(hl)
+        ld a,(e2_ecart)
+        ld e,a
+        ld a,d
+        add a,e
+        ld l,a
+        ld h,#40
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld b,(hl)
+        ld a,d
+        sub e
+        ld l,a
+        ld a,b
+        sub (hl)
+        ld hl,e2_cible
+        add a,(hl)
+        add a,(hl)
+        srl a
+        ld (e2),a
+        ld a,(s_lfov)
+        add a,c
+        ld l,a
+        ld h,#41
+        ld e,(hl)
+        inc h
+        ld d,(hl)
+        ld hl,(l_ph)
+        ds 1
+        exx
+m_h39:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        add hl,de
+        ld (l_ph),hl
+        ld l,h
+m_lfo:
+        ld h,#46
+        ld a,(hl)
+        ld (tmp),a
+        ld a,(s_fondu)
+        add a,c
+        ld l,a
+        ld h,#41
+        ld e,(hl)
+        inc h
+        ld d,(hl)
+        ld hl,(f_ph)
+        add hl,de
+        ds 1
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        jr nc,m_x47
+        ld hl,#FFFF
+        jr m_x48
+m_x47:
+        ds 5
+m_x48:
+        ld (f_ph),hl
+        ld a,h
+        srl a
+        srl a
+        ld d,a
+        ld a,(tmp)
+        ld e,a
+        ld a,d
+        add a,e
+        ld l,a
+        ld h,#40
+        ld b,(hl)
+        ld a,d
+        sub e
+        ld l,a
+        ld a,b
+        sub (hl)
+        ds 1
+        ex af,af'
+        exx
+m_h40:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        sra a
+        ld (lfo),a
+        ld hl,(cible)
+        ld de,(haut)
+        or a
+        sbc hl,de
+        jp z,m_x49
+        ld (ecart),hl
+        ld a,(s_gliss)
+        add a,c
+        ld l,a
+        ld h,#41
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld e,(hl)
+        inc h
+        ld d,(hl)
+        ld hl,(ecart)
+        bit 7,h
+        jr nz,m_x50
+        or a
+        sbc hl,de
+        ld a,h
+        cpl
+        jr m_x51
+m_x50:
+        add hl,de
+        ld a,h
+        ds 5
+m_x51:
+        add a,a
+        jr c,m_x52
+        ld hl,0
+        jr m_x53
+m_x52:
+        ds 5
+m_x53:
+        ex de,hl
+        ds 4
+        ex af,af'
+        exx
+m_h41:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld hl,(cible)
+        or a
+        sbc hl,de
+        ld (haut),hl
+        ds 10
+m_x49:
+        ld a,(lfo)
+        ld d,a
+        ld a,(vibp)
+        ld e,a
+        ld a,d
+        add a,e
+        ld l,a
+        ds 1
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld h,#40
+        ld b,(hl)
+        ld a,d
+        sub e
+        ld l,a
+        ld a,b
+        sub (hl)
+        ld l,a
+        add a,a
+        sbc a,a
+        ld h,a
+        ld a,(ctl)
+        sub 128
+        ld e,a
+        add a,a
+        sbc a,a
+        ld d,a
+        add hl,de
+        add hl,de
+        add hl,hl
+        add hl,hl
+        ds 4
+        exx
+m_h42:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld de,(haut)
+        add hl,de
+        srl h
+        rr l
+        srl h
+        rr l
+        ld a,l
+        and #F0
+        ld l,a
+        ld de,(p_table)
+        add hl,de
+        ld a,(etape)
+        cp 2
+        ds 3
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        jr nz,m_x54
+        ld hl,(entree)
+        jr m_x55
+m_x54:
+        ds 7
+m_x55:
+        ld (entree),hl
+        ld a,(premiere)
+        or l
+        ld l,a
+        ld a,(hl)
+        inc l
+        ld (m_fe+1),a
+        and #FC
+        ld (m_bx+2),a
+        ld e,(hl)
+        inc l
+        ds 1
+        ex af,af'
+        exx
+m_h43:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld d,(hl)
+        inc l
+        ld (m_sa+1),de
+        ld c,(hl)
+        inc l
+        ld b,(hl)
+        inc l
+        ld (m_pa+1),bc
+        ld a,(hl)
+        inc l
+        ld (per),a
+        ld a,(hl)
+        inc l
+        ld (per+1),a
+        ld a,(hl)
+        ds 1
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld (logt),a
+        ld a,(s_boct)
+        rra
+        jr nc,m_x56
+        sla e
+        rl d
+        sla c
+        rl b
+        jr m_x57
+m_x56:
+        ds 10
+m_x57:
+        ld (m_sb+1),de
+        ld (tmp_h),bc
+        ld a,(logt)
+        ld c,a
+        exx
+m_h44:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,(s_derive)
+        add a,c
+        ld l,a
+        ld h,#41
+        ld e,(hl)
+        inc h
+        ld d,(hl)
+        ld hl,(derive)
+        add hl,de
+        ld (derive),hl
+        ld a,h
+        ld (tmp),a
+        ld a,(lfo)
+        ld d,a
+        ds 4
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,(s_phlfo)
+        ld e,a
+        ld a,d
+        add a,e
+        ld l,a
+        ld h,#40
+        ld b,(hl)
+        ld a,d
+        sub e
+        ld l,a
+        ld a,b
+        sub (hl)
+        ld hl,tmp
+        add a,(hl)
+        ld hl,s_phase
+        add a,(hl)
+        ld h,a
+        ld a,(derive)
+        ld l,a
+        ds 5
+        ex af,af'
+        exx
+m_h45:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld bc,(tmp_h)
+        add hl,bc
+        ld (m_pb+2),hl
+        ld a,(e2)
+        ld d,a
+        ld a,(s_cenv)
+        ld e,a
+        ld a,d
+        add a,e
+        ld l,a
+        ld h,#40
+        ld b,(hl)
+        ld a,d
+        sub e
+        ld l,a
+        ld a,b
+        sub (hl)
+        ld c,a
+        ds 1
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,(lfo)
+        ld d,a
+        ld a,(s_clfo)
+        ld e,a
+        ld a,d
+        add a,e
+        ld l,a
+        ld h,#40
+        ld b,(hl)
+        ld a,d
+        sub e
+        ld l,a
+        ld a,b
+        sub (hl)
+        add a,c
+        ld c,a
+        ld a,(mol)
+        ld d,a
+        ld a,(s_cmol)
+        ld e,a
+        ld a,d
+        add a,e
+        ld l,a
+        ld h,#40
+        exx
+m_h46:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld b,(hl)
+        ld a,d
+        sub e
+        ld l,a
+        ld a,b
+        sub (hl)
+        add a,c
+        ld c,a
+        ld a,(coupe_n)
+        ld hl,dcad
+        add a,(hl)
+        ld hl,coupe_m
+        add a,(hl)
+        jp po,m_x58
+        add a,a
+        sbc a,a
+        and #7F
+        jr m_x59
+m_x58:
+        ds 7
+m_x59:
+        add a,c
+        ds 4
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        jp po,m_x60
+        add a,a
+        sbc a,a
+        and #7F
+        jr m_x61
+m_x60:
+        ds 7
+m_x61:
+        jp p,m_x62
+        xor a
+        jr m_x63
+m_x62:
+        ds 4
+m_x63:
+        ld b,a
+        ld a,(coupe_x)
+        cp b
+        jr c,m_x64
+        ld a,b
+m_x64:
+        ld b,a
+        inc a
+        and #FE
+        add a,#40
+        ld (m_fl1+1),a
+        ld a,b
+        ds 1
+        ex af,af'
+        exx
+m_h47:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        and #FE
+        add a,#40
+        ld (m_fl2+1),a
+        ld a,(e2)
+        ld d,a
+        ld a,(s_penv)
+        ld e,a
+        ld a,d
+        add a,e
+        ld l,a
+        ld h,#40
+        ld b,(hl)
+        ld a,d
+        sub e
+        ld l,a
+        ld a,b
+        sub (hl)
+        ld c,a
+        ld a,(lfo)
+        ld d,a
+        ds 2
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,(s_plfo)
+        ld e,a
+        ld a,d
+        add a,e
+        ld l,a
+        ld h,#40
+        ld b,(hl)
+        ld a,d
+        sub e
+        ld l,a
+        ld a,b
+        sub (hl)
+        add a,c
+        ld c,a
+        ld a,(mol)
+        ld d,a
+        ld a,(s_pmol)
+        ld e,a
+        ld a,d
+        add a,e
+        ld l,a
+        ld h,#40
+        ld b,(hl)
+        ld a,d
+        sub e
+        ld l,a
+        exx
+m_h48:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,b
+        sub (hl)
+        add a,c
+        ld c,a
+        ld a,(s_abase)
+        add a,c
+        jp po,m_x65
+        add a,a
+        sbc a,a
+        and #7F
+        jr m_x66
+m_x65:
+        ds 7
+m_x66:
+        jp p,m_x67
+        xor a
+        jr m_x68
+m_x67:
+        ds 4
+m_x68:
+        ld b,a
+        ld a,(s_amax)
+        cp b
+        jr c,m_x69
+        ld a,b
+m_x69:
+        srl a
+        ds 1
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld hl,s_apage
+        add a,(hl)
+        ld (m_fa1+1),a
+        ld (m_fa2+1),a
+        ld (m_fa3+1),a
+        ld (m_fa4+1),a
+        ld a,(s_bsuit)
+        or a
+        jr nz,m_x70
+        ld c,a
+m_x70:
+        ld a,(s_bbase)
+        add a,c
+        ds 4
+        ex af,af'
+        exx
+m_h49:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        jp po,m_x71
+        add a,a
+        sbc a,a
+        and #7F
+        jr m_x72
+m_x71:
+        ds 7
+m_x72:
+        jp p,m_x73
+        xor a
+        jr m_x74
+m_x73:
+        ds 4
+m_x74:
+        ld b,a
+        ld a,(s_bmax)
+        cp b
+        jr c,m_x75
+        ld a,b
+m_x75:
+        srl a
+        ld hl,s_bpage
+        add a,(hl)
+        ld (m_fb1+1),a
+        ds 1
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld (m_fb2+1),a
+        ld (m_fb3+1),a
+        ld (m_fb4+1),a
+        ld a,(logt)
+        ld c,a
+        ld a,(s_brd)
+        add a,c
+        ld l,a
+        ld h,#41
+        ld e,(hl)
+        inc h
+        ld d,(hl)
+        ld hl,(br_ph)
+        add hl,de
+        ex af,af'
+        exx
+m_h50:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        jr nc,m_x76
+        ld hl,#FFFF
+        jr m_x77
+m_x76:
+        ds 5
+m_x77:
+        ld (br_ph),hl
+        ld a,h
+        rrca
+        rrca
+        rrca
+        rrca
+        and 15
+        ld ixl,a
+        ld a,(e1_att)
+        ld b,a
+        ld a,(e1_et)
+        or a
+        ds 6
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        jr nz,m_x78
+        ld b,64
+        jr m_x79
+m_x78:
+        ds 4
+m_x79:
+        ld a,(att_note)
+        add a,b
+        ld b,a
+        ld a,(att_vol)
+        add a,b
+        ld c,a
+        ld a,(lfo)
+        ld d,a
+        ld a,(s_trem)
+        ld e,a
+        ld a,d
+        add a,e
+        ld l,a
+        ld h,#40
+        ld b,(hl)
+        ld a,d
+        sub e
+        ld l,a
+        exx
+m_h51:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,b
+        sub (hl)
+        sra a
+        ld b,a
+        ld a,e
+        sub b
+        add a,c
+        ld b,64
+        cp b
+        jr c,m_x80
+        ld a,b
+m_x80:
+        ld c,a
+        srl a
+        srl a
+        ld (m_n+1),a
+        ld e,a
+        ld a,c
+        and 3
+        add a,a
+        ld b,a
+        ld a,(s_gain)
+        add a,a
+        add a,a
+        add a,a
+        add a,b
+        ds 1
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        add a,#20
+        ld (m_so+1),a
+        ld a,(s_sub)
+        sub e
+        jr nc,m_x81
+        xor a
+m_x81:
+        ld c,a
+        ld a,ixl
+        add a,e
+        ld b,a
+        ld a,(s_bruit)
+        sub b
+        jr nc,m_x82
+        xor a
+m_x82:
+        ld b,a
+        ld hl,(per)
+        ld a,(s_suboct)
+        rra
+        ex af,af'
+        exx
+m_h52:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        jr c,m_x83
+        srl h
+        rr l
+        jr m_x84
+m_x83:
+        ds 6
+m_x84:
+        ld de,(e_ay)
+        ld (e_ay),hl
+        or a
+        sbc hl,de
+        ld a,h
+        or l
+        ld d,a
+        ld hl,(e_ay+2)
+        ds 5
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld (e_ay+2),bc
+        or a
+        sbc hl,bc
+        ld a,h
+        or l
+        or d
+        jp z,m_x85
+        ds 21
+        ex af,af'
+        exx
+m_h53:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 10
+        call m_salve
+        ds 34
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 17
+m_x85:
+        ld a,(m_fin)
+        ld c,a
+        and #80
+        rrca
+        xor #FB
+        ld (m_moitie+1),a
+        ld a,c
+        cpl
+        and #80
+        ld b,a
+        ds 3
+        exx
+m_h54:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,(m_fe+1)
+        and #7F
+        or b
+        ld (m_deb),a
+        ld (m_dep3+1),a
+        ld a,c
+        xor #80
+        ld (m_dep1+1),a
+        ld (m_dep2+1),a
+        ld a,(lien_ok)
+        ld b,a
+        ld a,(rate)
+        cpl
+        and b
+        ld a,#01
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        jr z,m_x86
+        ld a,#F2
+        jr m_x87
+m_x86:
+        ds 4
+m_x87:
+        ld (m_al1),a
+        ld c,a
+        xor a
+        ld (rate),a
+        ld hl,m_flt
+        ld a,(etape)
+        dec a
+        jr nz,m_x88
+        ld hl,m_depart
+        ld c,#01
+        jr m_x89
+m_x88:
+        ds 7
+m_x89:
+        ds 3
+        ex af,af'
+        exx
+m_h55:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld (m_suite+1),hl
+        ld a,c
+        ld (m_al2),a
+        ds 28
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 39
+        exx
+m_h56:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
 m_bk:
         ld bc,#7FC4
         out (c),c
-        ld ixh,#95
+        ld ixh,#3E
 m_bx:
         ld ixl,0
 m_pa:
@@ -826,73 +2925,14 @@ m_pb:
         ld iy,0
 m_sb:
         ld sp,0
-        ds 1
-        exx
-        ld l,(hl)
-        inc h
-        ld a,(hl)
-        dec h
-        sub e
-        ld b,#F4
-        out (c),a
-        ld b,#F6
-        out (c),c
-        out (c),0
-        exx
-        ds 39
-        exx
-m_h17:
-        ld l,(hl)
-        inc h
-        ld a,(hl)
-        dec h
-        sub e
-        ld b,#F4
-        out (c),a
-        ld b,#F6
-        out (c),c
-        out (c),0
-        exx
-m_w:
-        ld b,1
-        ds 37
-m_att:
-        exx
-        ld l,(hl)
-        inc h
-        ld a,(hl)
-        dec h
-        sub e
-        ld b,#F4
-        out (c),a
-        ld b,#F6
-        out (c),c
-        out (c),0
-        exx
-        ds 39
-        exx
-m_h18:
-        ld l,(hl)
-        inc h
-        ld a,(hl)
-        dec h
-        sub e
-        ld b,#F4
-        out (c),a
-        ld b,#F6
-        out (c),c
-        out (c),0
-        exx
-        ds 35
-        dec b
-        jp nz,m_att
+        ds 14
+m_raw0:
 m_raw:
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
@@ -913,25 +2953,25 @@ m_fb1:
 m_t1:
         add a,0
         ld c,a
-        ld b,#92
+m_fo1:
+        ld b,0
         ld a,(bc)
         ld (ix+0),a
         inc ixl
-        ds 3
+        add hl,de
+        ds 1
         exx
-m_h19:
+m_h57:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        add hl,de
 m_fa2:
         ld b,0
         ld c,h
@@ -945,55 +2985,124 @@ m_fb2:
 m_t2:
         add a,0
         ld c,a
-        ld b,#92
+m_fo2:
+        ld b,0
         ld a,(bc)
         ld (ix+0),a
         inc ixl
+        add hl,de
+m_fa3:
+        ld b,0
+        ld c,h
+        ds 1
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,(bc)
+        ld (m_t3+1),a
+        add iy,sp
+m_fb3:
+        ld b,0
+        ld c,iyh
+        ld a,(bc)
+m_t3:
+        add a,0
+        ld c,a
+m_fo3:
+        ld b,0
+        ld a,(bc)
+        ld (ix+0),a
+        inc ixl
+        ds 1
+        ld a,#F5
+        in a,(#FF)
+        add a,a
+m_al1:
+        jp p,m_alarme1
+        exx
+m_h58:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        add hl,de
+m_fa4:
+        ld b,0
+        ld c,h
+        ld a,(bc)
+        ld (m_t4+1),a
+        add iy,sp
+m_fb4:
+        ld b,0
+        ld c,iyh
+        ld a,(bc)
+m_t4:
+        add a,0
+        ld c,a
+m_fo4:
+        ld b,0
+        ld a,(bc)
+        ld (ix+0),a
+        inc ixl
+        ds 1
         jp nz,m_raw
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ds 39
-        exx
-m_h20:
-        ld l,(hl)
-        inc h
-        ld a,(hl)
-        dec h
-        sub e
-        ld b,#F4
-        out (c),a
-        ld b,#F6
-        out (c),c
-        out (c),0
-        exx
+        ld sp,#C000
         ld ix,(m_sx)
         ld iy,(m_sy)
         ld bc,#7FC5
         out (c),c
-        ld d,#95
+        ld a,(m_err)
+        ex af,af'
+        ds 13
+        exx
+m_h59:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld d,#3E
 m_fe:
         ld e,0
-        ds 16
+        ds 36
 m_flt:
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
-m_strobe:
         ld b,#F6
         out (c),c
         out (c),0
@@ -1018,209 +3127,706 @@ m_fl2:
         inc h
         ld b,(hl)
         add ix,bc
-        ds 5
+        ds 6
         exx
-m_h21:
+m_h60:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
-        ld b,#F5
-        in b,(c)
-        rl b
-        rl b
-        rl d
         exx
+m_type:
         ld a,iyh
         ld l,a
         ex af,af'
         add a,l
         ld l,a
-        ld h,#90
+m_so:
+        ld h,0
         ld c,(hl)
         inc h
         ld a,(hl)
         ex af,af'
         ld a,c
+m_n:
+        sub 0
         dec d
 m_moitie:
         res 7,e
         ld (de),a
         set 7,e
         inc d
+        ld a,#F5
+        in a,(#FF)
+        add a,a
+m_al2:
+        jp p,m_alarme2
+        ds 2
         inc e
+m_suite:
         jp nz,m_flt
+m_onde1:
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ds 39
-        exx
-m_h22:
-        ld l,(hl)
-        inc h
-        ld a,(hl)
-        dec h
-        sub e
-        ld b,#F4
-        out (c),a
-        ld b,#F6
-        out (c),c
-        out (c),0
-        exx
+        ex af,af'
+        ld (m_err),a
+        ex af,af'
         ld (m_sx),ix
         ld (m_sy),iy
-        ld a,(m_deb1)
-        ld iyh,a
-        ld iyl,#80
-m_sv:
-        ld sp,0
-        ld bc,#96D8
-        ld h,b
-        ds 11
-m_trace:
+        ld bc,#7FC7
+        out (c),c
+        ld a,(e1_et)
+        or a
+        ds 5
+        rst #08
+        jr nz,m_x90
+        ld a,1
+        ld (muet),a
+        jr m_x91
+m_x90:
+        ds 8
+m_x91:
+        ld a,(etape)
+        or a
+        jp nz,m_x92
+        ld h,#3C
+        ld a,(m_deb)
+        ld b,a
+        ld (m_debj),a
+        ld a,(m_fin)
+        ld c,a
+        ex af,af'
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld a,(bc)
+        ex af,af'
+        xor #80
         ld l,a
-        ld e,(hl)
-        inc l
-        ld d,(hl)
-        ld a,e
-        add a,c
-        ld e,a
+        ld (m_fin),a
+        ld (hl),b
+        ld l,c
+        ld (hl),b
+        jp m_x93
+m_x92:
+        dec a
+        jp nz,m_x94
+        ld a,(m_deb)
+        ld (m_debj),a
+        ld a,(demi)
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        dec a
+        and 2
+        ld (etape),a
         xor a
-        ld (de),a
-        set 3,d
-        ld (de),a
-        ld a,e
-        add a,40
-        ld e,a
-        xor a
-        ld (de),a
-        res 3,d
-        ld (de),a
-        ld e,iyh
-        add iy,sp
-        ld d,#94
+        ld (premiere),a
+        ld a,(demi)
+        neg
+        and 10
+        ld (dcad),a
+        ld a,#7E
+        ld (m_h0),a
+        ld (m_h1),a
+        rst #08
+        ld (m_h2),a
+        ld (m_h3),a
+        ld (m_h4),a
+        ld (m_h5),a
+        ld (m_h6),a
+        ld (m_h7),a
+        ld (m_h8),a
+        ld (m_h9),a
+        ds 3
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld (m_h10),a
+        ld (m_h11),a
+        ld (m_h12),a
+        ld (m_h13),a
+        ld (m_h14),a
+        ld (m_h15),a
+        ld (m_h16),a
+        ld (m_h17),a
         ds 2
+        rst #08
+        ld (m_h18),a
+        ld (m_h19),a
+        ld (m_h20),a
+        ld (m_h21),a
+        ld (m_h22),a
+        ld (m_h23),a
+        ld (m_h24),a
+        ld (m_h25),a
+        ds 3
+        ex af,af'
         exx
-m_h23:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld a,(de)
-        add a,a
-        ld (bc),a
-        ld l,a
-        ld e,(hl)
-        inc l
-        ld d,(hl)
-        ld a,e
-        add a,c
-        ld e,a
-        ld a,#F0
-        ld (de),a
-        set 3,d
-        ld (de),a
-        ld a,e
-        add a,40
-        ld e,a
-        ld a,#F0
-        ld (de),a
-        res 3,d
-        ld (de),a
+        ex af,af'
+        ld (m_h26),a
+        ld (m_h27),a
+        ld (m_h28),a
+        ld (m_h29),a
+        ld (m_h30),a
+        ld (m_h31),a
+        ld (m_h32),a
+        ld (m_h33),a
+        ds 2
+        rst #08
+        ld (m_h34),a
+        ld (m_h35),a
+        ld (m_h36),a
+        ld (m_h37),a
+        ld (m_h38),a
+        ld (m_h39),a
+        ld (m_h40),a
+        ld (m_h41),a
+        ds 3
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld (m_h42),a
+        ld (m_h43),a
+        ld (m_h44),a
+        ld (m_h45),a
+        ld (m_h46),a
+        ld (m_h47),a
+        ld (m_h48),a
+        ld (m_h49),a
+        ds 2
+        rst #08
+        ld (m_h50),a
+        ld (m_h51),a
+        ld (m_h52),a
+        ld (m_h53),a
+        ld (m_h54),a
+        ld (m_h55),a
+        ld (m_h56),a
+        ld (m_h57),a
+        ds 3
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld (m_h58),a
+        ld (m_h59),a
+        ld (m_h61),a
+        ld (m_h62),a
+        ld (m_h63),a
+        jp m_x95
+m_x94:
+        xor a
+        ld (etape),a
+        ld h,#3C
+        ld a,(m_deb)
+        ld b,a
         ds 1
-        inc c
-        jp nz,m_trace
         exx
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
+        ld a,(m_fin)
+        xor #80
+        ld l,a
+        ld (m_fin),a
+        ld (hl),b
+        ld a,(m_debj)
+        ld (m_r1+1),a
+        ld a,b
+        ld (m_debj),a
+        ld (m_r4+1),a
+        ld a,(m_fe+1)
+        ds 1
+        rst #08
+        neg
+        ld (m_r2+1),a
+        ld (m_r3+1),a
+        ds 25
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 5
+        exx
+        ld a,l
+        exx
+m_r1:
+        sub 0
+        add a,a
+m_r2:
+        cp 0
+        jr c,m_x96
+m_r3:
+        sub 0
+        jr m_x97
+m_x96:
+        ds 4
+m_x97:
+m_r4:
+        add a,0
+        exx
+        ld l,a
+        exx
+        ld a,#6E
+        ld (m_impair),a
+        ld a,#6E
+        ds 1
+        rst #08
+        ld (m_h0),a
+        ld (m_h1),a
+        ld (m_h2),a
+        ld (m_h3),a
+        ld (m_h4),a
+        ld (m_h5),a
+        ld (m_h6),a
+        ld (m_h7),a
+        ds 3
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld (m_h8),a
+        ld (m_h9),a
+        ld (m_h10),a
+        ld (m_h11),a
+        ld (m_h12),a
+        ld (m_h13),a
+        ld (m_h14),a
+        ld (m_h15),a
+        ds 2
+        rst #08
+        ld (m_h16),a
+        ld (m_h17),a
+        ld (m_h18),a
+        ld (m_h19),a
+        ld (m_h20),a
+        ld (m_h21),a
+        ld (m_h22),a
+        ld (m_h23),a
+        ds 3
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld (m_h24),a
+        ld (m_h25),a
+        ld (m_h26),a
+        ld (m_h27),a
+        ld (m_h28),a
+        ld (m_h29),a
+        ld (m_h30),a
+        ld (m_h31),a
+        ds 2
+        rst #08
+        ld (m_h32),a
+        ld (m_h33),a
+        ld (m_h34),a
+        ld (m_h35),a
+        ld (m_h36),a
+        ld (m_h37),a
+        ld (m_h38),a
+        ld (m_h39),a
+        ds 3
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld (m_h40),a
+        ld (m_h41),a
+        ld (m_h42),a
+        ld (m_h43),a
+        ld (m_h44),a
+        ld (m_h45),a
+        ld (m_h46),a
+        ld (m_h47),a
+        ds 2
+        rst #08
+        ld (m_h48),a
+        ld (m_h49),a
+        ld (m_h50),a
+        ld (m_h51),a
+        ld (m_h52),a
+        ld (m_h53),a
+        ld (m_h54),a
+        ld (m_h55),a
+        ds 3
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ld (m_h56),a
+        ld (m_h57),a
+        ld (m_h58),a
+        ld (m_h59),a
+        ld (m_h60),a
+        ld (m_h61),a
+        ld (m_h62),a
+        ld (m_h63),a
+        ds 2
+        rst #08
+        ds 35
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 23
+m_x95:
+        ds 11
+        rst #08
+        ds 35
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
+        ds 15
+m_x93:
+        ds 19
+        rst #08
+        ds 5
+        jp m_ecran
+m_alarme1:
+        exx
+m_h61:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld sp,#C000
+        ds 34
+        jp m_echange
+m_alarme2:
+        ds 3
+        jp m_echange
+m_depart:
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,#7E
+        ld (m_impair),a
+        ld (m_h60),a
+        ld (m_h62),a
+        ds 26
+        exx
+m_h62:
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        exx
+m_dep1:
+        ld l,0
+        exx
+        ld hl,m_flt
+        ld (m_suite+1),hl
+m_dep2:
+        ld hl,#3C00
+m_dep3:
+        ld (hl),0
+        ld a,l
+        ld (m_fin),a
+        ds 14
+        jp m_flt
+m_ecran:
+        ds 27
+        ex af,af'
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ex af,af'
         ds 39
         exx
-m_h24:
+m_h63:
         ld l,(hl)
         inc h
         ld a,(hl)
         dec h
-        sub e
         ld b,#F4
         out (c),a
         ld b,#F6
         out (c),c
         out (c),0
         exx
-        ld hl,(m_pl)
-        ds 31
-        jp m_ligne
-m_sortir:                       ; une touche : retour au menu
-        ld sp,(m_pile)
-        ld bc,#7FC0
-        out (c),c
-        ld hl,m_muet
-        jp puce_liste
+        ds 37
+        jp m_echange
 
-m_puce:                         ; (registre, valeur)..., #FF
-        db 7,#3F, 8,0, 9,0, 10,0, 11,1, 12,0, 13,0, #FF
-m_muet:
-        db 7,#3F, 8,0, 9,0, 10,0, #FF
-m_fin1:   db 255                ; dernière case de l'onde qui joue...
-m_deb1:   db 0                  ; ... et première de la suivante (dans cet ordre)
-m_touche1: db #FF               ; dernières lignes lues du clavier (dans cet ordre)
-m_touche2: db #FF
-m_pile:   dw 0
-m_pl:     dw 0
+; --- les variables ------------------------------------------------------------------
+        align 256
+ctl:                            ; les réglages du clavier MIDI, dans l'ordre des messages
+        db 128,0,0,127,64,64,64,64,0,0,0,0,0,0,0,0
+lien_ok:  db 0                  ; 1 : le Pro Micro a répondu
+echecs:   db 0
+rate:     db 0                  ; 1 : le dernier message était faux
+veille:   db 3                  ; lignes avant le prochain appel à l'aveugle
+coup:     db 0                  ; compteur de notes du Pro Micro
+porte:    db 0                  ; 128 : une touche est enfoncée
+note:     db 60
+velo:     db 24
+neuve:    db 0                  ; 1 : une note à lancer
+son:      db #FF
+etape:    db 0                  ; 0 : suite ; 1 : première onde d'une note ; 2 : deuxième
+muet:     db 1                  ; 1 : l'onde qui joue est muette
+demi:     db 0                  ; 1 : note à mi-cadence
+liee:     db 0
+nf:       db 60
+premiere: db 0                  ; 8 pendant le calcul d'une première onde
+dcad:     db 0                  ; ce que la mi-cadence ajoute à la coupure
+cible:    dw 60*512
+haut:     dw 60*512
+p_table:  dw 0
+entree:   dw 0
+per:      dw 0
+logt:     db 20
+att_note: db 0                  ; atténuation : force de frappe, volume du clavier
+att_vol:  db 0
+coupe_n:  db 0                  ; coupure : la note, le bouton du clavier, le maximum
+coupe_m:  db 0
+coupe_x:  db 0
+e1_et:    db 0                  ; 0 : éteint ; 1 : attaque ; 2 : déclin et maintien ; 3 : relâche
+e1_ph:    dw 0
+e1_vit:   db 0
+e1_max:   db 64
+e1_att:   db 64
+e2_et:    db 0
+e2_ph:    dw 0
+e2_vit:   db 0
+e2_cible: db 0
+e2_ecart: db 0
+e2:       db 0
+l_ph:     dw 0
+f_ph:     dw 0
+lfo:      db 0
+mol:      db 0                  ; molette de modulation, 0 à 63
+vibp:     db 0                  ; profondeur du vibrato
+derive:   dw 0
+br_ph:    dw 0
+ecart:    dw 0
+tmp:      db 0
+tmp_h:    dw 0
+e_ay:     db #FF,#FF,#FF,#FF    ; ce que la puce a reçu : R0, R1, R8, R10
+v_son:    db 0                  ; pour l'écran
+v_note:   db 60
+m_fin:    db 127                ; dernière case de l'onde qui joue
+m_deb:    db 0                  ; première case de l'onde calculée
+m_debj:   db 0                  ; première case de l'onde qui joue
+m_err:    db 0
 m_sx:     dw 0
 m_sy:     dw 0
-m_niveaux:                      ; le dessin : adresse des 16 niveaux
-        dw #F578,#F578,#F578,#F578,#F578,#E578,#E578,#D578
-        dw #D578,#C578,#F528,#D528,#C528,#D4D8,#F488,#C488
-m_reguliers:                    ; la même, à pas réguliers (menu)
-        dw #F578,#E578,#D578,#C578,#F528,#E528,#D528,#C528
-        dw #F4D8,#E4D8,#D4D8,#C4D8,#F488,#E488,#D488,#C488
-m_retenues:                     ; les instructions changées par la mi-cadence
-        dw m_h0,m_h1,m_h2,m_h3,m_h4,m_h5,m_h6,m_h7
-        dw m_h8,m_h9,m_h10,m_h11,m_h12,m_h13,m_h14,m_h15
-        dw m_h16,m_h17,m_h18,m_h19,m_h20,m_h21,m_h22,m_h23
-        dw m_h24
+; le son en cours (tools/sons.py)
+s_banque:  db 0
+s_apage:   db 0
+s_abase:   db 0
+s_amax:    db 0
+s_bpage:   db 0
+s_bbase:   db 0
+s_bmax:    db 0
+s_bsuit:   db 0
+s_boct:    db 0
+s_derive:  db 0
+s_phase:   db 0
+s_phlfo:   db 0
+s_forme:   db 0
+s_type:    db 0
+s_q:       db 0
+s_gain:    db 0
+s_coupe:   db 0
+s_cenv:    db 0
+s_clfo:    db 0
+s_cmol:    db 0
+s_cvel:    db 0
+s_csuivi:  db 0
+s_plfo:    db 0
+s_penv:    db 0
+s_pmol:    db 0
+s_vib:     db 0
+s_vibmol:  db 0
+s_trem:    db 0
+s_att:     db 0
+s_dec:     db 0
+s_sus:     db 0
+s_rel:     db 0
+s_att2:    db 0
+s_dec2:    db 0
+s_sus2:    db 0
+s_rel2:    db 0
+s_lfov:    db 0
+s_lfof:    db 0
+s_lforet:  db 0
+s_fondu:   db 0
+s_vamp:    db 0
+s_sub:     db 0
+s_suboct:  db 0
+s_bruit:   db 0
+s_brp:     db 0
+s_brd:     db 0
+s_transp:  db 0
+s_gliss:   db 0
+s_legato:  db 0

@@ -6,7 +6,7 @@ Des programmes de contrôle tirés au hasard (blocs, boucles, sous-programmes,
     - la puce reçoit un point toutes les 64 µs, en avance sur rien, et l'onde
       avance dans toutes les tranches (pleine cadence) ou les paires (mi-cadence).
 
-    RASM=... python tools/test_tranches.py [nombre de programmes]
+    RASM=... python tools/test_tranches.py [nombre de programmes [premier]]
 """
 import os
 import random
@@ -100,6 +100,7 @@ def essai(graine):
     rng = random.Random(graine)
     texte, ssp = "\n".join(bloc(rng)), "\n".join(bloc(rng, 9, appels=False))
     c = T.Tranches()
+    c.appels = bool(graine & 1)                        # noyaux impairs : appelés, ou sur place
     c.poser_sous_puce()
     c.sous("m_s", 40, ssp)
     c.t = 0
@@ -161,8 +162,8 @@ def essai(graine):
 
 
 if __name__ == "__main__":
-    N = int(sys.argv[1]) if len(sys.argv) > 1 else 300
+    N, debut = (list(map(int, sys.argv[1:3])) + [300, 0][len(sys.argv[1:3]):])
     with Pool() as p:
-        R = p.map(essai, range(N), chunksize=4)
+        R = p.map(essai, range(debut, debut + N), chunksize=4)
     print("OK    %d programmes au hasard, %.1f s de son, à pleine et à mi-cadence : mêmes calculs, un point toutes les 64 µs"
           % (N, 2 * sum(t for t, _ in R) / 1e6))

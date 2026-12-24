@@ -1,453 +1,827 @@
-"""gen_moteur.py : écrit src/moteur.asm, le moteur sonore.
+"""gen_moteur.py : écrit src/moteur.asm, le moteur sonore joué en direct.
 
 Le principe
 -----------
-Toutes les 64 µs, le « noyau » (25 NOP) envoie un point de l'onde à la puce
-sonore : 15 625 points par seconde.  Dans les 39 NOP qui restent, le programme
-prépare l'onde suivante.  Il faut donc couper le calcul en morceaux de 39 NOP
-exactement et glisser le noyau entre deux morceaux : ce que fait ce fichier.
-Une « tranche » = un noyau et un morceau de calcul = 64 NOP.
+Toutes les 64 µs, le « noyau » (24 NOP) envoie un point de l'onde à la puce
+sonore : 15 625 points par seconde.  Dans les 40 NOP qui restent, le programme
+écoute le clavier et prépare l'onde suivante.  tools/tranches.py glisse le noyau
+entre les instructions.  Une « tranche » = 64 NOP.
 
-Une onde a la longueur exacte de la note (M points), donc les défauts du calcul
-tombent sur ses harmoniques et non à côté : pas de souffle.  Elle est recalculée
-une fois par « ligne » de la partition (R tranches, voir tools/demos.py).
+Une « ligne » du moteur :
+    échange    une impulsion sur STROBE ; si BUSY répond 0, 24 bits à lire
+    contrôle   note, enveloppes, LFO, modulations, hauteur
+    puce       sous-basse et bruit, si leurs réglages ont changé
+    oscillateurs, filtre   une onde de M points : 3 tranches par point
+    relais     la nouvelle onde prend la suite de celle qui joue
+    écran et clavier du CPC, un peu à la fois
+Pendant les longs calculs, le programme regarde BUSY sans arrêt : une note qui
+attend interrompt tout (l'alarme).
 
-Le noyau vit dans l'autre jeu de registres et suit une liste chaînée :
+La première onde d'une note est toujours à mi-cadence : 7 812 points par seconde.
+Le filtre calcule alors un point pendant que la puce en joue un, donc la note
+part dès le premier point.  Au-dessus du ré 3, la deuxième onde prend le relais à
+pleine cadence, au même endroit du cycle.
+
+Le noyau suit une liste chaînée, dans l'autre jeu de registres :
     HL' = page LIEN + numéro du point ; LIEN[i] = numéro du point suivant ;
-          l'onde est dans la page d'après (ONDE)
-    E'  = atténuation (0 à 15) ; C' = #80
-    D'  = les bits MIDI reçus (lus sur BUSY, un par point calculé)
-Un niveau négatif met le bit 4 du registre de volume à 1 : la puce prend alors
-le volume de son enveloppe, arrêtée à 0.  Le silence ne coûte donc aucun test.
-
-Une ligne de la partition (LIGNE_T octets)
-    0      atténuation de l'onde prête        1  cadence (#6E, ou #7E : moitié)
-    2-15   7 écritures de la puce : registre, valeur
-    16-19  onde à calculer : début (256 - M), le même pair, début dans sa
-           moitié de page, instruction qui choisit la moitié (res/set 7,e)
-    20-23  pas des deux oscillateurs          24-25  leurs phases
-    26-27  leurs images (pages)               28-29  tables f et q du filtre
-    30     attente                            31-32  pas du dessin de l'onde
-    33-35  un octet à changer à l'écran : adresse, valeur (OU exclusif)
-    36-37  adresse de la ligne suivante
+          l'onde est dans la page d'après (ONDE) ; C' = #80
+Deux ondes se partagent ces pages : l'une joue, l'autre se calcule.  Un niveau
+négatif met à 1 le bit 4 du registre de volume : la puce prend alors le volume de
+son enveloppe, arrêtée à 0.  Le silence ne coûte donc aucun test.
 
     python tools/gen_moteur.py       (RASM=chemin de l'assembleur)
 """
 import os
-import re
-import subprocess
 import sys
-import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-import cpcsim  # noqa: E402
-from ay_render import DAC  # noqa: E402
+import courbes as K  # noqa: E402
+import tranches as T  # noqa: E402
+from sons import CHAMPS, LG  # noqa: E402
 
-RASM = os.environ.get("RASM", "rasm")
 SORTIE = os.path.join(ROOT, "src", "moteur.asm")
 
-# --- la mémoire (pages de 256 octets ; #4000-#7FFF montre les banques) ----------------
-PARTITION = 0x1000            # la partition en cours, lignes de LIGNE_T octets
-LIGNE_T = 38
-Q0 = 0x80                     # 16 tables q
-SORTIE0 = 0x90                # niveau et erreur (2 pages)
-FORME = 0x92                  # saturation
-LIEN, ONDE = 0x93, 0x94       # la liste chaînée et l'onde (page d'après)
-RAW = 0x95                    # l'onde avant le filtre
-OSC = 0x96                    # dessin : adresses des 16 niveaux, anciens niveaux
-COL0 = 216                    # colonnes 0 à 39 = octets 216 à 255 de cette page
-ONDE_RANG = 14                # l'onde à l'écran : rangées 14 à 17 (la 1re est 0)
-MAIN_REG = 9                  # le volume de la voie B : au centre en stéréo
-NOYAU, TRANCHE = 25, 64
-LIBRE = TRANCHE - NOYAU       # 39 NOP
-RETARD_AY, RETARD_MAX = 3, 15    # retard d'un point : écriture dans la puce, clavier
+# --- la mémoire, en pages de 256 octets ------------------------------------------------
+SORTIE0 = 0x20                # niveaux et erreurs : 3 gains x 4 atténuations, 2 pages chacun
+FORME0 = 0x38                 # 4 saturations
+LIEN, ONDE, RAW = 0x3C, 0x3D, 0x3E    # la liste chaînée, les ondes, l'onde avant le filtre
+Q0 = 0x80                     # 16 tables q du filtre
+CRC = 0x90                    # contrôle des messages
+PILE = 0xC000
+# la banque 7, vue en #4000-#7FFF pendant le contrôle
+SQ, X, ATTAQUE, DECLIN, EXPO, LFO0, DIVERS, REPLI = 0x40, 0x41, 0x43, 0x44, 0x45, 0x46, 0x4C, 0x4D
+INVERSE, FMAX = 0x00, 0x50    # dans la page DIVERS
+HAUT_DEMI, HAUT_PLEIN = 0x5000, 0x6210        # hauteurs : 16 octets par huitième de demi-ton
+SONS, NB_SONS = 0x9100, 16    # 64 octets par son
 
-ETIQ = re.compile(r"^@(\w+): ?(.*)$")
-_cache = {}
+NON = "ld b,#E6"              # le noyau écrit aussi sur le port imprimante : STROBE
+LIT_BUSY = ["ld a,#F5", "in a,(#FF)", "ld e,a"]
+P_CTL = 100                   # phase où commence le contrôle
 
 
-def nu(i):
-    """L'instruction sans son étiquette."""
-    m = ETIQ.match(i)
-    return m.group(2) if m else i
+def alarme(n):
+    """9 NOP : BUSY à 0 = une note attend.  Alarme coupée : jp p devient ld bc."""
+    return ["ld a,#F5", "in a,(#FF)", "add a,a", "&m_al%d jp p,m_alarme%d" % (n, n)]
 
 
-def durees(instrs):
-    """Durée en NOP de chaque instruction, lue dans son code machine."""
-    neuves = [i for i in dict.fromkeys(map(nu, instrs)) if i not in _cache]
-    if neuves:
-        src = []
-        for n, i in enumerate(neuves):
-            src += ["org %d" % (n * 8), re.sub(r"@\w+(\+\d+)?", "#1234", i)]
-        src += ["org %d" % (len(neuves) * 8), "nop"]
-        with tempfile.TemporaryDirectory() as d:
-            with open(os.path.join(d, "t.asm"), "w") as f:
-                f.write("\n".join(src) + "\n")
-            r = subprocess.run([RASM, "t.asm", "-o", "t"], cwd=d, capture_output=True, text=True)
-            assert r.returncode == 0, r.stdout[-1500:]
-            with open(os.path.join(d, "t.bin"), "rb") as f:
-                mem = f.read()
-        for n, i in enumerate(neuves):
-            c = 3 if i.startswith("jp") else cpcsim.cpc_nops(mem, n * 8, n * 8 + 100)
-            assert c, i
-            _cache[i] = c
-    return [_cache[nu(i)] for i in instrs]
+# --- morceaux de contrôle ----------------------------------------------------------------
+def pas(vitesse):
+    """DE = l'avance d'une phase à cette ligne ; C = logT (gardé)."""
+    return """
+        ld a,(%s) : add a,c : ld l,a : ld h,#%02X : ld e,(hl) : inc h : ld d,(hl)
+    """ % (vitesse, X)
 
 
-def duree(instrs):
-    return sum(durees(list(instrs)))
+# A = D x E / 32, signé ; |D| + |E| <= 127 ; perd B et HL
+FOIS = """
+        ld a,d : add a,e : ld l,a : ld h,#%02X : ld b,(hl)
+        ld a,d : sub e : ld l,a : ld a,b : sub (hl)
+""" % SQ
 
 
-# Écrire dans un autre registre de la puce, ou lire le clavier, demande de quitter
-# le registre du volume puis d'y revenir avant le point suivant.  Les 39 NOP d'une
-# tranche n'y suffisent pas tout à fait : le point suivant part donc un peu en
-# retard, de 3 NOP pour une écriture, de 15 pour une ligne du clavier.  (Sauter ce
-# point, plus simple, s'entendait : un ronronnement à la cadence des lignes.)
-# L'autre jeu de registres garde le port #F6 et la valeur #80 du noyau.
-PREPARE_AY = ["ld bc,#F4%02X" % MAIN_REG, "ld e,c"]         # B = port A, E = registre du volume
-LIT_AY = ["ld c,(hl)", "inc hl", "ld d,(hl)", "inc hl"]     # C = registre, D = valeur
-ECRIT_AY = ["ld a,#C0", "out (c),c", "exx", "out (c),a", "out (c),0", "exx",
-            "out (c),d", "exx", "out (c),c", "out (c),0", "exx",
-            "out (c),e", "exx", "out (c),a"]                # (reste à remettre le port C à 0)
-LIT_CLAVIER = ["ld a,%d" % MAIN_REG, "out (c),c", "inc b", "inc b", "out (c),l", "out (c),0",      # registre 14
-               "inc b", "out (c),d", "dec b", "out (c),e", "dec b", "dec b", "in e,(c)",            # une ligne
-               "ld b,#F7", "out (c),h", "ld b,#F4", "out (c),a", "inc b", "inc b", "out (c),l", "out (c),0"]
+def fois(source, quantite):
+    return """
+        ld a,(%s) : ld d,a : ld a,(%s) : ld e,a
+    """ % (source, quantite) + FOIS
 
 
-class Code:
-    def __init__(self):
-        self.l, self.tranches, self.retenues = [], 0, []
-
-    def poser(self, instrs):
-        for i in instrs:
-            m = ETIQ.match(i)
-            if m:
-                self.l.append("@%s:" % m.group(1))
-                i = m.group(2)
-            if i:
-                self.l.append("        " + i)
-
-    def nops(self, n):
-        assert n >= 0, n
-        if n:
-            self.l.append("        ds %d" % n)
-
-    def retenue(self):
-        """À mi-cadence, l'onde n'avance pas dans les tranches impaires : cette
-        instruction (ld l,(hl)) devient alors ld a,(hl)."""
-        e = "h%d" % len(self.retenues)
-        self.retenues.append(e)
-        return "@%s: ld l,(hl)" % e
-
-    def noyau(self, top=False, lire=False, entre=True):
-        """25 NOP : le point suivant, son niveau, l'écriture dans la puce.
-        top  : avec #E6 au lieu de #F6 à l'étiquette strobe, l'écriture touche
-               aussi le port imprimante (A12 = 0) : une impulsion sur STROBE
-               pour le même prix (src/serum.asm, touche S).
-        lire : 12 NOP de plus, un bit de la ligne BUSY entre dans D'.
-        entre : False si l'autre jeu de registres est déjà en place."""
-        impaire = self.tranches % 2
-        self.tranches += 1
-        k = ["exx", self.retenue() if impaire else "ld l,(hl)", "inc h", "ld a,(hl)", "dec h", "sub e",
-             "ld b,#F4", "out (c),a", "@strobe: ld b,#F6" if top else "ld b,#F6", "out (c),c", "out (c),0"]
-        if lire:
-            k += ["ld b,#F5", "in b,(c)", "rl b", "rl b", "rl d"]
-        k.append("exx")
-        assert duree(k) == NOYAU + 12 * lire, duree(k)
-        self.poser(k if entre else k[1:])
-
-    def tranche(self, instrs, fin=(), top=False, lire=False):
-        """Un noyau et un morceau de calcul, complété à 64 NOP."""
-        self.noyau(top, lire)
-        reste = LIBRE - 12 * lire - duree(instrs) - duree(fin)
-        assert reste >= 0, (reste, instrs)
-        self.poser(instrs)
-        self.nops(reste)
-        self.poser(fin)
-        return reste
-
-    def ecriture_ay(self, suite):
-        """Deux tranches : C = registre, D = valeur, puis le noyau 3 NOP plus tard.
-        suite : instructions du temps qui reste."""
-        assert self.tranches % 2 == 0
-        self.noyau()
-        assert duree(ECRIT_AY) == LIBRE
-        self.poser(ECRIT_AY + ["out (c),0"])
-        self.noyau_entame(4, suite)
-
-    def ligne_clavier(self, touche):
-        """Deux tranches : une ligne du clavier, rangée dans touche."""
-        assert self.tranches % 2 == 0
-        self.noyau()
-        self.poser(LIT_CLAVIER + ["exx"])
-        self.noyau_entame(duree(LIT_CLAVIER) + 1 - LIBRE, ["ld a,e", "ld (@%s),a" % touche, "ld hl,(@pl)"])
-
-    def noyau_entame(self, retard, suite):
-        """La tranche qui suit : un noyau sans son premier exx, commencé en retard."""
-        assert 0 < retard <= RETARD_MAX + 1, retard
-        self.noyau(entre=False)
-        self.poser(suite)
-        self.nops(TRANCHE - retard - (NOYAU - 1) - duree(suite))
-
-    def ranger(self, groupes, fin=()):
-        """Répartit des groupes d'instructions dans des tranches.  Un groupe
-        n'est jamais coupé ; une fonction pose elle-même deux tranches."""
-        sorties, tas, cumul = [], [], 0
-        for g in groupes:
-            if callable(g):
-                if tas:
-                    sorties.append(tas)
-                    tas, cumul = [], 0
-                sorties.append(g)
-                continue
-            c = duree(g)
-            assert c <= LIBRE, (c, g)
-            if cumul + c > LIBRE:
-                sorties.append(tas)
-                tas, cumul = [], 0
-            tas = tas + list(g)
-            cumul += c
-        if cumul + duree(fin) > LIBRE:
-            sorties.append(tas)
-            tas = []
-        sorties.append(tas)
-        n, plan = self.tranches, []            # une paire commence sur une tranche paire
-        for s in sorties:
-            if callable(s):
-                if n % 2:
-                    plan.append([])
-                    n += 1
-                n += 2
-            else:
-                n += 1
-            plan.append(s)
-        if n % 2:                              # et la suite aussi
-            plan.insert(-1, [])
-        for k, s in enumerate(plan):
-            if callable(s):
-                s()
-            else:
-                self.tranche(s, fin if k == len(plan) - 1 else ())
+def somme(champs):
+    """C = la somme de trois modulations (elle tient sur 8 bits : tools/sons.py)."""
+    e, l, m = champs
+    return fois("e2", e) + "ld c,a" + fois("lfo", l) + "add a,c : ld c,a" + fois("mol", m) + "add a,c : ld c,a"
 
 
-def lire(*dest):
-    """Un octet de la ligne, rangé dans une ou plusieurs instructions."""
-    return ["ld a,(hl)", "inc hl"] + ["ld (@%s),a" % d for d in dest]
-
-
-def lire_mot(dest):
-    return [["ld e,(hl)", "inc hl", "ld d,(hl)", "inc hl"], ["ld (@%s),de" % dest]]
-
-
-def reglages(code, nb_h):
-    """Le début d'une ligne : l'onde prête entre en jeu, la suivante est réglée."""
-    # La liste chaînée : la fin de l'onde qui joue mène à la nouvelle, qui
-    # boucle sur elle-même.  Le changement se fait donc en fin de cycle.
-    g = [["ld d,#%02X" % LIEN, "ld a,(@fin1)", "ld e,a", "ld a,(@deb1)", "ld (de),a",
-          "ld a,e", "xor #80", "ld e,a", "ld (@fin1),a", "ld a,(@deb1)", "ld (de),a"],
-         ["ld a,(hl)", "inc hl", "exx", "ld e,a", "exx"]]
-    for i in range(0, nb_h, 9):
-        g.append(["ld a,(hl)"] + ["ld (@h%d),a" % j for j in range(i, min(nb_h, i + 9))])
-    g += [["inc hl"], PREPARE_AY + LIT_AY]
-    g += [lambda: code.ecriture_ay(LIT_AY)] * 6 + [lambda: code.ecriture_ay([])]
-    # Le clavier : lignes 5 à 8 en deux passages (ESPACE, 1 à 6, S, ESC)
-    for n, autre in ((1, 0x02), (2, 0x0E)):            # #45 / #47, puis #46 / #48
-        g += [["ld a,(@cl%d+1)" % n, "xor %d" % autre, "ld (@cl%d+1),a" % n],
-              ["ld (@pl),hl", "ld bc,#F40E", "@cl%d: ld de,#92%02X" % (n, 0x44 + n), "ld hl,#82C0"],
-              lambda n=n: code.ligne_clavier("touche%d" % n)]
-    g += [["ld a,(@touche1)", "ld de,@touche2", "ex de,hl", "and (hl)", "ex de,hl", "inc a", "jp nz,@sortir"],
-          lire("fe+1"), lire("bx+2"), lire("deb1"), lire("moitie+1")]
-    g += lire_mot("sa+1") + lire_mot("sb+1")
-    g += [lire("pa+2"), lire("pb+3"), lire("fa1+1", "fa2+1"), lire("fb1+1", "fb2+1"), lire("fl1+1", "fl2+1"),
-          lire("flq+1"), lire("w+1")]
-    g += lire_mot("sv+1")
-    g += [["ld e,(hl)", "inc hl", "ld d,(hl)", "inc hl", "ld a,(de)", "xor (hl)", "ld (de),a", "inc hl"],
-          ["ld a,(hl)", "inc hl", "ld h,(hl)", "ld l,a", "ld (@pl),hl"],
-          ["@bk: ld bc,#7FC4", "out (c),c"],                          # les ondes
-          ["ld ixh,#%02X" % RAW, "@bx: ld ixl,0"], ["@pa: ld hl,0", "@sa: ld de,0"], ["@pb: ld iy,0", "@sb: ld sp,0"],
-          ["@w: ld b,1"]]
-    return g
-
-
-def oscillateurs(c):
-    """Deux points par tour : image A + image B, puis la saturation."""
-    c.poser(["@raw: "])
-    for n in (1, 2):
-        c.tranche(["add hl,de", "@fa%d: ld b,0" % n, "ld c,h", "ld a,(bc)", "ld (@t%d+1),a" % n,
-                   "add iy,sp", "@fb%d: ld b,0" % n, "ld c,iyh", "ld a,(bc)", "@t%d: add a,0" % n, "ld c,a",
-                   "ld b,#%02X" % FORME, "ld a,(bc)", "ld (ix+0),a", "inc ixl"],
-                  ["jp nz,@raw"] if n == 2 else [])
-
-
-def filtre(c):
-    """Un point par tour.  IX = passe-bande, IY = passe-bas (8 bits après la virgule) :
-         bas += f x bande ; haut = entrée - bas - q x bande ; bande += f x haut
-    puis le niveau de la puce ; l'erreur d'arrondi (A') passe au point suivant."""
-    c.poser(["@flt: "])
-    c.tranche(["ld a,ixh", "ld l,a", "@fl1: ld h,0", "ld c,(hl)", "inc h", "ld b,(hl)", "add iy,bc",
-               "@flq: ld h,0", "ld a,(de)", "sub iyh", "add a,(hl)",
-               "ld l,a", "@fl2: ld h,0", "ld c,(hl)", "inc h", "ld b,(hl)", "add ix,bc"], top=True)
-    c.tranche(["ld a,iyh", "ld l,a", "ex af,af'", "add a,l", "ld l,a", "ld h,#%02X" % SORTIE0, "ld c,(hl)", "inc h", "ld a,(hl)",
-               "ex af,af'", "ld a,c", "dec d", "@moitie: res 7,e", "ld (de),a", "set 7,e", "inc d"],
-              ["inc e", "jp nz,@flt"], lire=True)
-
-
-def dessin(c):
-    """L'onde à l'écran, deux fois côte à côte : 40 colonnes, deux tranches chacune.
-    Un niveau = un tiret de 4 points sur 2 lignes ; l'ancien est effacé."""
-    c.poser(["@trace: "])
-    c.tranche(["ld a,(bc)", "ld l,a", "ld e,(hl)", "inc l", "ld d,(hl)", "ld a,e", "add a,c", "ld e,a",
-               "xor a", "ld (de),a", "set 3,d", "ld (de),a",
-               "ld a,e", "add a,40", "ld e,a", "xor a", "ld (de),a", "res 3,d", "ld (de),a",
-               "ld e,iyh", "add iy,sp", "ld d,#%02X" % ONDE])          # (le noyau se sert de A)
-    c.tranche(["ld a,(de)", "add a,a", "ld (bc),a", "ld l,a", "ld e,(hl)", "inc l", "ld d,(hl)", "ld a,e", "add a,c", "ld e,a",
-               "ld a,#F0", "ld (de),a", "set 3,d", "ld (de),a",
-               "ld a,e", "add a,40", "ld e,a", "ld a,#F0", "ld (de),a", "res 3,d", "ld (de),a"],
-              ["inc c", "jp nz,@trace"])
-
-
-def fabriquer():
-    """Le code (liste de lignes) et le nombre de tranches fixes d'une ligne."""
-    c = Code()
-    nb = 0
-    while True:                               # le nombre de retenues dépend de lui-même
-        c.l, c.tranches, c.retenues = [], 0, []
-        c.poser(["@ligne: "])
-        c.ranger(reglages(c, nb))
-        c.poser(["@att: "])                   # attente : complète la ligne à R tranches
-        c.tranche([])
-        c.tranche([], ["dec b", "jp nz,@att"])
-        oscillateurs(c)
-        c.ranger([["ld ix,(@sx)"], ["ld iy,(@sy)"], ["ld bc,#7FC5", "out (c),c"], ["ld d,#%02X" % RAW, "@fe: ld e,0"]])
-        filtre(c)
-        c.ranger([["ld (@sx),ix"], ["ld (@sy),iy"], ["ld a,(@deb1)", "ld iyh,a", "ld iyl,#80"],
-                  ["@sv: ld sp,0", "ld bc,#%02X%02X" % (OSC, COL0), "ld h,b"]])
-        dessin(c)
-        c.ranger([["ld hl,(@pl)"]], fin=["jp @ligne"])
-        if len(c.retenues) <= nb:
-            break
-        nb = len(c.retenues)
-    # fixes : tout sauf l'attente (2 tranches par tour), oscillateurs (2 par
-    # paire de points), filtre (2 par point) ; le dessin en fait partie
-    return c, c.tranches - 2 - 2 - 2 - 2 + 80
-
-
-ENTETE = """; ============================================================================
-; Fichier généré par tools/gen_moteur.py - ne pas modifier à la main.
-;
-; Le moteur sonore : une onde par ligne de partition, jouée à 15 625 points par
-; seconde pendant que la suivante se calcule.  Le principe, les registres et le
-; format des lignes sont expliqués dans tools/gen_moteur.py et docs/moteur.md.
-;
-;   call moteur     HL = première ligne ; interruptions coupées, tables prêtes.
-;                   Revient quand une touche des lignes 5 à 8 est enfoncée.
-; ============================================================================
+# après une addition : 127 si elle déborde vers le haut, 0 vers le bas
+SATURE = """
+        .court pe
+          add a,a : sbc a,a : and #7F
+        .fin
 """
 
-ENTREE = """moteur:
-        ld (m_pile),sp
-        ld (m_pl),hl
-        ld hl,m_puce            ; la puce : tout fermé, enveloppe arrêtée à 0
-        call puce_liste
-        ld hl,0
-        ld (m_sx),hl            ; le filtre au repos
-        ld (m_sy),hl
-        ld hl,#00FF             ; m_fin1 = 255, m_deb1 = 0
-        ld (m_fin1),hl
-        ld hl,#FFFF
-        ld (m_touche1),hl       ; aucune touche
-        ld hl,m_retenues        ; pleine cadence : chaque son part du même état
-        ld b,M_NB_RET
-m_e1:   ld e,(hl)
-        inc hl
-        ld d,(hl)
-        inc hl
-        ld a,#6E
-        ld (de),a
-        djnz m_e1
-        xor a
-        ex af,af'
-        exx
-        ld hl,M_LIEN*256+128    ; le noyau commence dans une onde muette
-        ld de,15
-        ld c,#80
-        exx
-        ld bc,#F400+M_REG       ; le registre du volume reste choisi
-        out (c),c
-        ld bc,#F6C0
-        out (c),c
-        out (c),0
-        ld hl,(m_pl)
+
+def duree_reglee(champ, reglage):
+    """A = la vitesse du son, corrigée par le clavier MIDI (64 = rien)."""
+    return """
+        ld a,(ctl+%d) : srl a : ld b,a : ld a,(%s) : add a,32 : sub b : ld b,33
+        .max b
+    """ % (reglage, champ)
+
+
+def image(o):
+    """La page de l'image de l'oscillateur o : sa position + C, entre 0 et le maximum."""
+    return """
+        ld a,(s_%sbase) : add a,c
+    """ % o + SATURE + """
+        .court m
+          xor a
+        .fin
+        ld b,a : ld a,(s_%smax)
+        .min b
+        srl a : ld hl,s_%spage : add a,(hl)
+        ld (m_f%s1+1),a : ld (m_f%s2+1),a : ld (m_f%s3+1),a : ld (m_f%s4+1),a
+    """ % ((o,) * 6)
+
+
+BANQUE7 = "ld bc,#7FC7 : out (c),c"
+
+RECU = """                              ; un message juste : C = octet 1, H = octet 2
+        ld a,1 : ld (lien_ok),a
+        dec a : ld (echecs),a
+        ld a,c : ld b,h : add a,a
+        .si c                           ; un réglage (molette, volume, programme...)
+          ld a,c : and 15 : ld l,a : ld h,ctl/256 : ld (hl),b
+          %s
+          .appel m_reglages
+        .sinon                          ; une note : 0nnnnnnn pttvvvvv
+          ld a,b : and #60 : ld hl,coup : ld e,(hl) : ld (hl),a
+          xor e : ld e,a                ; E : change à chaque note enfoncée
+          ld a,b : and 128 : ld (porte),a
+          .si nz
+            ld a,e : or a
+            .si nz
+              ld a,c : ld (note),a
+              ld a,b : and 31 : ld (velo),a
+              ld a,1 : ld (neuve),a
+            .fin
+          .fin
+        .fin
+        .saut m_ctl
+""" % BANQUE7
+
+RIEN = """
+        .saut m_ctl
 """
 
-FIN = """m_sortir:                       ; une touche : retour au menu
-        ld sp,(m_pile)
-        ld bc,#7FC0
-        out (c),c
-        ld hl,m_muet
-        jp puce_liste
+RATE = """                              ; contrôle faux : on réessaiera à la ligne suivante
+        ld a,(m_masque+1) : or a
+        .si nz                          ; (un appel à l'aveugle a le droit d'échouer)
+          ld a,1 : ld (rate),a
+          ld hl,echecs : inc (hl) : ld a,(hl) : cp 20
+          .court nc
+            xor a : ld (lien_ok),a : ld (hl),a
+          .fin
+        .fin
+        .saut m_ctl
+"""
 
-m_puce:                         ; (registre, valeur)..., #FF
-        db 7,#3F, 8,0, 9,0, 10,0, 11,1, 12,0, 13,0, #FF
-m_muet:
-        db 7,#3F, 8,0, 9,0, 10,0, #FF
-m_fin1:   db 255                ; dernière case de l'onde qui joue...
-m_deb1:   db 0                  ; ... et première de la suivante (dans cet ordre)
-m_touche1: db #FF               ; dernières lignes lues du clavier (dans cet ordre)
-m_touche2: db #FF
-m_pile:   dw 0
-m_pl:     dw 0
+# Les réglages du clavier MIDI : recalculés seulement quand ils changent.
+REGLAGES = """
+        ld a,(ctl+1) : srl a : ld (mol),a : ld d,a       ; molette de modulation
+        ld a,(s_vibmol) : ld e,a
+""" + FOIS + """
+        srl a : ld b,a : ld a,(s_vib) : add a,b : ld b,63
+        .min b
+        ld (vibp),a
+        ld a,(ctl+4) : srl a : sub 32 : ld (coupe_m),a   ; coupure
+        ld a,(ctl+5) : sub 64 : sra a : sra a : sra a : ld hl,s_q : add a,(hl)       ; résonance
+        .court m
+          xor a
+        .fin
+        ld b,14
+        .min b
+        ld c,a : add a,#%02X : ld (m_flq+1),a
+        ld a,c : add a,#%02X : ld l,a : ld h,#%02X : ld a,(hl) : ld (coupe_x),a
+        ld a,(ctl+3) : cpl : and 127 : srl a : srl a : ld (att_vol),a                 ; volume
+""" % (Q0, FMAX, DIVERS)
+
+# De temps en temps, deux échanges de suite vont au bout quoi que réponde BUSY :
+# le Pro Micro reconnaît ainsi CPC-SERUM, au démarrage ou s'il a été débranché.
+VEILLE = """
+        ld hl,veille : dec (hl) : ld a,(hl) : cp 2
+        ld a,#40
+        .court c
+          xor a
+        .fin
+        ld (m_masque+1),a
+        %s
+""" % BANQUE7
+
+
+def son_nouveau():
+    return """
+        ld a,(ctl+2) : and #%02X : ld hl,son : cp (hl)
+        .si nz                          ; un autre son
+          ld (hl),a
+          ld h,a : ld l,0 : srl h : rr l : srl h : rr l
+          ld de,#%04X : add hl,de : ld de,s_%s
+          %s
+          ld a,(s_banque) : ld (m_bk+1),a
+          ld a,(s_forme) : add a,#%02X
+          ld (m_fo1+1),a : ld (m_fo2+1),a : ld (m_fo3+1),a : ld (m_fo4+1),a
+          ld a,(s_type) : ld (m_type),a
+          ld a,(s_lfof) : add a,#%02X : ld (m_lfo+1),a
+          .appel m_reglages
+          ld a,(s_brp) : ld d,a : ld c,6
+          .appel m_ay
+          ld a,(porte) : or a
+          .court nz                     ; une note est tenue : elle repart avec ce son
+            ld a,1 : ld (neuve),a
+          .fin
+          ld a,1 : ld (v_son),a
+        .fin
+    """ % (NB_SONS - 1, SONS, CHAMPS[0], "\n".join(["ldi"] * LG), FORME0, LFO0)
+
+
+def note_neuve():
+    demi, plein = [(((t - 128 * (n[0] - K.MARGE)) & 0xFFFF), 2 * n[1] << 8 | 2 * n[0])
+                   for t, n in ((HAUT_DEMI, K.DEMI), (HAUT_PLEIN, K.PLEIN))]
+    return """
+        ld a,(neuve) : or a
+        .si nz
+          xor a : ld (neuve),a : ld (muet),a : inc a : ld (etape),a
+          ld a,8 : ld (premiere),a : ld a,10 : ld (dcad),a
+          ld a,(note) : ld (v_note),a
+          ld hl,s_transp : add a,(hl) : ld l,a : ld h,#%02X : ld a,(hl) : ld (nf),a
+          add a,a : ld d,a : ld e,0 : ld (cible),de
+          cp %d
+          ld hl,#%04X : ld bc,#%04X : ld a,1          ; mi-cadence
+          .court nc
+            ld hl,#%04X : ld bc,#%04X : xor a          ; pleine cadence
+          .fin
+          ld (p_table),hl : ld (demi),a
+          ld a,(e1_et) : dec a : cp 2 : sbc a,a : ld (liee),a     ; #FF : une note était tenue
+          ld hl,s_gliss : and (hl) : ld hl,(haut)
+          .court z                      ; pas de glissé : tout de suite à la hauteur
+            ld h,d : ld l,e
+          .fin
+          ld a,h : cp c
+          .court c                      ; (dans la table)
+            ld h,c : ld l,0
+          .fin
+          ld a,h : cp b
+          .court nc
+            ld h,b : ld l,0
+          .fin
+          ld (haut),hl
+          ld a,(velo) : ld b,a : ld a,31 : sub b : ld d,a : ld a,(s_vamp) : ld e,a
+    """ % (REPLI, 2 * K.BASCULE, *demi, *plein) + FOIS + """
+          ld (att_note),a
+          ld a,(nf) : sub 60 : ld d,a : ld a,(s_csuivi) : ld e,a
+    """ + FOIS + """
+          ld c,a
+          ld a,(velo) : sub 16 : ld d,a : ld a,(s_cvel) : ld e,a
+    """ + FOIS + """
+          add a,c : ld hl,s_coupe : add a,(hl) : ld (coupe_n),a
+          ld a,(liee) : ld hl,s_legato : and (hl)
+          .si z                         ; les enveloppes repartent
+            ld a,(e1_et) : or a : ld a,(e1_att)
+            .court z
+              ld a,64
+            .fin
+            ld l,a : ld h,#%02X : ld h,(hl) : ld l,0 : ld (e1_ph),hl
+            ld a,1 : ld (e1_et),a : ld (e2_et),a
+            ld a,#%02X : ld (m_e1+1),a
+            ld a,64 : ld (e1_max),a
+    """ % (DIVERS, ATTAQUE) + duree_reglee("s_att", 6) + """
+            ld (e1_vit),a
+            ld a,(s_att2) : ld (e2_vit),a
+            ld a,(e2) : sub 63 : ld (e2_ecart),a : ld a,63 : ld (e2_cible),a
+            ld hl,0 : ld (e2_ph),hl : ld (br_ph),hl : ld (f_ph),hl
+            ld a,(s_lforet) : or a
+            .court nz
+              ld (l_ph),hl
+            .fin
+            ld a,(s_derive) : or a
+            .court z                    ; oscillateurs calés : même départ à chaque note
+              ld (derive),hl
+            .fin
+          .fin
+        .fin
+    """
+
+
+def relache():
+    return """
+        ld a,(porte) : or a
+        .si z
+          ld a,(e1_et) : dec a : cp 2
+          .si c                         ; la touche vient d'être relâchée
+            ld a,3 : ld (e1_et),a
+            ld a,#%02X : ld (m_e1+1),a
+            ld a,(e1_att) : add a,a : add a,a : ld h,a : ld l,0 : ld (e1_ph),hl
+            ld a,64 : ld (e1_max),a
+    """ % DECLIN + duree_reglee("s_rel", 7) + """
+            ld (e1_vit),a
+            ld a,(e2) : ld (e2_ecart),a
+            xor a : ld (e2_cible),a : ld l,a : ld h,a : ld (e2_ph),hl
+            ld a,2 : ld (e2_et),a
+            ld a,(s_rel2) : ld (e2_vit),a
+          .fin
+        .fin
+        ld a,(e1_et) : or a
+        .si z                           ; silence, et l'onde muette joue déjà : plus de calcul
+          ld a,(muet) : or a
+          .saut_si nz m_ecran
+        .fin
+    """
+
+
+def enveloppes():
+    return """
+        ld a,(veille) : cp 11           ; (ces lignes-là sont longues)
+        .court nc
+          sub 8
+        .fin
+        ld (veille),a
+        ld a,(logt) : ld c,a
+    """ + pas("e1_vit") + """
+        ld hl,(e1_ph) : add hl,de
+        .si c                           ; fin d'un segment
+          ld a,(e1_et) : dec a
+          .si z                         ; attaque -> déclin
+            ld a,2 : ld (e1_et),a
+            ld a,#%02X : ld (m_e1+1),a
+            ld hl,(s_dec) : ld a,l : ld (e1_vit),a : ld a,h : ld (e1_max),a
+            ld hl,0
+          .sinon                        ; maintien, ou silence
+            ld hl,#FFFF
+            ld a,(e1_max) : cp 63
+            .court nc
+              xor a : ld (e1_et),a
+            .fin
+          .fin
+        .fin
+        ld (e1_ph),hl : ld l,h : &m_e1 ld h,#%02X : ld b,(hl)
+        ld a,(e1_max)
+        .min b
+        ld (e1_att),a
+    """ % (DECLIN, ATTAQUE) + pas("e2_vit") + """
+        ld hl,(e2_ph) : add hl,de
+        .si c
+          ld a,(e2_et) : dec a : ld hl,#FFFF
+          .si z                         ; attaque -> déclin
+            ld a,2 : ld (e2_et),a
+            ld a,(s_dec2) : ld (e2_vit),a
+            ld a,(s_sus2) : ld (e2_cible),a : ld b,a : ld a,63 : sub b : ld (e2_ecart),a
+            ld hl,0
+          .fin
+        .fin
+        ld (e2_ph),hl : ld l,h : ld h,#%02X : ld d,(hl) : ld a,(e2_ecart) : ld e,a
+    """ % EXPO + FOIS + """
+        ld hl,e2_cible : add a,(hl) : add a,(hl) : srl a : ld (e2),a
+    """ + pas("s_lfov") + """
+        ld hl,(l_ph) : add hl,de : ld (l_ph),hl
+        ld l,h : &m_lfo ld h,#%02X : ld a,(hl) : ld (tmp),a
+    """ % LFO0 + pas("s_fondu") + """
+        ld hl,(f_ph) : add hl,de
+        .court c
+          ld hl,#FFFF
+        .fin
+        ld (f_ph),hl
+        ld a,h : srl a : srl a : ld d,a : ld a,(tmp) : ld e,a
+    """ + FOIS + """
+        sra a : ld (lfo),a
+    """
+
+
+def hauteur():
+    return """
+        ld hl,(cible) : ld de,(haut) : or a : sbc hl,de
+        .si nz                          ; glissé
+          ld (ecart),hl
+    """ + pas("s_gliss") + """
+          ld hl,(ecart) : bit 7,h
+          .court z                      ; ce qui restera : 0 si on y est
+            or a : sbc hl,de : ld a,h : cpl
+          .sinon
+            add hl,de : ld a,h
+          .fin
+          add a,a
+          .court nc
+            ld hl,0
+          .fin
+          ex de,hl : ld hl,(cible) : or a : sbc hl,de : ld (haut),hl
+        .fin
+    """ + fois("lfo", "vibp") + """
+        ld l,a : add a,a : sbc a,a : ld h,a
+        ld a,(ctl) : sub 128 : ld e,a : add a,a : sbc a,a : ld d,a
+        add hl,de : add hl,de : add hl,hl : add hl,hl      ; molette x 8 + vibrato x 4
+        ld de,(haut) : add hl,de
+        srl h : rr l : srl h : rr l
+        ld a,l : and #F0 : ld l,a : ld de,(p_table) : add hl,de
+        ld a,(etape) : cp 2
+        .court z                        ; la deuxième onde a la hauteur de la première
+          ld hl,(entree)
+        .fin
+        ld (entree),hl
+        ld a,(premiere) : or l : ld l,a                    ; + 8 : pour la première onde
+        ld a,(hl) : inc l : ld (m_fe+1),a : and #FC : ld (m_bx+2),a
+        ld e,(hl) : inc l : ld d,(hl) : inc l : ld (m_sa+1),de
+        ld c,(hl) : inc l : ld b,(hl) : inc l : ld (m_pa+1),bc
+        ld a,(hl) : inc l : ld (per),a : ld a,(hl) : inc l : ld (per+1),a
+        ld a,(hl) : ld (logt),a
+        ld a,(s_boct) : rra
+        .court c                        ; oscillateur B une octave plus haut
+          sla e : rl d : sla c : rl b
+        .fin
+        ld (m_sb+1),de : ld (tmp_h),bc
+        ld a,(logt) : ld c,a
+    """ + pas("s_derive") + """
+        ld hl,(derive) : add hl,de : ld (derive),hl : ld a,h : ld (tmp),a
+    """ + fois("lfo", "s_phlfo") + """
+        ld hl,tmp : add a,(hl) : ld hl,s_phase : add a,(hl) : ld h,a
+        ld a,(derive) : ld l,a : ld bc,(tmp_h) : add hl,bc : ld (m_pb+2),hl
+    """
+
+
+def filtre_reglages():
+    return somme(("s_cenv", "s_clfo", "s_cmol")) + """
+        ld a,(coupe_n) : ld hl,dcad : add a,(hl) : ld hl,coupe_m : add a,(hl)
+    """ + SATURE + "add a,c" + SATURE + """
+        .court m
+          xor a
+        .fin
+        ld b,a : ld a,(coupe_x)
+        .min b
+        ld b,a : inc a : and #FE : add a,#40 : ld (m_fl1+1),a      ; demi-index : deux tables voisines
+        ld a,b : and #FE : add a,#40 : ld (m_fl2+1),a
+    """ + somme(("s_penv", "s_plfo", "s_pmol")) + image("a") + """
+        ld a,(s_bsuit) : or a
+        .court z
+          ld c,a
+        .fin
+    """ + image("b")
+
+
+def volumes():
+    return """
+        ld a,(logt) : ld c,a
+    """ + pas("s_brd") + """
+        ld hl,(br_ph) : add hl,de
+        .court c
+          ld hl,#FFFF
+        .fin
+        ld (br_ph),hl
+        ld a,h : rrca : rrca : rrca : rrca : and 15 : ld ixl,a
+        ld a,(e1_att) : ld b,a : ld a,(e1_et) : or a
+        .court z
+          ld b,64
+        .fin
+        ld a,(att_note) : add a,b : ld b,a : ld a,(att_vol) : add a,b : ld c,a
+    """ + fois("lfo", "s_trem") + """
+        sra a : ld b,a : ld a,e : sub b : add a,c : ld b,64
+        .min b
+        ld c,a : srl a : srl a : ld (m_n+1),a : ld e,a             ; E : pas de 3 dB
+        ld a,c : and 3 : add a,a : ld b,a
+        ld a,(s_gain) : add a,a : add a,a : add a,a : add a,b : add a,#%02X : ld (m_so+1),a
+        ld a,(s_sub) : sub e            ; la sous-basse suit le volume
+        .court c
+          xor a
+        .fin
+        ld c,a
+        ld a,ixl : add a,e : ld b,a : ld a,(s_bruit) : sub b
+        .court c
+          xor a
+        .fin
+        ld b,a
+        ld hl,(per) : ld a,(s_suboct) : rra
+        .court nc
+          srl h : rr l
+        .fin
+        ld de,(e_ay) : ld (e_ay),hl : or a : sbc hl,de : ld a,h : or l : ld d,a
+        ld hl,(e_ay+2) : ld (e_ay+2),bc : or a : sbc hl,bc : ld a,h : or l : or d
+        .si nz                          ; quelque chose a changé
+          .appel m_salve
+        .fin
+    """ % SORTIE0
+
+
+def reglage_boucles():
+    """Ce que les boucles ont besoin de savoir de cette ligne."""
+    return """
+        ld a,(m_fin) : ld c,a           ; la fin de la moitié qui joue : 127 ou 255
+        and #80 : rrca : xor #FB : ld (m_moitie+1),a
+        ld a,c : cpl : and #80 : ld b,a
+        ld a,(m_fe+1) : and #7F : or b : ld (m_deb),a : ld (m_dep3+1),a
+        ld a,c : xor #80 : ld (m_dep1+1),a : ld (m_dep2+1),a
+        ld a,(lien_ok) : ld b,a : ld a,(rate) : cpl : and b : ld a,#01
+        .court nz
+          ld a,#F2                      ; l'alarme : ld bc,nn devient jp p,nn
+        .fin
+        ld (m_al1),a : ld c,a
+        xor a : ld (rate),a
+        ld hl,m_flt
+        ld a,(etape) : dec a
+        .court z                        ; première onde : elle part au premier point,
+          ld hl,m_depart : ld c,#01     ;   et rien ne l'interrompt
+        .fin
+        ld (m_suite+1),hl : ld a,c : ld (m_al2),a
+    """
+
+
+# --- le programme --------------------------------------------------------------------------
+class Moteur(T.Tranches):
+    def __init__(self, connues):
+        super().__init__()
+        self.connues = connues                # les retenues du passage précédent
+        self.phases = {}
+
+    def patchs(self, liste, code):
+        return "ld a,#%02X\n" % code + "\n".join("ld (%s),a" % e for e in liste)
+
+    def entree(self, nom, phase):
+        """Commence un morceau à une phase donnée."""
+        self.t += (phase - self.phase) % T.PAIRE + T.PAIRE
+        self.etiquette(nom)
+
+    def echange(self):
+        """25 impulsions au plus, une par tranche ; la réponse est lue 40 µs après."""
+        bit = ["rl e", "rl e", "adc hl,hl", "rl c"]
+        self.point("m_echange")
+        self.tranche([], LIT_BUSY, strobe=NON)
+        self.noyau()
+        self.dire(["ld d,12", "ld a,e", "&m_masque and #40", "jp nz,m_rien"])
+        self.phases["m_rien"] = self.phase
+        self.nops(T.PAIRE - self.phase)
+        self.etiquette("m_bits")
+        self.tranche(bit, LIT_BUSY, strobe=NON)
+        self.tranche(bit + ["dec d"], LIT_BUSY + ["jp nz,m_bits"], strobe=NON)
+        self.tranche(bit + ["ld a,c", "xor #5A", "ld e,a", "ld d,#%02X" % CRC, "ld a,(de)", "xor h", "ld e,a",
+                            "ld a,(de)", "cp l"], ["jp nz,m_rate"])
+        self.noyau(strobe=NON)                # l'accusé de réception
+        self.controle(RECU)
+        self.entree("m_rate", T.TRANCHE)
+        self.noyau()
+        self.controle(RATE)
+        self.entree("m_rien", self.phases["m_rien"])
+        self.controle(RIEN)
+
+    def oscillateurs(self):
+        """Quatre points en quatre tranches : image A + image B, puis la saturation."""
+        def p(n):
+            return ["add hl,de", "&m_fa%d ld b,0" % n, "ld c,h", "ld a,(bc)", "ld (m_t%d+1),a" % n,
+                    "add iy,sp", "&m_fb%d ld b,0" % n, "ld c,iyh", "ld a,(bc)", "&m_t%d add a,0" % n, "ld c,a",
+                    "&m_fo%d ld b,0" % n, "ld a,(bc)", "ld (ix+0),a", "inc ixl"]
+        self.etiquette("m_raw")
+        self.tranche(p(1) + p(2)[:1])
+        self.tranche(p(2)[1:] + p(3)[:3])
+        self.tranche(p(3)[3:], alarme(1))
+        self.tranche(p(4), ["jp nz,m_raw"])
+
+    def filtre(self):
+        """Un point en deux tranches.  IX = passe-bande, IY = passe-bas (8 bits après la virgule) :
+             bas += f x bande ; haut = entrée - bas - q x bande ; bande += f x haut
+        puis le niveau de la puce ; l'erreur d'arrondi (A') passe au point suivant."""
+        self.etiquette("m_flt")
+        self.tranche(["ld a,ixh", "ld l,a", "&m_fl1 ld h,0", "ld c,(hl)", "inc h", "ld b,(hl)", "add iy,bc",
+                      "&m_flq ld h,0", "ld a,(de)", "sub iyh", "add a,(hl)",
+                      "ld l,a", "&m_fl2 ld h,0", "ld c,(hl)", "inc h", "ld b,(hl)", "add ix,bc"])
+        self.urgent = [len(self.retenues)]
+        self.tranche(["&m_type ld a,iyh", "ld l,a", "ex af,af'", "add a,l", "ld l,a", "&m_so ld h,0", "ld c,(hl)",
+                      "inc h", "ld a,(hl)", "ex af,af'", "ld a,c", "&m_n sub 0", "dec d", "&m_moitie res 7,e",
+                      "ld (de),a", "set 7,e", "inc d"] + alarme(2), ["inc e", "&m_suite jp nz,m_flt"])
+        self.phases["m_alarme2"] = 64 + T.SIMPLE + 23 + 2 + 9
+
+    def alarmes(self):
+        """Une note attend : on abandonne l'onde en cours de calcul."""
+        self.entree("m_alarme1", T.TRANCHE)
+        self.tranche(["ld sp,#%04X" % PILE], ["jp m_echange"])
+        self.entree("m_alarme2", self.phases["m_alarme2"])
+        self.nops(T.PAIRE - 3 - self.phase)
+        self.dire(["jp m_echange"])
+
+    def depart(self):
+        """Le premier point d'une note est prêt : elle joue tout de suite, à mi-cadence."""
+        self.entree("m_depart", 0)
+        ici = len(self.retenues)
+        self.tranche(["ld a,#7E", "ld (m_impair),a"] + ["ld (m_h%d),a" % n for n in self.urgent + [ici]])
+        self.tranche(["exx", "&m_dep1 ld l,0", "exx", "ld hl,m_flt", "ld (m_suite+1),hl",
+                      "&m_dep2 ld hl,#%02X00" % LIEN, "&m_dep3 ld (hl),0", "ld a,l", "ld (m_fin),a"], ["jp m_flt"])
+        self.urgent.append(ici)
+
+    def salve(self):
+        """R0, R1 (période de la sous-basse), R8 (son volume), R10 (bruit) <- e_ay :
+        une écriture par paire de tranches."""
+        def corps():
+            for k, reg in enumerate((0, 1, 8, 10)):
+                self.dire(["ld hl,e_ay"] * (k == 0) + ["ld c,%d" % reg, "ld d,(hl)", "inc hl", "ld b,#F4", "ld e,9"])
+                if k:
+                    self.nops(T.PAIRE - self.phase)
+                else:
+                    self.vers_debut(impair=False)
+                self.noyau()
+                self.dire(T.ECRIT_AY)
+                self._noyau(True, entre=False)
+        self.sous("m_salve", 104, corps)
+
+    def relais(self):
+        """L'onde est calculée : l'état du filtre, puis la nouvelle onde prend la suite."""
+        autres = [e for n, e in enumerate(self.connues) if n not in self.urgent]
+        toutes = self.connues
+        self.appels = True                    # (ici la cadence change : un seul noyau impair)
+        self.noyau()
+        self.dire(["ex af,af'", "ld (m_err),a", "ex af,af'"])
+        self.controle("""
+        ld (m_sx),ix : ld (m_sy),iy
+        ld bc,#7FC7 : out (c),c
+        ld a,(e1_et) : or a
+        .court z                        ; tout s'est éteint : cette onde est muette
+          ld a,1 : ld (muet),a
+        .fin
+        ld a,(etape) : or a
+        .si z                           ; la règle : la fin de l'onde qui joue mène à la nouvelle
+          ld h,#%02X : ld a,(m_deb) : ld b,a : ld (m_debj),a
+          ld a,(m_fin) : ld c,a : xor #80 : ld l,a : ld (m_fin),a
+          ld (hl),b                     ; (qui boucle sur elle-même)
+          ld l,c : ld (hl),b
+        .sinon
+          dec a
+          .si z                         ; la première onde d'une note : elle joue déjà
+            ld a,(m_deb) : ld (m_debj),a
+            ld a,(demi) : dec a : and 2 : ld (etape),a    ; une deuxième si pleine cadence
+            xor a : ld (premiere),a
+            ld a,(demi) : neg : and 10 : ld (dcad),a      ; à mi-cadence, le filtre tourne deux
+            %s
+          .sinon                        ; la deuxième : même endroit du cycle, pleine cadence
+            xor a : ld (etape),a
+            ld h,#%02X : ld a,(m_deb) : ld b,a
+            ld a,(m_fin) : xor #80 : ld l,a : ld (m_fin),a : ld (hl),b
+            ld a,(m_debj) : ld (m_r1+1),a
+            ld a,b : ld (m_debj),a : ld (m_r4+1),a
+            ld a,(m_fe+1) : neg : ld (m_r2+1),a : ld (m_r3+1),a
+            .vers 30
+            .place 27
+            exx : ld a,l : exx : &m_r1 sub 0 : add a,a : &m_r2 cp 0
+            .court nc
+              &m_r3 sub 0
+            .fin
+            &m_r4 add a,0 : exx : ld l,a : exx : ld a,#6E : ld (m_impair),a
+            %s
+          .fin
+        .fin
+        """ % (LIEN, self.patchs(autres, 0x7E), LIEN, self.patchs(toutes, 0x6E)))
+
+    def tout(self, ecran):
+        self.poser_sous_puce()
+        self.salve()
+        self.sous("m_reglages", 100, REGLAGES)
+        self.entree("m_ligne0", 0)            # (la suite commence sur une tranche paire)
+        self.points["m_ctl"] = (P_CTL, None)
+        self.points["m_echange"] = (0, None)
+        self.echange()
+        self.entree("m_ctl", P_CTL)
+        self.points["m_ecran"] = (P_CTL, None)
+        for bloc in (VEILLE, son_nouveau(), note_neuve(), relache(), enveloppes(), hauteur(), filtre_reglages(), volumes(),
+                     reglage_boucles()):
+            self.controle(bloc)
+        self.vers_debut(impair=True)
+        self.tranche(["&m_bk ld bc,#7FC4", "out (c),c", "ld ixh,#%02X" % RAW, "&m_bx ld ixl,0", "&m_pa ld hl,0", "&m_sa ld de,0",
+                      "&m_pb ld iy,0", "&m_sb ld sp,0"])      # (SP n'est plus la pile : plus de noyau gardé)
+        self.etiquette("m_raw0")
+        self.oscillateurs()
+        self.tranche(["ld sp,#%04X" % PILE, "ld ix,(m_sx)", "ld iy,(m_sy)", "ld bc,#7FC5", "out (c),c",
+                      "ld a,(m_err)", "ex af,af'"])
+        self.tranche(["ld d,#%02X" % RAW, "&m_fe ld e,0"])
+        self.filtre()
+        self.etiquette("m_onde1")
+        self.relais()
+        self.controle(".saut m_ecran")
+        self.appels = False
+        self.alarmes()
+        self.depart()
+        self.entree("m_ecran", P_CTL)
+        ecran(self)
+
+
+def ecran_vide(c):
+    c.vers_debut(impair=True)
+    c.tranche([], ["jp m_echange"])
+
+
+VARIABLES = """
+; --- les variables ------------------------------------------------------------------
+        align 256
+ctl:                            ; les réglages du clavier MIDI, dans l'ordre des messages
+        db 128,0,0,127,64,64,64,64,0,0,0,0,0,0,0,0
+lien_ok:  db 0                  ; 1 : le Pro Micro a répondu
+echecs:   db 0
+rate:     db 0                  ; 1 : le dernier message était faux
+veille:   db 3                  ; lignes avant le prochain appel à l'aveugle
+coup:     db 0                  ; compteur de notes du Pro Micro
+porte:    db 0                  ; 128 : une touche est enfoncée
+note:     db 60
+velo:     db 24
+neuve:    db 0                  ; 1 : une note à lancer
+son:      db #FF
+etape:    db 0                  ; 0 : suite ; 1 : première onde d'une note ; 2 : deuxième
+muet:     db 1                  ; 1 : l'onde qui joue est muette
+demi:     db 0                  ; 1 : note à mi-cadence
+liee:     db 0
+nf:       db 60
+premiere: db 0                  ; 8 pendant le calcul d'une première onde
+dcad:     db 0                  ; ce que la mi-cadence ajoute à la coupure
+cible:    dw 60*512
+haut:     dw 60*512
+p_table:  dw 0
+entree:   dw 0
+per:      dw 0
+logt:     db 20
+att_note: db 0                  ; atténuation : force de frappe, volume du clavier
+att_vol:  db 0
+coupe_n:  db 0                  ; coupure : la note, le bouton du clavier, le maximum
+coupe_m:  db 0
+coupe_x:  db 0
+e1_et:    db 0                  ; 0 : éteint ; 1 : attaque ; 2 : déclin et maintien ; 3 : relâche
+e1_ph:    dw 0
+e1_vit:   db 0
+e1_max:   db 64
+e1_att:   db 64
+e2_et:    db 0
+e2_ph:    dw 0
+e2_vit:   db 0
+e2_cible: db 0
+e2_ecart: db 0
+e2:       db 0
+l_ph:     dw 0
+f_ph:     dw 0
+lfo:      db 0
+mol:      db 0                  ; molette de modulation, 0 à 63
+vibp:     db 0                  ; profondeur du vibrato
+derive:   dw 0
+br_ph:    dw 0
+ecart:    dw 0
+tmp:      db 0
+tmp_h:    dw 0
+e_ay:     db #FF,#FF,#FF,#FF    ; ce que la puce a reçu : R0, R1, R8, R10
+v_son:    db 0                  ; pour l'écran
+v_note:   db 60
+m_fin:    db 127                ; dernière case de l'onde qui joue
+m_deb:    db 0                  ; première case de l'onde calculée
+m_debj:   db 0                  ; première case de l'onde qui joue
+m_err:    db 0
 m_sx:     dw 0
 m_sy:     dw 0
 """
 
 
-def hauteur(n):
-    """Hauteur du niveau n à l'écran, de 0 à 15 : les 16 volumes de la puce ne
-    sont pas régulièrement espacés (table DAC), le dessin montre le vrai signal."""
-    return int(round(15 * float(DAC[n])))
+def variables_son():
+    l = ["; le son en cours (tools/sons.py)"]
+    for ch in CHAMPS:
+        l.append("%-10s db 0" % ("s_%s:" % ch))
+    return "\n".join(l) + "\n"
 
 
-def niveaux():
-    """Adresse d'écran des 16 niveaux (tirets de 2 lignes de points), moins
-    COL0 : le programme n'ajoute que des octets faibles, sans retenue.  Une
-    table pour le vrai signal, une à pas réguliers pour le dessin du menu."""
-    txt = []
-    for nom, h, quoi in (("m_niveaux", hauteur, "le dessin : adresse des 16 niveaux"),
-                         ("m_reguliers", int, "la même, à pas réguliers (menu)")):
-        t = []
-        for n in range(16):
-            y = 2 * (15 - h(n))
-            a = 0xC000 + (ONDE_RANG + y // 8) * 80 + (y % 8) * 0x800
-            assert (a & 255) + 79 < 256
-            t.append(a & 0xFF00 | (a - COL0) & 255)
-        txt.append("%-32s; %s\n" % (nom + ":", quoi))
-        txt += ["        dw %s\n" % ",".join("#%04X" % a for a in t[i:i + 8]) for i in (0, 8)]
-    return "".join(txt)
+ENTETE = """; ============================================================================
+; Fichier généré par tools/gen_moteur.py - ne pas modifier à la main.
+; Le moteur sonore joué en direct : voir ce programme et docs/moteur.md.
+;
+;   jp moteur       interruptions coupées, tables prêtes, puce muette
+; ============================================================================
+"""
+
+ENTREE = """moteur:
+        ld sp,#%04X
+        ld hl,#%02X00            ; la liste chaînée : chacun mène au suivant,
+mo_1:   ld a,l                  ;   et une onde muette
+        inc a
+        ld (hl),a
+        inc h
+        ld (hl),#F0
+        dec h
+        inc l
+        jr nz,mo_1
+        ld h,#%02X
+        ld l,127
+        ld (hl),0
+        ld a,127
+        ld (m_fin),a
+        exx
+        ld hl,#%02X00
+        ld bc,#F680
+        exx
+        ld bc,#F409             ; le registre du volume reste choisi
+        out (c),c
+        ld bc,#F6C0
+        out (c),c
+        out (c),0
+        jp m_echange
+"""
 
 
-def ecrire():
-    c, fixes = fabriquer()
-    corps = "\n".join(x.replace("@", "m_") for x in c.l)
-    consts = "".join("%-10s equ %s\n" % (n, v) for n, v in (
-        ("PARTITION", "#%04X" % PARTITION), ("LIGNE_T", LIGNE_T), ("M_Q", "#%02X" % Q0), ("M_SORTIE", "#%02X" % SORTIE0),
-        ("M_FORME", "#%02X" % FORME), ("M_LIEN", "#%02X" % LIEN), ("M_ONDE", "#%02X" % ONDE), ("M_OSC", "#%02X" % OSC),
-        ("M_COL0", COL0), ("M_REG", MAIN_REG), ("M_NB_RET", len(c.retenues)), ("M_FIXES", "%d              ; tranches fixes d'une ligne" % fixes)))
+def fabriquer(ecran=ecran_vide):
+    connues = []
+    while True:
+        c = Moteur(connues)
+        c.tout(ecran)
+        if len(c.retenues) == len(connues):
+            return c
+        connues = list(c.retenues)
+
+
+def ecrire(ecran=ecran_vide):
+    c = fabriquer(ecran)
+    rst = []
+    for l in T.noyau_rst():
+        for nom, i in T._parties(l):
+            rst += ([nom + ":"] if nom else []) + ["        " + i]
     with open(SORTIE, "w", encoding="utf-8", newline="\n") as f:
-        f.write(ENTETE + consts + "\n" + ENTREE + corps + "\n" + FIN + niveaux()
-                + "m_retenues:                     ; les instructions changées par la mi-cadence\n"
-                + "".join("        dw %s\n" % ",".join("m_" + e for e in c.retenues[i:i + 8]) for i in range(0, len(c.retenues), 8)))
-    return c, fixes
-
-
-def fixes():
-    """Tranches fixes d'une ligne, lues dans src/moteur.asm."""
-    with open(SORTIE, encoding="utf-8") as f:
-        return int(re.search(r"^M_FIXES\s+equ (\d+)", f.read(), re.M).group(1))
+        f.write(ENTETE + "\n".join(rst) + "\n        assert $ <= #40\n        ds #40-$\n"
+                + ENTREE % (PILE, LIEN, LIEN, LIEN) + "\n".join(c.l) + "\n" + VARIABLES + variables_son())
+    return c
 
 
 if __name__ == "__main__":
-    c, n = ecrire()
-    print("OK : src/moteur.asm ; %d tranches fixes par ligne (dessin compris), %d retenues" % (n, len(c.retenues)))
+    c = ecrire()
+    print("OK : src/moteur.asm, %d lignes, %d retenues" % (len(c.l), len(c.retenues)))

@@ -236,6 +236,7 @@ class CPC:
         self.file_errors = []                 # ce qu'AMSDOS aurait refusé
         self.stopped = False
         self.imprimante, self.tops, self.busy, self.pro_micro = 0, 0, 0, None
+        self.ligne_busy = None                # fonction (instant) -> 0 ou 1
         self.di_spans = []                    # (début, fin) interruptions coupées
         self._di_since = None
         self.m.set_output_callback(self._out)
@@ -370,7 +371,8 @@ class CPC:
                     v &= ~(1 << (k % 8))      # bit à 0 = touche enfoncée
             return v
         if hi == 0xF5:
-            return 0xBE | self.busy << 6 | (self.t % 19968 < 512)   # bit 0 : retour de trame
+            busy = self.ligne_busy(self.t) if self.ligne_busy else self.busy
+            return 0xBE | busy << 6 | (self.t % 19968 < 512)        # bit 0 : retour de trame
         return 0xFF
 
     # --- exécution -----------------------------------------------------------
