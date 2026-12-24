@@ -21,6 +21,10 @@ import tranches as T  # noqa: E402
 from promicro import controle  # noqa: E402
 
 
+# la puce au départ : la sous-basse sur A, l'onde sur B, le bruit sur C, l'enveloppe à 0
+PUCE = (7, 0x1E), (8, 0), (9, 0), (10, 0), (11, 1), (12, 0), (13, 0)
+
+
 class FauxProMicro:
     """Le protocole de promicro.ino, sans les délais du microcontrôleur."""
     def __init__(self):
@@ -91,14 +95,15 @@ def assembler():
 
 
 class Banc:
-    def __init__(self, code=None, controler=True, sons=None):
+    def __init__(self, code=None, controler=True, sons=None, cpc=None):
+        """cpc : un CPC où tout est déjà en place, arrêté au début du moteur (test_disque.py)."""
         self.code, self.sym = code or assembler()
-        self.c = c = cpcsim.CPC(self.code, self.sym, load=0x8)
-        self.zones = D.zones(sons)
-        for (b, a), data in self.zones.items():
-            c.bank_poke(b, a, data) if b else c.poke(a, data)
-        for r, v in ((7, 0x1E), (8, 0), (9, 0), (10, 0), (11, 1), (12, 0), (13, 0)):
-            c.ay[r] = v
+        self.c = c = cpc or cpcsim.CPC(self.code, self.sym, load=0x8)
+        if cpc is None:
+            for (b, a), data in D.zones(sons).items():
+                c.bank_poke(b, a, data) if b else c.poke(a, data)
+            for r, v in PUCE:
+                c.ay[r] = v
         self.pm = FauxProMicro()
         c.pro_micro = lambda z: self.pm.impulsion(z.t + 3)
         c.ligne_busy = lambda t: self.pm.busy(t + 2)

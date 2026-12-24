@@ -132,7 +132,7 @@ def draw():
     for y in range(186, H):
         for x in range(W):
             img.px(x, y, NOIR)
-    img.centre("DISQUETTE D'ESSAI", 190, CIEL)
+    img.centre("AU CLAVIER MIDI", 190, CIEL)
     return img.p
 
 

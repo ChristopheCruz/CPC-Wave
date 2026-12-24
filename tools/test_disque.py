@@ -1,86 +1,146 @@
-"""test_disque.py : la disquette, du RUN"SERUM au menu, dans le CPC simulé.
+"""test_disque.py : la disquette, du RUN"SERUM aux premières notes, dans le CPC simulé.
 
-    python tools/test_disque.py        (après build.sh)
+    RASM=... python tools/test_disque.py        (après build.sh)
 """
 import os
+import random
 import sys
+from multiprocessing import Pool
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import amsdsk  # noqa: E402
+import banc  # noqa: E402
 import cpcsim  # noqa: E402
 import gen_disque as gd  # noqa: E402
 import gen_screen as gs  # noqa: E402
-import test_serum as ts  # noqa: E402
+import test_ecran  # noqa: E402
+import test_moteur  # noqa: E402
+
+MS, PROG = 1000, 0x4000
 
 
-def lancer(sans=(), memoire=128):
-    """RUN"SERUM : le chargeur part ; rend le CPC au premier jp vers le programme
-    (ou au message d'erreur)."""
-    syms = cpcsim.read_symbols(os.path.join(ts.BUILD, "loader.sym"))
-    cpc = cpcsim.CPC(amsdsk.read_file(gd.DSK, "SERUM"), syms, load=0xA400)
-    cpc.use_disk(gd.DSK)
+def charger(sans=(), memoire=128):
+    """RUN"SERUM : le chargeur part ; rend le CPC quand il saute au programme (ou affiche une erreur)."""
+    syms = cpcsim.read_symbols(os.path.join(gd.BUILD, "loader.sym"))
+    c = cpcsim.CPC(amsdsk.read_file(gd.DSK, "SERUM"), syms, load=0xA400)
+    c.use_disk(gd.DSK)
     for nom in sans:
-        del cpc.files[nom]
+        del c.files[nom]
     if memoire == 64:                                  # pas de banques : rien ne change
-        cpc._ram_config = lambda cfg: None
-    cpc.m.sp, cpc.m.pc = 0xC000, 0xA400
-    cpc.m.iff1 = cpc.m.iff2 = 1
-    for _ in range(3_000_000):
-        cpc.step()
-        if cpc.m.pc in (0x3600, syms["LD_TOUCHE"]):
-            return cpc
-    raise RuntimeError("le chargeur ne finit pas : PC = #%04X" % cpc.m.pc)
+        c._ram_config = lambda cfg: None
+    c.m.sp, c.m.pc = 0xC000, 0xA400
+    c.m.iff1 = c.m.iff2 = 1
+    for _ in range(4_000_000):
+        c.step()
+        if c.m.pc in (PROG, syms["LD_TOUCHE"]):
+            return c
+    raise RuntimeError("le chargeur ne finit pas : PC = #%04X" % c.m.pc)
 
 
-def main():
+def demarrer(c, but):
+    """Le programme met tout en place, puis donne la main au moteur."""
+    c.firmware = False
+    for _ in range(2_000_000):
+        c.step()
+        if c.m.pc == but:
+            return
+    raise RuntimeError("le programme ne démarre pas : PC = #%04X" % c.m.pc)
+
+
+def fichiers():
     noms = amsdsk.list_files(gd.DSK)
-    assert set(noms) == {n for n, _, _ in gd.FICHIERS} | {"POLICE.TXT"}, noms
-    for nom, fichier, adresse in gd.FICHIERS:
-        assert amsdsk.read_file(gd.DSK, nom) == ts.lire(fichier), nom
+    attendus = {"SERUM": 0xA400, "SERUM.SCR": 0x4000, "SERUM.BIN": PROG, **{n: gd.PAQUET for n in gd.BANQUES.values()}}
+    assert set(noms) == set(attendus) | {"POLICE.TXT"}, noms
+    for nom, adresse in attendus.items():
         tete = amsdsk.read_file(gd.DSK, nom, keep_header=True)[:128]
         assert tete[0x12] == 2 and tete[0x15] | tete[0x16] << 8 == adresse and tete[0x1A] | tete[0x1B] << 8 == adresse, nom
-    print("OK    disquette : %d fichiers, en-têtes et contenus justes" % len(noms))
+    return "disquette : %d fichiers, en-têtes justes" % len(noms)
 
-    cpc = lancer()
-    assert cpc.m.pc == 0x3600 and not cpc.file_errors, cpc.file_errors
-    assert cpc.peek(0xC000, 0x4000) == gs.to_scr(gs.draw()), "image"
-    assert [cpc.inks[i][0] if isinstance(cpc.inks[i], tuple) else cpc.inks[i] for i in range(16)] == gs.INKS, cpc.inks
-    assert cpc.blocks[4] == ts.lire("ondes1.bin") and cpc.blocks[6][:8960] == ts.lire("ondes2.bin"), "banques"
-    b = ts.lire("serum.bin")
-    assert cpc.ram_block == 1 and cpc.peek(0x3600, len(b)) == b, "programme"
-    assert not cpc.m.iff1, "interruptions ouvertes"
-    print("OK    chargeur : image et palette, banques 4 et 6, programme en place")
 
-    # le programme prend la suite : même état que dans test_serum
-    cpc.sym = cpcsim.read_symbols(os.path.join(ts.BUILD, "serum.sym"))
-    cpc.load = cpc.sym["DEBUT"]
-    cpc.run_until("ATTEND")
-    ref = ts.allumer()
-    ref.run_until("ATTEND")
-    assert cpc.peek(0xC000, 0x4000) == ref.peek(0xC000, 0x4000), "écran du menu"
-    assert cpc.blocks[5] == ref.blocks[5] and cpc.peek(0x100, 0xF00) == ref.peek(0x100, 0xF00)
-    ts.frapper(cpc, 2, "MOTEUR")
-    cpc.run_until("M_FLT")
-    cpc.keys = {ts.TOUCHES["ESC"]}
-    for _ in range(3_000_000):
-        cpc.step()
-        if cpc.stopped:
-            break
-    assert cpc.stopped and cpc.ay[7] == 0x3F and cpc.ay[8:11] == [0, 0, 0] and cpc.ram_block == 1, "ESC"
-    print("OK    programme lancé par le chargeur : menu, son 2, puis ESC rend la main, puce muette")
+def lancement():
+    """Image, banques, programme ; puis tout est exactement là où le moteur l'attend."""
+    c = charger()
+    assert c.m.pc == PROG and not c.file_errors, c.file_errors
+    assert c.peek(0xC000, 0x4000) == gs.to_scr(gs.draw()), "image"
+    assert [c.inks[i][0] if isinstance(c.inks[i], tuple) else c.inks[i] for i in range(16)] == gs.INKS, c.inks
+    m, banques, sym = gd.memoires()
+    for b, d in banques.items():
+        assert c.blocks[b] == d, "banque %d" % b
+    assert c.ram_block == 1 and not c.m.iff1, "interruptions ouvertes, ou mauvaise banque"
+    t = c.t
+    c.gate_array.clear()
+    demarrer(c, sym["MOTEUR"])
+    assert c.peek(gd.BAS, gd.BAS_FIN - gd.BAS) == m[gd.BAS:gd.BAS_FIN], "première partie"
+    assert c.peek(gd.HAUT, sym["M_FIN_COURBES"] - gd.HAUT) == m[gd.HAUT:sym["M_FIN_COURBES"]], "deuxième partie"
+    assert c.peek(0xC000, 0x4000) == m[0xC000:], "écran"
+    assert all(c.ay[r] == v for r, v in banc.PUCE), c.ay
+    ga = [v for _, v in c.gate_array]
+    assert [v for v in ga if v & 0xC0 == 0x80][-1] == 0x8D, "mode 1, ROM coupées"
+    encres, choix = {}, 0
+    for v in ga:
+        if v & 0xC0 == 0:
+            choix = 16 if v & 16 else v & 15
+        elif v & 0xC0 == 0x40:
+            encres[choix] = v
+    assert encres == {0: 0x44, 1: 0x4A, 2: 0x53, 3: 0x4B, 16: 0x44}, encres
+    assert not c.m.iff1 and c.ram_block == 1
+    return "chargement : image et palette, quatre banques ; puis moteur, tables, écran et puce en place (%.1f s)" % ((c.t - t) / 1e6)
 
-    for quoi, cpc in (("64 Ko", lancer(memoire=64)), ("sans ondes", lancer(sans=["ONDES2.BIN"])),
-                      ("sans programme", lancer(sans=["SERUM.BIN"]))):
-        texte = " ".join("".join(l).strip() for l in cpc.screen if "".join(l).strip())
-        assert cpc.m.pc != 0x3600 and texte, (quoi, texte)
-        assert cpc.ram_block == 1
-        print("OK    %s : « %s »" % (quoi, texte))
-    cpc = lancer(sans=["SERUM.SCR"])
-    assert cpc.m.pc == 0x3600
-    print("OK    sans image : le programme part quand même")
-    print("TOUT EST BON")
+
+def jeu(graine):
+    """Le programme lu sur la disquette joue : mêmes contrôles que dans test_moteur et test_ecran."""
+    code = banc.assembler()
+    c = charger()
+    demarrer(c, code[1]["MOTEUR"])
+    b, rng = banc.Banc(code, cpc=c), random.Random(graine)
+    b.jouer(c.t + 50 * MS)
+    test_ecran.tenir_tout(b)
+    n = 0
+    for _ in range(25):
+        t = c.t
+        if rng.random() < .4:
+            b.pm.reglage(t, 2, rng.randrange(16))
+        if rng.random() < .4:
+            b.pm.reglage(t, rng.choice((0, 1)), rng.randrange(128))
+        b.pm.note(t, rng.randrange(30, 100), rng.randrange(1, 128))
+        test_ecran.attendre(b, rng.choice((40, 90, 160)))
+        if rng.random() < .5:
+            b.pm.relache(c.t)
+            test_ecran.attendre(b, 60)
+        n += test_ecran.comparer(b)
+    test_moteur.verifier(b)
+    return "jeu : %d ondes justes, %d écrans justes" % (len(b.ondes), n)
+
+
+def erreurs():
+    r = []
+    for quoi, options in (("64 Ko", dict(memoire=64)), ("sans ondes", dict(sans=["ONDES2.BIN"])), ("sans programme", dict(sans=["SERUM.BIN"]))):
+        c = charger(**options)
+        texte = " ".join("".join(l).strip() for l in c.screen if "".join(l).strip())
+        assert c.m.pc != PROG and texte and c.ram_block == 1, (quoi, texte)
+        r.append("%s : « %s »" % (quoi, texte))
+    assert charger(sans=["SERUM.SCR"]).m.pc == PROG
+    return " ; ".join(r) + " ; sans image, le programme part quand même"
+
+
+ESSAIS = [(fichiers, ()), (lancement, ()), (erreurs, ())] + [(jeu, (k,)) for k in range(4)]
+
+
+def lancer(n):
+    f, a = ESSAIS[n]
+    try:
+        return True, f(*a)
+    except Exception as e:                             # noqa: BLE001
+        import traceback
+        return False, f.__name__ + " : " + "".join(traceback.format_exception(e)[-3:]).strip()
 
 
 if __name__ == "__main__":
-    main()
+    bons = 0
+    with Pool(len(ESSAIS)) as p:
+        for bon, texte in p.imap(lancer, range(len(ESSAIS))):
+            bons += bon
+            print("%-5s %s" % ("OK" if bon else "FAUTE", texte), flush=True)
+    print("%d essais sur %d" % (bons, len(ESSAIS)))
+    sys.exit(bons != len(ESSAIS))

@@ -7,13 +7,15 @@
 ;   2. vérifie que le CPC a 128 Ko ;
 ;   3. toutes les encres en noir, mode 0, SERUM.SCR lu en #4000 puis
 ;      décompressé dans la mémoire écran : l'image apparaît avec sa palette ;
-;   4. ONDES1.BIN dans la banque 4 et ONDES2.BIN dans la banque 6, à travers la
-;      fenêtre #4000-#7FFF ; AMSDOS ne s'en rend pas compte : ses variables, son
-;      tampon et ce chargeur sont ailleurs ;
-;   5. SERUM.BIN en #3600, puis le programme démarre, interruptions coupées.
+;   4. quatre fichiers compressés, un par banque (4 à 7) : lus en #0800, puis
+;      décompressés à travers la fenêtre #4000-#7FFF.  Ils contiennent des
+;      écarts d'un octet au suivant : une dernière passe rend les valeurs.
+;      AMSDOS ne se rend compte de rien : ses variables, son tampon et ce
+;      chargeur sont ailleurs ;
+;   5. SERUM.BIN en #4000, puis le programme démarre, interruptions coupées.
 ;
 ; Assemblé à part (build/loader.bin), en #A400 : sous la zone réservée par
-; AMSDOS (#A67C).  Tampon d'AMSDOS en #1000 (libre jusqu'au lancement).
+; AMSDOS (#A67C).  Tampon d'AMSDOS en #8000 (libre jusqu'au lancement).
 ; ============================================================================
 
 KM_WAIT_CHAR     equ #BB06
@@ -26,9 +28,10 @@ SCR_SET_MODE     equ #BC0E
 SCR_SET_INK      equ #BC32
 SCR_SET_BORDER   equ #BC38
 
-PROG      equ #3600             ; SERUM.BIN (src/serum.asm)
+PROG      equ #4000             ; SERUM.BIN (src/serum.asm)
 FENETRE   equ #4000             ; l'écran compressé, puis les banques
-TAMPON    equ #1000             ; 2 Ko de travail pour AMSDOS
+PAQUET    equ #0800             ; une banque compressée (14 Ko au plus)
+TAMPON    equ #8000             ; 2 Ko de travail pour AMSDOS
 
         org #A400
 loader:
@@ -52,7 +55,7 @@ loader:
         out (c),c
         cp #5A
         ld hl,txt_128
-        jr nz,ld_echec
+        jp nz,ld_echec
         xor a                   ; toutes les encres en noir
 ld_noir:
         push af
@@ -69,7 +72,7 @@ ld_noir:
         ld hl,nom_scr
         ld de,FENETRE
         call charge
-        jr nc,ld_ondes          ; pas d'image : on continue sans
+        jr nc,ld_banques        ; pas d'image : on continue sans
         ld hl,FENETRE
         ld de,#C000
         call ld_unlz
@@ -89,15 +92,46 @@ ld_ink: push af
         ld b,(hl)               ; la bordure
         ld c,b
         call SCR_SET_BORDER
-ld_ondes:
-        ld bc,#7FC4             ; les ondes dans les banques 4 et 6
-        ld hl,nom_ondes1
-        call charge_banque
+ld_banques:
+        ld hl,noms_banques
+        ld c,#C4
+ld_ba:  push bc
+        push hl
+        ld de,PAQUET
+        call charge
+        pop hl
+        pop bc
         jr nc,ld_lecture
-        ld bc,#7FC6
-        ld hl,nom_ondes2
-        call charge_banque
-        jr nc,ld_lecture
+        push bc
+        push hl
+        ld b,#7F                ; la banque dans la fenêtre
+        out (c),c
+        ld hl,PAQUET
+        ld de,FENETRE
+        call ld_unlz
+        ld hl,FENETRE           ; des écarts aux valeurs
+        xor a
+ld_so:  add a,(hl)
+        ld (hl),a
+        inc l
+        jr nz,ld_so
+        inc h
+        jp p,ld_so
+        ld bc,#7FC0
+        out (c),c
+        pop hl
+        pop bc
+        ld a,(hl)               ; le nom suivant
+        inc a
+        add a,l
+        ld l,a
+        adc a,h
+        sub l
+        ld h,a
+        inc c
+        ld a,c
+        cp #C8
+        jr nz,ld_ba
         ld hl,nom_bin           ; le programme
         ld de,PROG
         call charge
@@ -131,14 +165,6 @@ ld_touche:
         call KM_WAIT_CHAR
         rst 0
 
-charge_banque:                  ; BC = #7FC4 ou #7FC6, HL = nom
-        out (c),c
-        ld de,FENETRE
-        call charge
-        ld bc,#7FC0             ; (la retenue reste)
-        out (c),c
-        ret
-
 charge:                         ; HL = longueur du nom, nom ; DE = adresse
         push de                 ; retenue : lu ; sinon absent ou illisible
         ld b,(hl)
@@ -153,7 +179,7 @@ charge:                         ; HL = longueur du nom, nom ; DE = adresse
         pop af
         ret
 
-; Décompresse HL vers DE (#C000) jusqu'au bout de la mémoire (tools/lz.py)
+; Décompresse HL vers DE, jusqu'à #8000 (une banque) ou #0000 (l'écran) (tools/lz.py)
 ld_unlz:
         ld a,(hl)
         inc hl
@@ -184,14 +210,15 @@ lzu_copie:
         inc hl
 lzu_suite:
         ld a,d
+        and #7F
         or e
         jr nz,ld_unlz
         ret
 
 nom_scr:    db 9,"SERUM.SCR"
-nom_ondes1: db 10,"ONDES1.BIN"
-nom_ondes2: db 10,"ONDES2.BIN"
 nom_bin:    db 9,"SERUM.BIN"
+noms_banques:                   ; banques 4, 5, 6, 7
+        db 10,"ONDES1.BIN", 10,"FILTRE.BIN", 10,"ONDES2.BIN", 11,"COURBES.BIN"
 txt_128:     db "Il faut un CPC de 128 Ko (6128).",0
 txt_lecture: db "La disquette est illisible ou incomplete",0
         include 'loader_inks.asm'
