@@ -184,7 +184,8 @@ class Scene:
         if mem[a]:
             sauf += self.z_panneau
         elif mot(a + 4):
-            k = max(k for k in range(len(musique.PAGES)) if s["PAGE_%d" % k] < mot(a + 4))
+            ou = mot(a + 4)                                   # la page qui commence juste avant (l'une d'elles est ailleurs)
+            k = max(range(len(musique.PAGES)), key=lambda k: s["PAGE_%d" % k] if s["PAGE_%d" % k] < ou else -1)
             t = self.texte(self.pages, k, musique.PAGES[k], I.PANNEAU, V.LARGEUR, True)
             for i in self.z_panneau:
                 veut[i] = t[i]

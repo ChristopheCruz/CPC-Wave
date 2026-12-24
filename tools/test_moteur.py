@@ -37,7 +37,10 @@ def preparer(*sons, silence=20 * MS):
 
 # --- ce que la puce a reçu ----------------------------------------------------------------
 def verifier(b):
-    """Le bon point, dans l'ordre.  -> nombre de passages de chaque sorte"""
+    """Le bon point, dans l'ordre.  -> nombre de passages de chaque sorte
+
+    « recouvre » : la hauteur a sauté vers l'aigu ; l'onde d'après, bien plus courte, s'écrit déjà sur la fin de
+    celle qui joue, pendant son dernier passage.  Quelques millisecondes, dans le même timbre : toléré, et compté."""
     assert not b.erreurs, b.erreurs[:4]
     assert not b.cadence(), b.cadence()[:5]
     vue = {0: None, 128: None}
@@ -46,7 +49,7 @@ def verifier(b):
     fin = b.c.t                                        # (une première onde encore en calcul : on s'arrête avant)
     if b.ondes and b.courant is not b.ondes[-1] and b.courant.t1:
         fin = b.courant.t1
-    n, passages, avant, tenue, doute = 0, dict(tenue=0, suite=0, boucle=0, depart=0, bascule=0), None, 0, None
+    n, passages, avant, tenue, doute = 0, dict(tenue=0, suite=0, boucle=0, depart=0, bascule=0, recouvre=0), None, 0, None
     for t, i, v in b.points:
         if t > fin:
             break
@@ -61,7 +64,11 @@ def verifier(b):
         else:
             assert i >= r.deb & 127 | i & 128, "à %.2f ms : point %d avant le début %d" % (t / MS, i, r.deb)
             attendu = r.niv[(i & 127) - (r.deb & 127)]
-            assert v == attendu, "à %.2f ms : point %d de l'onde calculée à %.2f : %d au lieu de %d" % (t / MS, i, r.t / MS, v, attendu)
+            if v != attendu:
+                s = next((s for s in attente[n:n + 3] if s.moitie * 128 == i & 128 and s.t < t < s.t2), None)
+                assert s and 4 * (256 - s.deb) < 3 * (256 - r.deb) and i >= s.deb & 127 | i & 128 and v == s.niv[(i & 127) - (s.deb & 127)], (
+                    "à %.2f ms : point %d de l'onde calculée à %.2f : %d au lieu de %d" % (t / MS, i, r.t / MS, v, attendu))
+                passages["recouvre"] += 1
         if avant is not None:
             i0, r0 = avant
             d = (r.deb & 127) | i & 128

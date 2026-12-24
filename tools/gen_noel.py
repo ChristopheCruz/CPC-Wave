@@ -474,6 +474,14 @@ ECHANGES = [("noel", 1)] + [("%s+%d" % (ou, k), x) for ou, vers in (("m_porte", 
     ("m_puce", "#AF"), ("m_brp+1", 11), ("m_lent+1", LENT)]
 
 
+PAGE_EN_BAS = 17          # la page de texte qui occupe les derniers octets libres de la partie basse
+
+
+def en_bas():
+    import musique
+    return V.page(PAGE_EN_BAS, musique.PAGES[PAGE_EN_BAS])
+
+
 def tout(c):
     """Le contenu de la mémoire #4000-#7FFF, en assembleur."""
     import musique
@@ -486,4 +494,4 @@ def tout(c):
     pages, reste = V.tables(V.listes(ECHANGES))
     r += pages + ETAT.split("\n") + t[-k:] + reste
     r += ["m_noel_code:"] + c.noel + ["m_noel_prog:"] + V.programme(ECHANGES) + ["m_noel_part:"] + lignes
-    return "\n".join(r + ["m_noel_donnees:"] + V.donnees(musique.PAGES) + ["m_noel_fin:"])
+    return "\n".join(r + ["m_noel_donnees:"] + V.donnees(musique.PAGES, PAGE_EN_BAS) + ["m_noel_fin:"])

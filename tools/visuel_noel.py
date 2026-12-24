@@ -313,7 +313,8 @@ DECOR = """
         ld (en_k),a
         ld bc,#BC0C : out (c),c : ld bc,#BD30 : out (c),c : ld bc,#BC0D : out (c),c : inc b : ld a,(decal) : out (c),a     ; l'image en place
         ld bc,#BC01 : out (c),c : ld bc,#BD28 : out (c),c
-        ld a,(v_rideau) : ld hl,rid_n : cp (hl)
+        ld hl,rid_n : ld bc,#BC06 : out (c),c : inc b : ld a,(hl) : out (c),a
+        ld a,(v_rideau) : cp (hl)
         .si nz                                   ; le rideau s'ouvre ou se ferme
           .court c
             dec (hl)
@@ -321,7 +322,6 @@ DECOR = """
             inc (hl)
           .fin
         .fin
-        ld bc,#BC06 : out (c),c : inc b : ld a,(hl) : out (c),a
         ld hl,travaux : ld (a_faire),hl          ; et tout recommence
 """ % T_PAL
 
@@ -351,7 +351,12 @@ RYTHME = """
           .si nz                                 ; l'image saute
             ld hl,sa_n : inc (hl) : ld a,(hl) : and 3 : add a,a : add a,%d : ld l,a : ld h,#%02X
             ld bc,#BC0C : out (c),c : inc b : ld a,(hl) : out (c),a : inc l : ld bc,#BC0D : out (c),c : inc b : ld a,(hl) : out (c),a
-            ld bc,#BC06 : out (c),c : ld bc,#BD18 : out (c),c        ; (une rangée de moins : le haut reviendrait en bas)
+            ld bc,#BC06 : out (c),c : ld bc,#BD18 : out (c),c        ; une rangée de moins, sinon le haut reviendrait en bas ;
+            ld a,(rid_n) : cp 25                                     ;   le prochain décor la laisse cachée, le suivant la rend
+            .court z
+              dec a
+            .fin
+            ld (rid_n),a
           .sinon
             ld bc,#BC0D : out (c),c : inc b : ld a,(decal) : out (c),a
           .fin
@@ -551,12 +556,17 @@ def noms():
     return ["noms_ou:  db " + ",".join(str(sum(map(len, t[:k]))) for k in range(len(t)))], ["noms:"] + ["        db " + ",".join(map(str, n)) for n in t]
 
 
-def donnees(pages):
-    """Les pages de texte, les deux images."""
+def page(k, texte):
+    return ["page_%d:   ; %s" % (k, texte), "        db " + ",".join(map(str, coder(texte, LARGEUR, HAUTEUR, True)))]
+
+
+def donnees(pages, ailleurs):
+    """Les pages de texte (sauf celle qui est ailleurs), les deux images."""
     r = noms()[1]
     r += ["pages:    dw " + ",".join("page_%d" % k for k in range(len(pages)))]
     for k, p in enumerate(pages):
-        r += ["page_%d:   ; %s" % (k, p), "        db " + ",".join(map(str, coder(p, LARGEUR, HAUTEUR, True)))]
+        if k != ailleurs:
+            r += page(k, p)
     r += ["im_scene:"] + octets(serree("scene", I.memoire(I.dessine())))
     return r + ["im_panneau:"] + octets(serree("panneau", dessin.memoire(dessin.page())))
 
@@ -679,6 +689,9 @@ dl_5:   ld (hl),e
         out (c),c
 
 d_part: xor a                   ; le moteur repart, sans aucune note
+        exx                     ; (E' compte le temps des morceaux facultatifs)
+        ld e,a
+        exx
         ld h,a
         ld l,a
         ld (horloge),hl

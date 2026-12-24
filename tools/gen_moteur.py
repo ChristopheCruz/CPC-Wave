@@ -940,7 +940,7 @@ def ecrire(ecran=E.ecran, noel=N.noel):
                 + lignes(T.noyau_rst()) + "\n        assert $ <= #%02X\n        ds #%02X-$\n" % (T.RST_PAIR, T.RST_PAIR)
                 + lignes(T.noyau_rst(False)) + "\n        assert $ <= #%02X\n        ds #%02X-$\n" % (T.RST_ATTENTE, T.RST_ATTENTE)
                 + lignes(T.ATTENTE) + "\n        ds #40-$\n"
-                + ENTREE % (PILE, LIEN, LIEN, LIEN) + "\n".join(c.bas) + "\nm_fin_bas:\n        assert $ <= #%04X\n        org #%04X\n" % (VARS, VARS)
+                + ENTREE % (PILE, LIEN, LIEN, LIEN) + "\n".join(c.bas + N.en_bas()) + "\nm_fin_bas:\n        assert $ <= #%04X\n        org #%04X\n" % (VARS, VARS)
                 + VARIABLES + E.VARIABLES + variables_son() + N.VARIABLES + "        assert $ <= #%04X\n        org #%04X\n" % (VARS + 0x100, N.DEBUT)
                 + N.tout(c) + "\n        assert $ <= #%04X\n        org #%04X\nm_haut:\n" % (N.FIN, HAUT)
                 + "\n".join(c.haut) + "\nm_fin_haut:\n        assert $ <= #%04X\n        org #%04X\n" % (FIN_HAUT, COURBES)

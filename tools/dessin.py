@@ -115,12 +115,12 @@ def page(son=0):
         d.bloc(4 * PIANO + 8 * k, y, 7, 40, BLANC)
     for k in noires():
         d.bloc(4 * PIANO + 8 * k + 5, y, 5, 24, MARINE)
-    d.texte(0, 192, FLECHES, CYAN)
-    x = d.texte(24, 193, "son", BLANC)
-    x = d.texte(x + 32, 193, "LETTRES", CYAN)
-    x = d.texte(x + 8, 193, "notes", BLANC)
-    x = d.texte(x + 32, 193, "ESC", CYAN)
-    d.texte(x + 8, 193, "fin", BLANC)
+    x = d.texte(0, 192, FLECHES, CYAN)            # les touches : 40 lettres tout juste, le cyan les sépare
+    for touche, effet in ((None, "son"), ("LETTRES", "notes"), ("RETURN", "Noël"), ("ESC", "fin")):
+        if touche:
+            x = d.texte(x + 8, 193, touche, CYAN)
+        x = d.texte(x + 8, 193, effet, BLANC)
+    assert x == W, x
     return d.p
 
 
