@@ -257,7 +257,11 @@ LES_VOIX = """
           .court nc
             add hl,hl : add hl,hl
           .fin
-          ld a,b : and 127 : ld c,a : ld a,h : cp c
+          ld a,b : and 127 : ld c,a : ld a,(c_pas) : inc a : ld a,h
+          .court z                               ; (son premier pas, même en retard)
+            xor a
+          .fin
+          cp c
           .si c
             ld hl,c_pas : cp (hl)
             .si nz
