@@ -116,16 +116,15 @@ def table_crc():
 
 
 # --- les hauteurs ---------------------------------------------------------------------------
-def cycle(f, cadence, demi):
+def cycle(f, cadence):
     """Le cycle qui convient : (périodes, points, écart en centièmes de demi-ton).
-    Juste d'abord, court ensuite ; à pleine cadence, un nombre pair de points
-    fait démarrer la note plus vite."""
+    Juste d'abord, court ensuite."""
     mieux = None
     for K in range(1, 21):
         for M in (int(K * cadence / f), int(K * cadence / f) + 1):
             if 20 <= M <= 128:
                 c = abs(1200 * np.log2(K * cadence / M / f))
-                cout = 40 * max(0, c - 2.5) + (M if demi or M % 2 == 0 else 1.5 * M) + K
+                cout = 20 * max(0, c - 2.5) + M + K
                 if mieux is None or cout < mieux[0]:
                     mieux = (cout, K, M, c)
     return mieux[1:]
@@ -137,33 +136,31 @@ def entrees(demi):
     E = []
     for i in range((b - a + 2 * MARGE) * 8 + 1):
         n = max(a, a - MARGE + i / 8)         # plus grave : le cycle serait trop long
-        E.append(cycle(freq(n), FE / 2 if demi else FE, demi))
+        E.append(cycle(freq(n), FE / 2 if demi else FE))
     return E
 
 
-def reglage(K, M, cadence):
+def reglage(K, M, sub):
     """8 octets pour les boucles : 256 - M, pas de l'oscillateur, phase de départ,
-    période du carré une octave plus bas, logT.  Le calcul va par quatre points : d
-    points de trop au début, et le premier de l'onde tombe à la phase 0."""
+    période de la sous-basse, logT.  Le calcul va par quatre points : d points de
+    trop au début, et le premier de l'onde tombe à la phase 0."""
     deb = 256 - M
     pas = int(round(K * 65536 / M))
     depart = -((deb & 3) + 1) * pas & 0xFFFF
-    sub = int(round(2 * 62500 / (K * cadence / M)))
     return bytes([deb & 255, pas & 255, pas >> 8, depart & 255, depart >> 8, sub & 255, sub >> 8, log_t(M)])
 
 
 def table_hauteurs(demi):
     """16 octets par entrée : l'onde normale, puis la première onde d'une note, à
-    mi-cadence (un cycle sur deux fois moins de points, ou deux cycles si M est impair)."""
+    mi-cadence : le même cycle sur deux fois moins de points.  Un nombre impair est
+    arrondi (cette onde est alors fausse d'un tiers de demi-ton au plus, pendant moins
+    de 15 ms) ; s'il est petit, l'onde contient plutôt deux fois plus de périodes."""
     r = b""
     for K, M, _ in entrees(demi):
-        r += reglage(K, M, FE / 2 if demi else FE)
-        if demi:
-            r += reglage(K, M, FE / 2)
-        elif M % 2 == 0:
-            r += reglage(K, M // 2, FE / 2)
-        else:
-            r += reglage(2 * K, M, FE / 2)
+        cadence = FE / 2 if demi else FE
+        sub = int(round(2 * 62500 / (K * cadence / M)))       # un carré, une octave plus bas
+        court = (K, M) if demi else (2 * K, M) if M % 2 and M < 48 else (K, (M + 1) // 2)
+        r += reglage(K, M, sub) + reglage(*court, sub)
     return r
 
 

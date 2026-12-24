@@ -107,7 +107,7 @@ class Banc:
         c.on_ay = self._ay
         self.controler = controler
         c.m.pc = self.sym["MOTEUR"]
-        self.arrets = {self.sym["M_RAW0"]: self._avant, self.sym["M_ONDE1"]: self._apres}
+        self.arrets = {self.sym["M_RAW0"]: self._avant, self.sym["M_ONDE1"]: self._apres, self.sym["M_DEP1"]: self._depart}
 
     def v(self, nom, n=1):
         a = self.sym[nom.upper()]
@@ -145,7 +145,11 @@ class Banc:
         r.bande = self.c.mem[self.sym["M_TYPE"]] == 0xDD
         r.sx, r.sy, r.err = v("m_sx", 2), v("m_sy", 2), v("m_err")
         r.etape, r.demi, r.moitie = v("etape"), v("demi"), self.c.mem[self.sym["M_MOITIE"] + 1] == 0xFB
+        r.t1 = None
         self.courant = r
+
+    def _depart(self):
+        self.courant.t1 = self.c.t            # une première onde se met à jouer
 
     def _apres(self):
         r, c = self.courant, self.c
