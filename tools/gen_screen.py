@@ -23,6 +23,10 @@ import ondes  # noqa: E402
 from lz import lz_pack, lz_unpack  # noqa: E402
 
 W, H = 160, 200
+# En haut de l'image.  Un nouveau numéro, et un nouveau nom de fichier (serum-v3.dsk), pour chaque
+# disquette à essayer : un Gotek HxC retient la place d'une image sur la clé, pas son nom ; une
+# image remplacée par une autre du même nom se lit de travers.
+VERSION = "V3"
 LV = (0, 128, 255)
 # couleurs du firmware :  0 marine  1 noir  2 bleu vif  3 mauve  4 violet  5 magenta  6 rose  7 orange
 #                         8 jaune   9 jaune pâle  10 cyan sombre  11 bleu ciel  12 cyan  13 cyan pâle  14 blanc  15 rouge
@@ -133,6 +137,7 @@ def draw():
         for x in range(W):
             img.px(x, y, NOIR)
     img.centre("AU CLAVIER MIDI", 190, CIEL)
+    img.texte(VERSION, W - 8 * len(VERSION) - 1, 1, CIEL)
     return img.p
 
 

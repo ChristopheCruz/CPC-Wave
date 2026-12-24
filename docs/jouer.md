@@ -26,17 +26,31 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro/promicro-v2.0.he
 
 Si l'IDE ne voit pas la carte, relie RST à GND deux fois de suite : elle attend un programme pendant 8 secondes.
 
-## 3. Lancer
+## 3. Mettre la disquette sur un Gotek
+
+Avec le firmware HxC, le Gotek retient **l'endroit** où se trouve chaque image sur la clé USB, pas son nom. Si tu remplaces une image par une autre du même nom, la lecture devient imprévisible : un programme peut marcher et un autre non ([explication, en anglais](https://github.com/keirf/flashfloppy/wiki/Image-Navigation-Modes)).
+
+1. Copie la disquette sur la clé **sous un nouveau nom** (par exemple `serum-v3.dsk`), sans écraser l'ancienne.
+2. Sur le CPC, ouvre le chargeur HxC : `RUN"HXC`.
+3. Choisis une case avec Ctrl + flèche gauche ou droite.
+4. Va sur la nouvelle image et appuie sur ESPACE.
+5. Appuie sur ESC, puis sur Y à la question « Save ? ».
+
+Si tu as quand même remplacé une image, refais les étapes 2 à 5 avant de t'en servir.
+
+## 4. Lancer
 
 1. Alimente le Pro Micro.
-2. Tape `RUN"SERUM`. L'image ci-dessous apparaît, puis le synthé, au bout d'une vingtaine de secondes.
+2. Tape `RUN"SERUM`. L'image ci-dessous apparaît, puis le synthé, au bout d'une vingtaine de secondes. Le numéro de la version est en haut à droite, et une barre avance sous l'image.
 3. Regarde le voyant **MIDI**, en haut à droite. Il se remplit dès que le Pro Micro répond.
 
 ![L'image de chargement](img/chargement.png)
 
+Si un fichier ne se lit pas, le chargeur essaie quatre fois, puis affiche son nom et l'erreur. Avec un Gotek, choisis alors l'image à nouveau (partie 3).
+
 Tant que le Pro Micro n'a rien reçu du clavier MIDI, il joue do mi sol toutes les 4 secondes. C'est normal, et pratique pour vérifier le montage.
 
-## 4. Jouer au clavier MIDI
+## 5. Jouer au clavier MIDI
 
 | Geste | Effet |
 |---|---|
@@ -51,7 +65,7 @@ Si ton clavier a des boutons, ils agissent aussi : volume (contrôleur 7), réso
 
 Tous les canaux MIDI sont écoutés.
 
-## 5. Jouer avec les touches du CPC
+## 6. Jouer avec les touches du CPC
 
 - **Flèches haut et bas :** le son précédent, le son suivant.
 - **Flèches gauche et droite :** une octave plus bas, une octave plus haut.
@@ -61,7 +75,7 @@ Tous les canaux MIDI sont écoutés.
 - **RETURN :** lance la [démo de Noël](noel.md). ESC en revient. On peut aussi la lancer directement, avec `RUN"NOEL`.
 - **ESC :** quitte et redémarre le CPC.
 
-## 6. Les seize sons
+## 7. Les seize sons
 
 | N° | Son | Ce que c'est | Molette de modulation |
 |---|---|---|---|
@@ -82,7 +96,7 @@ Tous les canaux MIDI sont écoutés.
 | 15 | Accord | un accord majeur avec un seul doigt | ouvre le filtre |
 | 16 | Flûte | une onde douce et du souffle | plus de vibrato |
 
-## 7. L'écran
+## 8. L'écran
 
 | Nappe | Voix |
 |---|---|
@@ -94,10 +108,11 @@ Tous les canaux MIDI sont écoutés.
 - **Sortie :** l'onde envoyée à la puce.
 - **Piano :** la note qui joue.
 
-## 8. Si ça ne marche pas
+## 9. Si ça ne marche pas
 
 | Ce que tu vois | À vérifier |
 |---|---|
+| `RUN"NOEL` marche mais pas `RUN"SERUM`, ou « Fichier illisible ou abime » | Sur un Gotek HxC, choisis l'image à nouveau (partie 3). |
 | Le voyant MIDI reste vide | Le Pro Micro est-il alimenté ? A-t-il la version 2.0 ? Le fil STROBE est-il bien relié ? |
 | Le voyant est plein, mais aucune note | Le voyant RX du Pro Micro clignote-t-il quand tu joues ? Sinon, c'est le module MIDI ou son câble. |
 | Tu veux être sûr du fil STROBE | Pendant que le synthé tourne, tape `c` plusieurs fois dans le moniteur série : le nombre d'impulsions doit augmenter. |

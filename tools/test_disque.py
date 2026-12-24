@@ -22,8 +22,13 @@ import test_noel  # noqa: E402
 MS, PROG = 1000, 0x4000
 
 
-def charger(sans=(), memoire=128, nom="SERUM"):
-    """RUN"nom : le chargeur part ; rend le CPC quand il saute au programme (ou affiche une erreur)."""
+LUS = ["SERUM.SCR"] + list(gd.BANQUES.values()) + ["NOEL.BIN", "SERUM.BIN"]
+
+
+def charger(sans=(), memoire=128, nom="SERUM", pannes=None, suivre=None):
+    """RUN"nom : le chargeur part ; rend le CPC quand il saute au programme (ou affiche une erreur).
+
+    pannes : {fichier : [combien de fois, "ouvrir", "lire" ou "abîmer"]} ; suivre(c, fichier) à chaque lecture."""
     syms = cpcsim.read_symbols(os.path.join(gd.BUILD, "loader.sym"))
     c = cpcsim.CPC(amsdsk.read_file(gd.DSK, nom), syms, load=0xA400)
     c.use_disk(gd.DSK)
@@ -31,6 +36,33 @@ def charger(sans=(), memoire=128, nom="SERUM"):
         del c.files[f]
     if memoire == 64:                                  # pas de banques : rien ne change
         c._ram_config = lambda cfg: None
+    ouvrir, lire, pannes, c.lus = c.handlers["CAS_IN_OPEN"], c.handlers["CAS_IN_DIRECT"], dict(pannes or {}), []
+
+    def en_panne(*quoi):
+        p = pannes.get(c.lus[-1])
+        if not p or p[1] not in quoi or p[0] <= 0:
+            return False
+        p[0] -= 1
+        return True
+
+    def ouvrir_():
+        c.lus.append(c._name())
+        ouvrir()
+        if en_panne("ouvrir"):
+            c.cas_in = None
+            c._carry(False)
+
+    def lire_():
+        a, n = c.m.hl, len(c.cas_in)
+        if suivre:
+            suivre(c, c.lus[-1])
+        lire()
+        if en_panne("lire"):
+            c._carry(False)
+        elif en_panne("abîmer"):
+            k = a + n * 5 // 7
+            c.poke(k, [c.peek(k)[0] ^ 0x10])
+    c.handlers.update(CAS_IN_OPEN=ouvrir_, CAS_IN_DIRECT=lire_)
     c.m.sp, c.m.pc = 0xC000, 0xA400
     c.m.iff1 = c.m.iff2 = 1
     for _ in range(4_000_000):
@@ -50,6 +82,21 @@ def demarrer(c, but):
     raise RuntimeError("le programme ne démarre pas : PC = #%04X" % c.m.pc)
 
 
+def texte(c):
+    return " ".join("".join(l).strip() for l in c.screen if "".join(l).strip())
+
+
+def image(barre):
+    """L'image de chargement et sa barre : barre = les traits, "." à lire, "o" en cours, "x" lu."""
+    m = bytearray(gs.to_scr(gs.draw()))
+    assert not any(any(m[a:a + 80]) != any(m[a:a + 1]) or len(set(m[a:a + 80])) > 1 for a in (0x3780, 0x3F80)), "l'image couvre la barre"
+    for k, x in enumerate(barre):
+        if x != ".":
+            for a in (0x3781, 0x3F81):
+                m[a + 13 * k:a + 13 * k + 12] = bytes([{"o": 0x0C, "x": 0x33}[x]]) * 12
+    return bytes(m)
+
+
 def fichiers():
     noms = amsdsk.list_files(gd.DSK)
     attendus = {"SERUM": 0xA400, "NOEL": 0xA400, "SERUM.SCR": 0x4000, "SERUM.BIN": PROG, **{n: gd.PAQUET for n in list(gd.BANQUES.values()) + ["NOEL.BIN"]}}
@@ -57,14 +104,21 @@ def fichiers():
     for nom, adresse in attendus.items():
         tete = amsdsk.read_file(gd.DSK, nom, keep_header=True)[:128]
         assert tete[0x12] == 2 and tete[0x15] | tete[0x16] << 8 == adresse and tete[0x1A] | tete[0x1B] << 8 == adresse, nom
+        assert nom not in LUS or gd.somme(amsdsk.read_file(gd.DSK, nom)) == 0, nom
     return "disquette : %d fichiers, en-têtes justes" % len(noms)
 
 
 def lancement(nom):
     """Image, banques, programme ; puis tout est exactement là où le moteur l'attend."""
-    c, demo = charger(nom=nom), nom == "NOEL"
-    assert c.m.pc == PROG and c.m.a == demo and not c.file_errors, c.file_errors
-    assert c.peek(0xC000, 0x4000) == gs.to_scr(gs.draw()), "image"
+    vues = []
+
+    def suivre(c, f):                                  # pendant chaque lecture : la barre
+        if f != "SERUM.SCR":
+            k = LUS.index(f) - 1
+            vues.append(c.peek(0xC000, 0x4000) == image("x" * k + "o"))
+    c, demo = charger(nom=nom, suivre=suivre), nom == "NOEL"
+    assert c.m.pc == PROG and c.m.a == demo and not c.file_errors and c.lus == LUS, (c.file_errors, c.lus)
+    assert vues == [True] * 6 and c.peek(0xC000, 0x4000) == image("xxxxxx"), ("image et barre", vues)
     assert [c.inks[i][0] if isinstance(c.inks[i], tuple) else c.inks[i] for i in range(16)] == gs.INKS, c.inks
     m, banques, sym = gd.memoires()
     for b, d in banques.items():
@@ -131,18 +185,44 @@ def noel():
 
 
 def erreurs():
+    """Ce qui ne peut pas marcher : le nom du fichier, un message, et rien ne démarre."""
     r = []
-    for quoi, options in (("64 Ko", dict(memoire=64)), ("sans ondes", dict(sans=["ONDES2.BIN"])), ("sans démo", dict(sans=["NOEL.BIN"])),
-                          ("sans programme", dict(sans=["SERUM.BIN"]))):
+    for quoi, options in [("64 Ko", dict(memoire=64))] + [("sans " + f, dict(sans=[f])) for f in LUS] + [
+                          ("ONDES2.BIN illisible", dict(pannes={"ONDES2.BIN": [99, "lire"]})), ("NOEL.BIN abîmé", dict(pannes={"NOEL.BIN": [99, "abîmer"]}))]:
         c = charger(**options)
-        texte = " ".join("".join(l).strip() for l in c.screen if "".join(l).strip())
-        assert c.m.pc != PROG and texte and c.ram_block == 1, (quoi, texte)
-        r.append("%s : « %s »" % (quoi, texte))
-    assert charger(sans=["SERUM.SCR"]).m.pc == PROG
-    return " ; ".join(r) + " ; sans image, le programme part quand même"
+        t = texte(c)
+        assert c.m.pc != PROG and t and c.ram_block == 1 and c.mode == 1, (quoi, t)
+        if "64" not in quoi:
+            f = next(f for f in LUS if f in quoi)
+            assert t.startswith(f) and c.lus.count(f) == 5 and c.lus[-1] == f and c.mem[0xBE78] == 0, (quoi, t, c.lus)
+            t = t.replace(f, "(nom)")
+        r.append(t)
+    return "%d pannes sans remède : %s" % (len(r), ", ".join("« %s »" % t for t in dict.fromkeys(r)))
 
 
-ESSAIS = [(fichiers, ()), (lancement, ("SERUM",)), (lancement, ("NOEL",)), (noel, ()), (erreurs, ())] + [(jeu, (k,)) for k in range(4)]
+def reprises():
+    """Une lecture ratée jusqu'à trois fois de suite, de trois façons : l'image reste, et tout finit en place."""
+    m, banques, sym = gd.memoires()
+    propre = charger()
+    n = 0
+    for quoi in ("ouvrir", "lire", "abîmer"):
+        for fois in (1, 3, 4):
+            c = charger(pannes={f: [fois, quoi] for f in (LUS if fois < 4 else ["COURBES.BIN"])})
+            assert c.m.pc == PROG and len(c.lus) == len(LUS) + (fois * len(LUS) if fois < 4 else 4), (quoi, fois, c.lus)
+            assert all(c.blocks[b] == d for b, d in banques.items()), (quoi, fois)
+            for a, z in ((0x0200, 0x0200 + len(gd.amsdsk.read_file(gd.DSK, "NOEL.BIN"))), (PROG, PROG + len(gd.amsdsk.read_file(gd.DSK, "SERUM.BIN")))):
+                assert c.peek(a, z - a) == propre.peek(a, z - a), (quoi, fois, hex(a))
+            if fois < 4:
+                assert not texte(c) and c.peek(0xC000, 0x4000) == image("xxxxxx"), (quoi, fois, texte(c))
+            else:                                      # la cinquième fois, avec AMSDOS qui parle : le texte reste
+                assert texte(c) == "COURBES.BIN" and c.mem[0xBE78] == 0xFF, (quoi, fois, texte(c))
+            n += len(c.lus) - len(LUS)
+    demarrer(c, sym["D_DEPART"])
+    demarrer(c, sym["MOTEUR"])
+    return "reprises : %d lectures ratées, puis réussies ; mémoire identique" % n
+
+
+ESSAIS = [(fichiers, ()), (lancement, ("SERUM",)), (lancement, ("NOEL",)), (noel, ()), (erreurs, ()), (reprises, ())] + [(jeu, (k,)) for k in range(4)]
 
 
 def lancer(n):

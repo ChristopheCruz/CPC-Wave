@@ -8,6 +8,7 @@
     POLICE.TXT   licence de la police
 
 Tout est compressé (lz.py) ; les banques, sous forme d'écarts d'un octet au suivant.
+Le dernier octet de chaque fichier ajuste sa somme : le chargeur la contrôle.
 
     RASM=... python tools/gen_disque.py       (il faut le projet CPC-DISK, voir cpcdisk.py)
 """
@@ -33,6 +34,7 @@ DSK = os.path.join(BUILD, "serum.dsk")
 BANQUES = {4: "ONDES1.BIN", 5: "FILTRE.BIN", 6: "ONDES2.BIN", 7: "COURBES.BIN"}
 PAQUET, LONG_MAX = 0x0200, 0x3E00             # où le chargeur lit une banque compressée, ou la démo
 BAS, BAS_FIN, HAUT = 0x0008, G.LIEN << 8, 0x8000
+GRAINE = 0xA5                                 # (comme dans src/loader.asm)
 
 
 def memoires():
@@ -56,6 +58,20 @@ def presser(d):
     p = lz_pack(d)
     assert lz_unpack(p, len(d)) == d
     return p
+
+
+def somme(d):
+    """Comme le chargeur (src/loader.asm, lire)."""
+    s = GRAINE
+    for x in d:
+        s = s + x & 255
+        s = (s << 1 | s >> 7) & 255
+    return s
+
+
+def signer(d):
+    """Le fichier et son dernier octet : la somme tombe à zéro."""
+    return d + bytes([-somme(d) & 255])
 
 
 def ecrire(nom, data):
@@ -90,11 +106,11 @@ def main():
     chargeur = assembler("loader")
     quoi = cpcsim.read_symbols(os.path.join(BUILD, "loader.sym"))["LD_QUOI"] + 1 - 0xA400
     assert chargeur[quoi - 1:quoi + 1] == b"\x3E\0"                         # ld a,0 : le synthé
-    fichiers = [("SERUM", chargeur, 0xA400), ("NOEL", chargeur[:quoi] + b"\1" + chargeur[quoi + 1:], 0xA400), ("SERUM.SCR", image, 0x4000)]
+    fichiers = [("SERUM", chargeur, 0xA400), ("NOEL", chargeur[:quoi] + b"\1" + chargeur[quoi + 1:], 0xA400), ("SERUM.SCR", signer(image), 0x4000)]
     for nom, d in list(zip(BANQUES.values(), paquets)) + [("NOEL.BIN", noel)]:
-        assert len(d) <= LONG_MAX, (nom, len(d))
-        fichiers.append((nom, d, PAQUET))
-    fichiers.append(("SERUM.BIN", assembler("serum"), 0x4000))
+        assert len(d) < LONG_MAX, (nom, len(d))
+        fichiers.append((nom, signer(d), PAQUET))
+    fichiers.append(("SERUM.BIN", signer(assembler("serum")), 0x4000))
     if os.path.exists(DSK):
         os.remove(DSK)
     amsdsk.amsdos.new_data_disk().save(DSK)

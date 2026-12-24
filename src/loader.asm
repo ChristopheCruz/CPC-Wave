@@ -16,6 +16,13 @@
 ;   5. la démo de Noël compressée en #0200, puis SERUM.BIN en #4000 : le
 ;      programme démarre, interruptions coupées.
 ;
+; Une barre avance sous l'image : un trait sombre pour le fichier en cours de
+; lecture, clair quand il est lu.  Chaque fichier a droit à quatre essais, et sa
+; somme est contrôlée (son dernier octet l'ajuste, voir gen_disque.py).  Ensuite
+; son nom s'affiche et AMSDOS dit lui-même ce qui ne va pas.  Sur un Gotek HxC,
+; une image remplacée par une autre du même nom se lit de travers : il faut la
+; choisir à nouveau (voir docs/essai.md).
+;
 ; Assemblé à part (build/loader.bin), en #A400 : sous la zone réservée par
 ; AMSDOS (#A67C).  Tampon d'AMSDOS en #8000 (libre jusqu'au lancement).
 ; ============================================================================
@@ -25,15 +32,24 @@ TXT_OUTPUT       equ #BB5A
 KL_INIT_BACK     equ #BCCE
 CAS_IN_OPEN      equ #BC77
 CAS_IN_CLOSE     equ #BC7A
+CAS_IN_ABANDON   equ #BC7D
 CAS_IN_DIRECT    equ #BC83
 SCR_SET_MODE     equ #BC0E
 SCR_SET_INK      equ #BC32
 SCR_SET_BORDER   equ #BC38
+MC_WAIT_FLYBACK  equ #BD19
+MESSAGES         equ #BE78      ; AMSDOS : 0, il affiche ses erreurs ; #FF, il se tait
 
 PROG      equ #4000             ; SERUM.BIN (src/serum.asm)
 FENETRE   equ #4000             ; l'écran compressé, puis les banques
 PAQUET    equ #0200             ; une banque compressée, ou la démo (15,5 Ko au plus)
 TAMPON    equ #8000             ; 2 Ko de travail pour AMSDOS
+BARRE     equ #FF81             ; l'avancement : les deux dernières lignes de l'écran
+CACHE     equ #FFD0             ;   (et là, rien ne se voit)
+SOMBRE    equ #0C               ; deux points de l'encre 2
+CLAIR     equ #33               ;   et de l'encre 12
+ESSAIS    equ 4
+GRAINE    equ #A5               ; début de la somme : un fichier de zéros est faux aussi
 
         org #A400
 loader:
@@ -41,8 +57,6 @@ loader:
         ld de,#0040
         ld hl,#ABFF
         call KL_INIT_BACK
-        ld a,#FF                ; pas de message d'erreur disque à l'écran
-        ld (#BE78),a
         ld hl,FENETRE           ; 128 Ko ?  Deux valeurs à la même adresse, l'une
         ld bc,#7FC4             ;   dans la banque 4, l'autre en mémoire normale
         out (c),c
@@ -71,10 +85,10 @@ ld_noir:
         call SCR_SET_BORDER
         xor a
         call SCR_SET_MODE       ; mode 0 (l'écran est effacé)
-        ld hl,nom_scr
+        ld hl,noms
         ld de,FENETRE
         call charge
-        jr nc,ld_banques        ; pas d'image : on continue sans
+        push hl
         ld hl,FENETRE
         ld de,#C000
         call ld_unlz
@@ -94,16 +108,14 @@ ld_ink: push af
         ld b,(hl)               ; la bordure
         ld c,b
         call SCR_SET_BORDER
-ld_banques:
-        ld hl,noms_banques
+        ld a,BARRE&255          ; la barre commence après l'image
+        ld (ba_ou+1),a
+        pop hl
         ld c,#C4
 ld_ba:  push bc
-        push hl
         ld de,PAQUET
         call charge
-        pop hl
         pop bc
-        jr nc,ld_lecture
         push bc
         push hl
         ld b,#7F                ; la banque dans la fenêtre
@@ -123,34 +135,124 @@ ld_so:  add a,(hl)
         out (c),c
         pop hl
         pop bc
-        ld a,(hl)               ; le nom suivant
+        inc c
+        ld a,c
+        cp #C8
+        jr nz,ld_ba
+        ld de,PAQUET            ; la démo
+        call charge
+        ld de,PROG              ; le programme
+        call charge
+        di
+ld_quoi:
+        ld a,0                  ; (1 dans le fichier NOEL)
+        jp PROG
+
+; HL = longueur du nom, nom ; DE = adresse  ->  HL = le nom suivant ; ne revient que si le fichier est lu
+charge:
+        ld (li_ou+1),de
+        ld a,SOMBRE
+        call trait
+        ld a,#FF
+        ld (MESSAGES),a
+        ld b,ESSAIS
+ch_1:   push bc
+        call lire
+        pop bc
+        jr c,ch_lu
+        ld c,25                 ; une demi-seconde
+ch_2:   call MC_WAIT_FLYBACK
+        dec c
+        jr nz,ch_2
+        djnz ch_1
+        push hl                 ; rien à faire : le nom du fichier
+        call ecran_texte
+        pop hl
+        push hl
+        ld b,(hl)
+ch_3:   inc hl
+        ld a,(hl)
+        call TXT_OUTPUT
+        djnz ch_3
+        pop hl
+        xor a                   ; et AMSDOS explique, puis propose de réessayer
+        ld (MESSAGES),a
+        call lire
+        jr c,ch_lu
+        ld hl,txt_lecture
+        jr ld_texte
+ch_lu:  ld a,CLAIR
+        call trait
+        ld a,(ba_ou+1)
+        add a,13
+        ld (ba_ou+1),a
+        ld a,(hl)
         inc a
         add a,l
         ld l,a
         adc a,h
         sub l
         ld h,a
-        inc c
-        ld a,c
-        cp #C8
-        jr nz,ld_ba
-        ld hl,nom_noel          ; la démo
-        ld de,PAQUET
-        call charge
-        jr nc,ld_lecture
-        ld hl,nom_bin           ; le programme
-        ld de,PROG
-        call charge
-        jr nc,ld_lecture
-        di
-ld_quoi:
-        ld a,0                  ; (1 dans le fichier NOEL)
-        jp PROG
+        ret
 
-ld_lecture:
-        ld hl,txt_lecture
+lire:                           ; HL = longueur du nom, nom (gardé) ; retenue : le fichier est là, intact
+        push hl
+        call CAS_IN_ABANDON     ; (l'essai d'avant)
+        pop hl
+        push hl
+        ld b,(hl)
+        inc hl
+        ld de,TAMPON
+        call CAS_IN_OPEN
+        jr nc,li_fin
+        push bc                 ; sa longueur
+li_ou:  ld hl,0
+        push hl
+        call CAS_IN_DIRECT
+        push af
+        call CAS_IN_CLOSE
+        pop af
+        pop hl
+        pop bc
+        jr nc,li_fin
+        ld a,GRAINE             ; la somme de ses octets
+li_1:   add a,(hl)
+        rlca
+        cpi
+        jp pe,li_1
+        cp 1                    ; retenue : zéro, elle tombe juste
+li_fin: pop hl
+        ret
+
+trait:                          ; A = deux points ; un trait de 24 points, sur deux lignes
+        push hl
+        ld b,12
+ba_ou:  ld hl,CACHE             ; (pour l'image elle-même)
+ba_1:   ld (hl),a
+        res 3,h
+        ld (hl),a
+        set 3,h
+        inc l
+        djnz ba_1
+        pop hl
+        ret
+
 ld_echec:                       ; HL = message ; une touche, puis le BASIC
         push hl
+        call ecran_texte
+        pop hl
+ld_texte:
+        ld a,(hl)
+        inc hl
+        or a
+        jr z,ld_touche
+        call TXT_OUTPUT
+        jr ld_texte
+ld_touche:
+        call KM_WAIT_CHAR
+        rst 0
+
+ecran_texte:                    ; mode 1, jaune sur bleu
         ld a,1
         call SCR_SET_MODE
         ld bc,#0101
@@ -161,31 +263,7 @@ ld_echec:                       ; HL = message ; une touche, puis le BASIC
         call SCR_SET_INK
         ld bc,#1818
         ld a,1
-        call SCR_SET_INK
-        pop hl
-ld_txt: ld a,(hl)
-        inc hl
-        or a
-        jr z,ld_touche
-        call TXT_OUTPUT
-        jr ld_txt
-ld_touche:
-        call KM_WAIT_CHAR
-        rst 0
-
-charge:                         ; HL = longueur du nom, nom ; DE = adresse
-        push de                 ; retenue : lu ; sinon absent ou illisible
-        ld b,(hl)
-        inc hl
-        ld de,TAMPON
-        call CAS_IN_OPEN
-        pop hl
-        ret nc
-        call CAS_IN_DIRECT
-        push af
-        call CAS_IN_CLOSE
-        pop af
-        ret
+        jp SCR_SET_INK
 
 ; Décompresse HL vers DE, jusqu'à #8000 (une banque) ou #0000 (l'écran) (tools/lz.py)
 ld_unlz:
@@ -223,13 +301,11 @@ lzu_suite:
         jr nz,ld_unlz
         ret
 
-nom_scr:    db 9,"SERUM.SCR"
-nom_noel:   db 8,"NOEL.BIN"
-nom_bin:    db 9,"SERUM.BIN"
-noms_banques:                   ; banques 4, 5, 6, 7
-        db 10,"ONDES1.BIN", 10,"FILTRE.BIN", 10,"ONDES2.BIN", 11,"COURBES.BIN"
+noms:   db 9,"SERUM.SCR"
+        db 10,"ONDES1.BIN", 10,"FILTRE.BIN", 10,"ONDES2.BIN", 11,"COURBES.BIN"       ; banques 4, 5, 6, 7
+        db 8,"NOEL.BIN", 9,"SERUM.BIN"
 txt_128:     db "Il faut un CPC de 128 Ko (6128).",0
-txt_lecture: db "La disquette est illisible ou incomplete",0
+txt_lecture: db 13,10,"Fichier illisible ou abime.",13,10,13,10,"Gotek : choisir a nouveau l'image.",0
         include 'loader_inks.asm'
 loader_fin:
         assert loader_fin <= #A67C

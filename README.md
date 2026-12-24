@@ -14,7 +14,7 @@ Projet en cours ; « CPC-SERUM » est un nom de travail.
 ## Jouer
 
 1. Mets le programme [promicro/promicro.ino](promicro/promicro.ino) dans le Pro Micro, une seule fois. MIDITEST continue de marcher avec lui.
-2. Mets [build/serum.dsk](build/serum.dsk) sur ta disquette ou ta clé Gotek.
+2. Mets [build/serum.dsk](build/serum.dsk) sur ta disquette ou ta clé Gotek. Sur un Gotek HxC, donne-lui **un nouveau nom à chaque version** ([pourquoi, et comment](docs/jouer.md#3-mettre-la-disquette-sur-un-gotek)).
 3. Tape `RUN"SERUM`.
 
 Tout est expliqué dans le [mode d'emploi](docs/jouer.md) : mise à jour du Pro Micro, molettes, touches du CPC, les seize sons.
