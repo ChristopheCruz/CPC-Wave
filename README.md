@@ -9,7 +9,7 @@ Projet en cours ; « CPC-SERUM » est un nom de travail.
 
 - **Le moteur sonore marche sur un vrai CPC 6128.** Essai n° 1, le 24 décembre 2026 : six démos, le même son que dans la simulation ([mesures](docs/essai-1/README.md)).
 - **Le synthé se joue au clavier MIDI**, à travers le Pro Micro de [CPC-MIDI](https://github.com/ChristopheCruz/CPC-MIDI), ou avec les touches du CPC. Cette version réussit tous ses essais en simulation, mais **elle n'a pas encore tourné sur un vrai CPC** : c'est l'[essai n° 2](docs/essai.md).
-- **Une démo de Noël** l'accompagne : huit airs, les seize sons et un père Noël au clavier. Elle aussi reste à essayer sur un vrai CPC.
+- **Une démo de Noël** l'accompagne : huit airs, les seize sons et un père Noël au clavier. Elle se charge sur un vrai CPC ; reste à l'écouter jusqu'au bout.
 
 ## Jouer
 
