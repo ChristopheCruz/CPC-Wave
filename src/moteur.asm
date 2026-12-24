@@ -91,18 +91,21 @@ q_82     equ 1
 q_83     equ 7
 q_j_traineau equ 3
 q_85     equ 1
-q_j_decor equ 7
+q_j_decor equ 11
 q_87     equ 1
-q_88     equ 0
+q_88     equ 1
 q_89     equ 0
-q_90     equ 1
+q_90     equ 0
 q_91     equ 1
 q_92     equ 1
-q_93     equ 0
+q_93     equ 1
+q_94     equ 0
 q_j_rythme equ 7
-q_95     equ 9
+q_96     equ 9
 q_j_bras equ 3
 q_j_reprend equ 3
+q_perdu1 equ 20
+q_perdu2 equ 25
         ex af,af'
         exx
 m_impair:
@@ -2866,10 +2869,18 @@ m_h72:
         out (c),0
         exx
         ld sp,#C000
-        ds 34
+        ld a,ixl
+        srl a
+        ld hl,m_fe+1
+        add a,(hl)
+        add a,q_perdu1-q_perdu2+130
+        ld e,a
+        ds 22
+m_ja1:
         jp m_echange
 m_alarme2:
         ds 3
+m_ja2:
         jp m_echange
 m_depart:
         exx
@@ -3188,6 +3199,8 @@ m_x120:
         ld a,b
         cp #85
         jp z,m_quitter
+        cp #86
+        jp z,m_lancer
         cp #84
         jr nz,m_x127
         xor a
@@ -3198,8 +3211,6 @@ m_x127:
         ds 11
 m_x128:
         ld a,b
-        cp #82
-        jp nc,m_x129
         ex af,af'
         exx
         ld l,(hl)
@@ -3213,13 +3224,15 @@ m_x128:
         out (c),0
         exx
         ex af,af'
+        cp #82
+        jp nc,m_x129
         add a,a
         dec a
         ld hl,ctl+2
         add a,(hl)
         and 15
         ld (hl),a
-        ds 27
+        ds 22
         ex af,af'
         exx
 m_h77:
@@ -3235,8 +3248,7 @@ m_h77:
         exx
         ex af,af'
         ds 38
-m_x129:
-        ds 1
+        ex af,af'
         exx
         ld l,(hl)
         inc h
@@ -3248,6 +3260,9 @@ m_x129:
         out (c),c
         out (c),0
         exx
+        ex af,af'
+        ds 5
+m_x129:
         ld a,b
         cp #82
         ld a,(octave)
@@ -3271,7 +3286,7 @@ m_x133:
         ld e,a
         add a,24
         cp 49
-        ds 7
+        ds 1
         ex af,af'
         exx
 m_h78:
@@ -4418,6 +4433,7 @@ s_legato:  db 0
 
 ; --- la démo de Noël (tools/gen_noel.py) ----------------------------------------------
 noel:     db 0                  ; 1 : elle joue
+horloge:  dw 0                  ; le temps, par pas de 128 µs
 chemin:   db 0                  ; la dernière ligne : 0 silence ; 1 abandonnée ; sinon 256 - ses points
 marge:    dw 0                  ; le temps disponible, moins la durée fixe d'une ligne
 regles:   db 0                  ; 1 : des réglages à recalculer
@@ -4461,6 +4477,13 @@ initial:  db lo(piste),lo(pistes),lo(piste+1),hi(pistes),lo(pistes+2),lo(vers_ai
         org #4200
         db #E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#E4,#E6,#E4,#E6,#E4,#E6,#D4,#E6,#D4,#96,#F4,#96,#D4,#96,#C4,#46,#E4,#F6,#F3,#F6,#C3,#A6,#C3
         org #4220
+travaux:  dw j_clavier,j_neige,j_onde,j_texte,j_neige,j_onde,j_nom,j_traineau,j_neige,j_onde,j_texte,j_neige,j_traineau,j_decor
+        assert $ <= #4240
+        org #4240
+        db #C0,#C0,#C0,#42,#81,#C0,#81,#42,#42,#C0,#42,#42,#03,#C0,#03,#42,#C0,#C0,#C0,#E8,#D4,#C0,#D4,#E8,#E8,#C0,#E8,#E8,#FC,#C0,#FC,#E8
+        db #C0,#C0,#C0,#48,#84,#C0,#84,#48,#48,#C0,#48,#48,#0C,#C0,#0C,#48,#40,#5A,#75,#41,#5C,#77,#43,#5E,#79,#45,#60,#7B,#47,#62,#7D,#49
+        db #64,#7F,#4B,#66,#81,#4D,#68,#83,#4F,#6A,#8C,#57,#6C,#8E,#59,#74,#5C,#4C,#4E,#4A,#4B,#00,#30,#29,#30,#01,#30,#28,#30,#27
+        org #429E
 echanges:
         dw noel : db 1
         dw m_porte+0 : db #C3
@@ -4469,21 +4492,15 @@ echanges:
         dw m_mil+0 : db #C3
         dw m_mil+1 : db lo(m_milieu)
         dw m_mil+2 : db hi(m_milieu)
+        dw m_ja1+1 : db lo(m_perdu)
+        dw m_ja1+2 : db hi(m_perdu)
+        dw m_ja2+1 : db lo(m_perdu)
+        dw m_ja2+2 : db hi(m_perdu)
         dw m_puce : db #AF
         dw m_brp+1 : db 11
         dw m_lent+1 : db 2
-        assert $ <= #4240
-        org #4240
-        db #C0,#C0,#C0,#42,#81,#C0,#81,#42,#42,#C0,#42,#42,#03,#C0,#03,#42,#C0,#C0,#C0,#E8,#D4,#C0,#D4,#E8,#E8,#C0,#E8,#E8,#FC,#C0,#FC,#E8
-        db #C0,#C0,#C0,#48,#84,#C0,#84,#48,#48,#C0,#48,#48,#0C,#C0,#0C,#48,#40,#5A,#75,#41,#5C,#77,#43,#5E,#79,#45,#60,#7B,#47,#62,#7D,#49
-        db #64,#7F,#4B,#66,#81,#4D,#68,#83,#4F,#6A,#8C,#57,#6C,#8E,#59,#74,#5C,#4C,#4E,#4A,#4B,#00,#30,#01,#30,#28,#30,#29,#30,#27
-        org #429E
-puce_page: db 8,0, 9,0, 10,0, 11,1, 12,0, 13,0, 7
-puce_7:   db 0,#FF
-          db 1,40, 2,46, 6,25, 12,#30, 13,0     ; le contrôleur vidéo, comme au départ
 liste_frappe: dw j_rythme,j_bras,j_bras,j_bras,j_bras,j_bras,j_bras,j_bras,j_bras
 liste_fin: dw j_reprend
-noms_ou:  db 0,7,17,25,36,47,59,67,74,80,88,96,103,110,118,126,133
         assert $ <= #42E0
         org #42E0
         db #E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4
@@ -4496,7 +4513,10 @@ noms_ou:  db 0,7,17,25,36,47,59,67,74,80,88,96,103,110,118,126,133
         db #51,#C1,#A1,#C1,#5E,#C2,#0E,#C2,#A1,#C1,#F1,#C1,#0E,#C2,#BE,#C1,#F1,#C1,#41,#C2,#BE,#C1,#6E,#C1,#41,#C2,#91,#C2,#6E,#C1,#D2,#C7
         db #6E,#C1,#BE,#C1,#41,#C2,#F1,#C1,#BE,#C1,#0E,#C2,#F1,#C1,#A1,#C1,#0E,#C2,#5E,#C2,#A1,#C1,#51,#C1,#5E,#C2,#AE,#C2,#51,#C1,#D2,#C7
         org #43E0
-travaux:  dw j_clavier,j_neige,j_onde,j_texte,j_neige,j_onde,j_nom,j_traineau,j_neige,j_onde,j_texte,j_neige,j_traineau,j_decor
+puce_page: db 8,0, 9,0, 10,0, 11,1, 12,0, 13,0, 7
+puce_7:   db 0,#FF
+          db 1,40, 2,46, 6,25, 12,#30, 13,0     ; le contrôleur vidéo, comme au départ
+encres_synthe: db #44,#4A,#53,#4B,#44
         assert $ <= #4400
         org #4400
         org #4400
@@ -4508,7 +4528,6 @@ travaux:  dw j_clavier,j_neige,j_onde,j_texte,j_neige,j_onde,j_nom,j_traineau,j_
 
 ; --- l'état de la démo -----------------------------------------------------------------
 etat:
-horloge:  dw 0                  ; le temps, par pas de 128 µs
 prochain: dw 0                  ; l'instant de la prochaine étape
 piste:    dw 0                  ; la piste qui la contient
 pistes:   dw 0,0                ; mélodie, basse, batterie et accords : l'instant, la lecture, un renvoi
@@ -4549,6 +4568,7 @@ frappe:   db 0                  ; la dernière frappe
 a_suite:  dw 0                  ; où reprendre après elle
 co_n:     db 0                  ; ce qui bat : 0 à 4
 eclat:    db 0                  ; l'éclair : 0, ou sa place dans la palette
+ec_t:     db 0                  ; quand il est parti
 lu_s:     db 0                  ; les lumières : 0 ou 1
 en_k:     db 0                  ; la dernière encre envoyée
 decal:    db 0                  ; l'image, décalée d'autant
@@ -4581,8 +4601,8 @@ f_7: db 10,15,147,9,46,151,0,45,156,0,45,161,0,44,166,0,43,170,0,41,174,0,39,177
 f_8: db 152,78,0,3,77,0,4,76,0,5,75,0,5,75,0,5,74,0,5,73,0,5,73,0,5,72,0,5,72,0,5,71,0,5,71,0,5,70,0,5,70,0,5,69,0,5,69,0,5,68,0,5,68,0,5,67,0,5,67,0,5,66,0,5,66,0,5,65,0,5,65,0,5     ; C
 f_9: db 9,69,0,7,72,0,6,74,0,5,74,0,5,73,0,5,71,0,5,69,0,5,67,0,5,65,0,5     ; H
 f_10: db 148,66,0,24,67,0,22,68,0,20,69,0,18,70,0,17,71,0,16,71,0,17,72,0,18,72,0,20,71,0,22,71,0,24,70,0,24,69,0,24,69,0,24,68,0,24,67,0,24,67,0,24,66,0,24,66,0,24,65,0,24     ; V
+noms_ou:  db 0,7,17,25,36,47,59,67,74,80,88,96,103,110,118,126,133
 ctl_repos: db 128,0,0,127,64,64,64,64
-encres_synthe: db #44,#4A,#53,#4B,#44
 m_noel_code:
 v_voix:
         ld hl,(instant)
@@ -5233,7 +5253,7 @@ m_x212:
         ld (pistes),hl
         nop
         rst #20
-        ld de,52
+        ld de,55
         add hl,de
         ld (pistes+7),hl
         ld (pistes+14),hl
@@ -6905,81 +6925,95 @@ m_x295:
         rst #20
         call v_lumieres
         rst #08
-        ld hl,en_k
-        ld a,(hl)
+        ld a,(en_k)
+        ld h,#43
+        ld ixl,4
+m_x296:
         inc a
         and 15
         cp 10
-        jr nz,m_x296
+        jr nz,m_x297
         ld a,15
-        jr m_x297
-m_x296:
-        ds 4
+        jr m_x298
 m_x297:
-        ld (hl),a
+        ds 4
+m_x298:
         ld c,a
         or d
         ld l,a
-        ld h,#43
         ld a,(hl)
         out (c),c
         nop
         rst #20
         out (c),a
+        ld a,c
+        dec ixl
+        nop
+        inc hl
+        dec hl
+        rst #38
+        rst #08
+        jr $+2
+        jr $+2
+        jp nz,m_x296
+        ld (en_k),a
         ld bc,#BC0C
         out (c),c
         ld bc,#BD30
         out (c),c
         ld bc,#BC0D
+        nop
+        rst #20
         out (c),c
         inc b
         ld a,(decal)
-        nop
-        rst #08
         out (c),a
         ld bc,#BC01
         out (c),c
         ld bc,#BD28
         out (c),c
         ld a,(v_rideau)
+        rst #08
         ld hl,rid_n
         cp (hl)
-        jp z,m_x298
-        nop
-        rst #20
-        jr nc,m_x299
+        jp z,m_x299
+        jr nc,m_x300
         dec (hl)
-        jr m_x300
-m_x299:
+        jr m_x301
+m_x300:
         inc (hl)
         ds 2
-m_x300:
-        ld bc,#BC06
-        out (c),c
-        inc b
-        ld a,(hl)
-        out (c),a
+m_x301:
         ex af,af'
         exx
         inc e
         exx
         ex af,af'
-        inc hl
-        dec hl
-        rst #08
-        inc hl
-        dec hl
+        jr $+2
         push hl
         pop hl
-        rst #38
-m_x298:
-        nop
         rst #20
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #08
+        nop
+        push hl
+        pop hl
+m_x299:
+        ld bc,#BC06
+        out (c),c
+        inc b
+        ld a,(hl)
+        out (c),a
         ld hl,travaux
         ld (a_faire),hl
+        nop
+        rst #20
         ld a,q_j_decor
-        nop
-        nop
+        jr $+2
+        push hl
+        pop hl
         rst #38
         rst #08
         nop
@@ -6992,27 +7026,27 @@ j_rythme:
         rst #08
         ld a,(frappe)
         cp 194
-        jp nz,m_x301
+        jp nz,m_x302
         ld a,4
         ld (co_n),a
         ld a,iyl
         and 1
-        jp z,m_x302
+        jp z,m_x303
         ld a,(br_n)
         or a
         inc hl
         dec hl
         rst #20
-        jr nz,m_x303
+        jr nz,m_x304
         ld a,8
         ld (br_n),a
         ld a,(br_s)
         xor 32
         ld (br_s),a
-        jr m_x304
-m_x303:
-        ds 18
+        jr m_x305
 m_x304:
+        ds 18
+m_x305:
         ex af,af'
         exx
         inc e
@@ -7024,19 +7058,43 @@ m_x304:
         rst #08
         jr $+2
         rst #38
-m_x302:
+m_x303:
         ld a,iyl
         and 16
+        jp z,m_x306
+        nop
+        nop
+        rst #20
+        ld a,(horloge+1)
+        ld b,a
+        ld hl,ec_t
+        sub (hl)
+        cp 12
+        jr c,m_x307
+        ld (hl),b
+        ld a,13
+        jr m_x308
+m_x307:
+        xor a
+        ds 5
+m_x308:
+        ex af,af'
+        exx
+        inc e
+        exx
+        ex af,af'
         nop
         inc hl
         dec hl
-        rst #20
-        jr z,m_x305
-        ld a,13
-        jr m_x306
-m_x305:
-        ds 4
+        rst #08
+        jr $+2
+        push hl
+        pop hl
+        rst #38
 m_x306:
+        nop
+        nop
+        rst #20
         ld (eclat),a
         ld a,iyl
         and 32
@@ -7046,13 +7104,12 @@ m_x306:
         ld (decal),a
         ld a,iyl
         and 2
-        jp z,m_x307
-        nop
-        nop
-        rst #08
+        jp z,m_x309
         ld hl,sa_n
         inc (hl)
         ld a,(hl)
+        nop
+        rst #08
         and 3
         add a,a
         add a,150
@@ -7064,44 +7121,45 @@ m_x306:
         ld a,(hl)
         out (c),a
         inc l
-        rst #20
         ld bc,#BC0D
         out (c),c
         inc b
+        rst #20
         ld a,(hl)
         out (c),a
-        jp m_x308
-m_x307:
-        nop
-        nop
-        rst #08
+        ld bc,#BC06
+        out (c),c
+        ld bc,#BD18
+        out (c),c
+        jp m_x310
+m_x309:
         ld bc,#BC0D
         out (c),c
         inc b
+        nop
+        rst #08
         ld a,(decal)
         out (c),a
-        jr $+2
-        ex (sp),hl
-        ex (sp),hl
-        rst #20
-        nop
         inc hl
         dec hl
-        ex (sp),hl
-        ex (sp),hl
-m_x308:
+        rst #38
+        rst #20
+        inc hl
+        dec hl
+        rst #38
+m_x310:
         ex af,af'
         exx
         inc e
         exx
         ex af,af'
-        jp m_x309
-m_x301:
+        jp m_x311
+m_x302:
         cp 196
-        jp nz,m_x310
+        jp nz,m_x312
         ld a,iyl
         and 4
-        jp z,m_x311
+        jp z,m_x313
         ld bc,#BC01
         out (c),c
         ld bc,#BD27
@@ -7118,7 +7176,7 @@ m_x301:
         nop
         nop
         rst #38
-m_x311:
+m_x313:
         ex af,af'
         exx
         inc e
@@ -7136,7 +7194,7 @@ m_x311:
         nop
         ex (sp),hl
         ex (sp),hl
-m_x310:
+m_x312:
         xor a
         ld (decal),a
         ld a,(lu_s)
@@ -7145,12 +7203,10 @@ m_x310:
         nop
         nop
         rst #20
-        jr $+2
-        jr $+2
+        ex (sp),hl
+        ex (sp),hl
         rst #38
-m_x309:
-        jr $+2
-        jr $+2
+m_x311:
         rst #08
         ex (sp),hl
         ex (sp),hl
@@ -7160,13 +7216,13 @@ m_x309:
         rst #08
         ld a,(br_n)
         or a
-        jr nz,m_x312
+        jr nz,m_x314
         ld hl,liste_fin
         ld (a_faire),hl
-        jr m_x313
-m_x312:
+        jr m_x315
+m_x314:
         ds 10
-m_x313:
+m_x315:
         ld a,q_j_rythme
         inc hl
         dec hl
@@ -7186,7 +7242,7 @@ j_bras:
         nop
         nop
         rst #08
-        jp z,m_x314
+        jp z,m_x316
         dec a
         ld (br_n),a
         xor 7
@@ -7207,7 +7263,7 @@ j_bras:
         ld h,(hl)
         ld l,a
         ld bc,#08FF
-m_x315:
+m_x317:
         ldi
         ldi
         ldi
@@ -7234,11 +7290,11 @@ m_x315:
         pop hl
         rst #20
         jr $+2
-        jp nz,m_x315
+        jp nz,m_x317
         ex af,af'
         exx
         ld a,e
-        add a,q_95
+        add a,q_96
         ld e,a
         exx
         ex af,af'
@@ -7249,7 +7305,7 @@ m_x315:
         ex (sp),hl
         rst #08
         jr $+2
-m_x314:
+m_x316:
         ld a,q_j_bras
         push hl
         pop hl
@@ -7401,6 +7457,9 @@ dl_5:   ld (hl),e
         out (c),c
 
 d_part: xor a                   ; le moteur repart, sans aucune note
+        ld h,a
+        ld l,a
+        ld (horloge),hl
         ld (etape),a
         ld (premiere),a
         ld (porte),a
@@ -7421,7 +7480,7 @@ d_part: xor a                   ; le moteur repart, sans aucune note
 
 d_echange:                      ; ce qui distingue la démo du synthé dans le moteur : l'un remplace l'autre
         ld hl,echanges
-        ld b,10
+        ld b,14
 de_n:   ld e,(hl)
         inc hl
         ld d,(hl)
@@ -7645,10 +7704,10 @@ p_44:
         db 8,2,lo(ctl+2),8,lo(n_porte),0
         db 8,8,lo(s_abase),46,lo(s_bbase),46,lo(s_penv),0,lo(s_vib),0,lo(s_att),120,lo(s_rel),92,lo(s_legato),0,lo(s_gliss),0
         db 8,1,lo(v_ho),1
-        db 140,178,5,lo(ctl),150,lo(n_ou),lo(ctl),lo(n_pas),61,lo(n_pas+1),254,lo(n_fin),100
+        db 140,178,5,lo(ctl),150,lo(n_ou),lo(ctl),lo(n_pas),62,lo(n_pas+1),254,lo(n_fin),100
         db 129,0
         db 8,1,lo(v_ho),2
-        db 140,176,5,lo(ctl),150,lo(n_ou),lo(ctl),lo(n_pas),61,lo(n_pas+1),254,lo(n_fin),100
+        db 140,176,5,lo(ctl),150,lo(n_ou),lo(ctl),lo(n_pas),62,lo(n_pas+1),254,lo(n_fin),100
         db 129,0
         db 8,1,lo(v_ho),3
         db 142,171,5,lo(ctl),150,lo(n_ou),lo(ctl),lo(n_pas),124,lo(n_pas+1),254,lo(n_fin),70
@@ -7736,7 +7795,7 @@ air_1_0:                      ; VIVE LE VENT, mélodie
         db 130,74
         db 131,195
         db 129,69
-        db 142,199,5,lo(ctl+1),0,lo(n_ou),lo(ctl+1),lo(n_pas),58,lo(n_pas+1),1,lo(n_fin),80
+        db 142,199,5,lo(ctl+1),0,lo(n_ou),lo(ctl+1),lo(n_pas),59,lo(n_pas+1),1,lo(n_fin),80
         db 130,0
         db 138,72,3,lo(v_page),5,lo(ctl+1),0,lo(regles),1
         db 130,72
@@ -7763,7 +7822,7 @@ air_1_0:                      ; VIVE LE VENT, mélodie
         db 130,76
         db 131,197
         db 129,71
-        db 142,201,4,lo(n_ou),lo(ctl+1),lo(n_pas),58,lo(n_pas+1),1,lo(n_fin),80
+        db 142,201,4,lo(n_ou),lo(ctl+1),lo(n_pas),59,lo(n_pas+1),1,lo(n_fin),80
         db 130,0
         db 138,74,2,lo(ctl+1),0,lo(regles),1
         db 130,74
@@ -8899,13 +8958,13 @@ air_7_0:                      ; JOYEUX NOEL !, mélodie
         db 131,0
         db 1
         db 195,lo(p_44),hi(p_44)
-        db 139,178,5,lo(ctl),150,lo(n_ou),lo(ctl),lo(n_pas),10,lo(n_pas+1),254,lo(n_fin),100
+        db 139,178,5,lo(ctl),150,lo(n_ou),lo(ctl),lo(n_pas),9,lo(n_pas+1),254,lo(n_fin),100
         db 129,0
         db 8,1,lo(v_ho),2
-        db 139,176,5,lo(ctl),150,lo(n_ou),lo(ctl),lo(n_pas),10,lo(n_pas+1),254,lo(n_fin),100
+        db 139,176,5,lo(ctl),150,lo(n_ou),lo(ctl),lo(n_pas),9,lo(n_pas+1),254,lo(n_fin),100
         db 129,0
         db 8,1,lo(v_ho),3
-        db 141,171,5,lo(ctl),150,lo(n_ou),lo(ctl),lo(n_pas),53,lo(n_pas+1),254,lo(n_fin),70
+        db 141,171,5,lo(ctl),150,lo(n_ou),lo(ctl),lo(n_pas),52,lo(n_pas+1),254,lo(n_fin),70
         db 0
         db 129,0
         db 9,3,lo(ctl),128,lo(v_ho),0,lo(ctl+2),13
@@ -8945,14 +9004,14 @@ air_7_2:                      ; JOYEUX NOEL !, batterie et accords
         db 38,214
         db 2
         db 0
-durees_0: dw 365,729,1094,1823,2188,3281,4375,15312
-durees_1: dw 586,1172,2344,3516,4688,5273,7031,9375
-durees_2: dw 625,1250,1875,2500,3125,5000,7500,15000
-durees_3: dw 1484,2969,4453,5938,8906,17812
-durees_4: dw 609,1219,1828,2438,3656,7312
-durees_5: dw 270,809,1617,2426,3234,4852,6469,25875
-durees_6: dw 570,1141,2281,4562
-durees_7: dw 286,573,859,2005,2865,3438,10312,20339
+durees_0: dw 365,730,1095,1825,2190,3285,4380,15330
+durees_1: dw 585,1170,2340,3510,4680,5265,7020,9360
+durees_2: dw 624,1248,1872,2496,3120,4992,7488,14976
+durees_3: dw 1485,2970,4455,5940,8910,17820
+durees_4: dw 609,1218,1827,2436,3654,7308
+durees_5: dw 270,810,1620,2430,3240,4860,6480,25920
+durees_6: dw 570,1140,2280,4560
+durees_7: dw 286,572,858,2002,2860,3432,10296,20306
 airs:     dw durees_0,air_0_0,air_0_1,air_0_2,durees_1,air_1_0,air_1_1,air_1_2,durees_2,air_2_0,air_2_1,air_2_2,durees_3,air_3_0,air_3_1,air_3_2,durees_4,air_4_0,air_4_1,air_4_2,durees_5,air_5_0,air_5_1,air_5_2,durees_6,air_6_0,air_6_1,air_6_2,durees_7,air_7_0,air_7_1,air_7_2
 d_defauts: db lo(ctl),128,lo(ctl+1),0,lo(ctl+3),127,lo(ctl+4),64,lo(ctl+5),64,lo(regles),1,lo(n_velo),22,lo(n_basse),96,lo(n_accord),160,lo(n_pas),0,lo(n_pas+1),0,lo(n_porte),0,lo(v_choc),0,lo(v_ho),0,lo(v_rideau),25
 m_noel_donnees:
@@ -10885,6 +10944,11 @@ qu_2:   ld bc,#7FC0             ; la mémoire normale, puis la ROM du bas
         jp 0
 qu_puce: db 7,#3F, 8,0, 9,0, 10,0, #FF
 
+m_lancer:                       ; RETURN : la démo de Noël (tools/visuel_noel.py)
+        ld bc,#7FC0
+        out (c),c
+        jp d_lance
+
 m_noel:
         ld bc,#7FC0
         out (c),c
@@ -10894,6 +10958,49 @@ m_milieu:
         ld bc,#7FC0
         out (c),c
         jp d_milieu
+m_perdu:
+        exx
+        ld l,(hl)
+        inc h
+        ld a,(hl)
+        dec h
+        ld b,#F4
+        out (c),a
+        ld b,#F6
+        out (c),c
+        out (c),0
+        exx
+        ld a,(m_fe+1)
+        ld b,a
+        and #FC
+        cpl
+        srl a
+        add a,e
+        sub b
+        add a,q_perdu2-q_perdu1
+        ld l,a
+        ld h,0
+        ld de,q_perdu1
+        add hl,de
+        exx
+        ld a,e
+        ld e,0
+        exx
+        ld e,a
+        ld d,0
+        add hl,de
+        nop
+        rst #08
+        ld de,(horloge)
+        add hl,de
+        ld (horloge),hl
+        xor a
+        ld (chemin),a
+        nop
+        nop
+        ex (sp),hl
+        ex (sp),hl
+        jp m_echange
 m_fin_haut:
         assert $ <= #A400
         org #B400

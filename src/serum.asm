@@ -1,58 +1,54 @@
 ; ============================================================================
 ; CPC-SERUM - un synthétiseur à tables d'ondes pour le CPC 6128
 ;
-; Lancement sur le CPC :  RUN"SERUM
+; Lancement sur le CPC :  RUN"SERUM     (ou RUN"NOEL : droit à la démo de Noël)
 ;
 ; Ce programme met tout en place, puis disparaît : il décompresse le moteur, ses
-; tables et l'écran (préparés par tools/gen_disque.py), règle la puce sonore et
-; donne la main au moteur (src/moteur.asm), qui ne s'arrête plus avant ESC.
+; tables et la démo (préparés par tools/gen_disque.py) et donne la main à d_depart
+; (tools/visuel_noel.py), qui dessine l'écran, règle la puce sonore et lance le
+; moteur (src/moteur.asm).  Il ne s'arrête plus avant ESC.
 ;
 ; La mémoire ensuite :
 ;   #0008-#1EFF  le moteur, première partie        #1F00  ses variables
 ;   #2000-#3BFF  niveaux et erreurs de la puce, saturations
 ;   #3C00-#3EFF  la liste chaînée des points, les ondes, l'onde avant le filtre
+;   #3F00-#3FFF  la neige et l'onde affichée de la démo
 ;   #4000-#7FFF  la fenêtre : banques 4 et 6, les ondes ; 5, les tables du filtre ;
-;                7, les courbes (enveloppes, LFO, hauteurs)
+;                7, les courbes (enveloppes, LFO, hauteurs) ; et la mémoire
+;                normale : la démo de Noël
 ;   #8000-#90FF  amortissements du filtre, contrôle des messages
 ;   #9100-#A3FF  les 16 sons, le moteur, deuxième partie
-;   #A400-#BEFF  les tables de l'écran, le tracé des courbes ; au-dessus, la pile
-;   #C000-#FFFF  l'écran, mode 1
+;   #A400-#BF9F  les tables de l'écran, le tracé des courbes ; au-dessus, la pile
+;   #C000-#FFFF  l'écran : mode 1, ou mode 0 pour la démo
 ; ============================================================================
 
-        include '../build/adresses.asm'         ; MOTEUR, BAS_FIN, HAUT_FIN
+        include '../build/adresses.asm'         ; D_DEPART, BAS_FIN, HAUT_FIN, NOEL_FIN, NOEL_LONG
+
+PAQUET    equ #0200             ; la démo compressée, lue par le chargeur
+ECRAN     equ #C000             ;   et l'écran, où elle attend que la place soit libre
+FINIR     equ #BFA0             ; le haut de la mémoire du programme : la pile n'y est pas encore
 
         org #4000
 debut:  di
-        ld sp,#4000             ; pile provisoire : cette page restera libre
+        ld sp,#4000             ; pile provisoire
+        ld (quoi+1),a           ; 0 : le synthé ; 1 : la démo
         ld bc,#FA7E             ; le lecteur de disquette s'arrête
         xor a                   ;   (le firmware ne le fera plus)
         out (c),a
         ld bc,#7FC0             ; mémoire normale
         out (c),c
-        ld bc,#7F8C             ; ROM coupées ; mode 0 : l'image reste affichée
+        ld bc,#7F8C             ; ROM coupées
         out (c),c
-
-        ld hl,puce              ; la puce : muette, chaque voix à son poste
-de_1:   ld a,(hl)
-        inc hl
-        cp #FF
-        jr z,de_2
-        ld b,#F4
-        out (c),a               ; le registre
-        ld bc,#F6C0
+        ld bc,#7F54             ; tout en noir : l'écran sert de réserve
+        ld a,16
+noir:   out (c),a
         out (c),c
-        ld c,0
-        out (c),c
-        ld b,#F4
-        ld a,(hl)
-        inc hl
-        out (c),a               ; sa valeur
-        ld bc,#F680
-        out (c),c
-        ld c,0
-        out (c),c
-        jr de_1
-de_2:
+        dec a
+        jp p,noir
+        ld hl,PAQUET
+        ld de,ECRAN
+        ld bc,NOEL_LONG
+        ldir
         ld hl,bas_lz
         ld de,#0008
         ld ix,BAS_FIN
@@ -61,34 +57,19 @@ de_2:
         ld de,#8000
         ld ix,HAUT_FIN
         call delz
-        ld hl,encres_non        ; écran uni pendant qu'on le dessine
-        call encres
-        ld bc,#7F8D             ; mode 1
-        out (c),c
-        ld hl,ecran_lz
-        ld de,#C000
-        ld ix,0
-        call delz
-        ld hl,encres_oui
-        call encres
-        jp MOTEUR
+        ld hl,suite
+        ld de,FINIR
+        ld bc,suite_fin-suite
+        ldir
+        jp FINIR
 
-encres: ld b,#7F                ; les quatre encres, puis la bordure (16)
-        ld e,0
-en_1:   out (c),e
-        ld a,(hl)
-        inc hl
-        out (c),a
-        inc e
-        ld a,e
-        cp 4
-        jr nz,en_2
-        ld e,16
-en_2:   cp 17
-        jr nz,en_1
-        ret
-encres_non: db #44,#44,#44,#44,#44
-encres_oui: db #44,#4A,#53,#4B,#44              ; marine, jaune, cyan, blanc
+; Copié en FINIR : la démo remplace ce programme.
+suite:  ld hl,ECRAN
+        ld de,#4000
+        ld ix,NOEL_FIN
+        call FINIR+delz-suite
+quoi:   ld a,0
+        jp D_DEPART
 
 ; Décompresse HL vers DE, jusqu'à DE = IX (tools/lz.py)
 delz:   ld a,(hl)
@@ -126,15 +107,11 @@ dl_suite:
         cp ixh
         jr nz,delz
         ret
-
-puce:   db 8,0, 9,0, 10,0       ; volumes à zéro
-        db 7,#1E                ; A : la sous-basse ; B : rien, son volume suit l'onde ; C : bruit
-        db 11,1, 12,0, 13,0     ; l'enveloppe de la puce descend à 0 et y reste
-        db #FF
+suite_fin:
+        assert suite_fin-suite <= #60
 
 bas_lz:   incbin '../build/bas.lz'
 haut_lz:  incbin '../build/haut.lz'
-ecran_lz: incbin '../build/ecran.lz'
 fin:
         assert fin <= #8000
 

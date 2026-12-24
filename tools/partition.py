@@ -129,7 +129,9 @@ PISTES = "mr", "b", "da"                      # ce que porte chacune
 class Partie:
     """Un air : des évènements à des instants comptés en tics."""
     def __init__(self, nom, noire):
-        self.nom, self.noire = nom, noire     # durée de la noire, en ms
+        self.nom = nom
+        self.tic = int(round(noire / TICS / PAIRE_MS))
+        self.noire = self.tic * TICS * PAIRE_MS       # durée de la noire, en ms : un nombre entier de paires par tic (rien ne dérive)
         self.ev, self.fin = {}, 0
         self.valeurs = {}                     # le dernier réglage connu de chaque bouton
         self.porte, self.env = 0, "tenue"
@@ -351,7 +353,7 @@ def compiler(parties):
     for k, p in enumerate(parties):
         pistes = [p.piste(q) for q in PISTES]
         table, morceaux = durees(p, pistes)
-        ms = tuple(int(round(d * p.noire / TICS / PAIRE_MS)) for d in table)
+        ms = tuple(int(round(d * p.tic)) for d in table)
         if ms not in tables:
             tables.append(ms)
         durees_de.append(tables.index(ms))

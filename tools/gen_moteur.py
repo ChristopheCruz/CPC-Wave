@@ -633,10 +633,26 @@ class Moteur(T.Tranches):
     def alarmes(self):
         """Une note attend : on abandonne l'onde en cours de calcul."""
         self.entree("m_alarme1", T.TRANCHE)
-        self.tranche(["ld sp,#%04X" % PILE], ["jp m_echange"])
+        self.tranche(["ld sp,#%04X" % PILE, "ld a,ixl", "srl a", "ld hl,m_fe+1", "add a,(hl)", "add a,q_perdu1-q_perdu2+130", "ld e,a"],
+                     ["&m_ja1 jp m_echange"])      # (E : pour m_perdu, comme si l'alarme venait du filtre)
         self.entree("m_alarme2", self.phases["m_alarme2"])
         self.nops(T.PAIRE - 3 - self.phase)
-        self.dire(["jp m_echange"])
+        self.dire(["&m_ja2 jp m_echange"])
+
+    def perdu(self):
+        """Pendant la démo, le temps d'une onde abandonnée compte aussi : une paire de tranches pour
+        deux points des oscillateurs (IXL), une par point du filtre (E)."""
+        avant, self.appels, self.tasse = (self.appels, self.tasse), 2, True
+        t = self.entree("m_perdu", 0)
+        self.noyau()
+        self.controle("""
+        ld a,(m_fe+1) : ld b,a : and #FC : cpl : srl a : add a,e : sub b : add a,q_perdu2-q_perdu1
+        ld l,a : ld h,0 : ld de,q_perdu1 : add hl,de : exx : ld a,e : ld e,0 : exx : ld e,a : ld d,0 : add hl,de
+        ld de,(horloge) : add hl,de : ld (horloge),hl : xor a : ld (chemin),a
+        .saut m_echange
+        """)
+        self.durees["perdu"] = self.arrivee(self.t - 3, "m_echange") - t
+        self.appels, self.tasse = avant
 
     def depart(self):
         """Le premier point d'une note est prêt : elle joue tout de suite, à mi-cadence."""
@@ -754,6 +770,7 @@ class Moteur(T.Tranches):
         self.nops(-self.phase % T.TRANCHE)
         self.tranche(["ld d,#%02X" % RAW, "&m_fe ld e,0"])
         d["ligne"] += self.t - t0
+        d["filtre"] = d["ligne"]
         self.filtre()
         t0 = self.t
         self.durer("q_depart", T.PAIRE)
@@ -779,6 +796,7 @@ class Moteur(T.Tranches):
         self.dire(["jp d_milieu"])
         self.points["d_milieu"] = (self.phase, None)
         d["t_milieu"] -= self.t               # (à ajouter à la durée de la suite)
+        self.perdu()
         self.l = self.noel
         noel(self)
 

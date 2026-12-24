@@ -1,9 +1,11 @@
 """gen_disque.py : fabrique build/serum.dsk (format DATA, comme AMSDOS).
 
-    SERUM        le chargeur : RUN"SERUM         SERUM.SCR    l'image de chargement
+    SERUM        le chargeur : RUN"SERUM         NOEL         le même, pour la démo : RUN"NOEL
+    SERUM.SCR    l'image de chargement
     ONDES1.BIN   banque 4 : ondes, FM            FILTRE.BIN   banque 5 : tables f
     ONDES2.BIN   banque 6 : voix, cloches...     COURBES.BIN  banque 7 : enveloppes, LFO, hauteurs
-    SERUM.BIN    le programme et le moteur       POLICE.TXT   licence de la police
+    NOEL.BIN     la démo de Noël                 SERUM.BIN    le programme et le moteur
+    POLICE.TXT   licence de la police
 
 Tout est compressé (lz.py) ; les banques, sous forme d'écarts d'un octet au suivant.
 
@@ -19,16 +21,17 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import amsdsk  # noqa: E402
 import banc  # noqa: E402
-import dessin  # noqa: E402
+import cpcsim  # noqa: E402
 import gen_donnees  # noqa: E402
 import gen_moteur as G  # noqa: E402
+import gen_noel  # noqa: E402
 import tranches  # noqa: E402
 from lz import lz_pack, lz_unpack  # noqa: E402
 
 BUILD = os.path.join(ROOT, "build")
 DSK = os.path.join(BUILD, "serum.dsk")
 BANQUES = {4: "ONDES1.BIN", 5: "FILTRE.BIN", 6: "ONDES2.BIN", 7: "COURBES.BIN"}
-PAQUET, LONG_MAX = 0x0800, 0x3800             # où le chargeur lit une banque compressée
+PAQUET, LONG_MAX = 0x0200, 0x3E00             # où le chargeur lit une banque compressée, ou la démo
 BAS, BAS_FIN, HAUT = 0x0008, G.LIEN << 8, 0x8000
 
 
@@ -42,7 +45,6 @@ def memoires():
             banques[b][a - 0x4000:a - 0x4000 + len(d)] = d
         else:
             m[a:a + len(d)] = d
-    m[0xC000:] = dessin.memoire(dessin.page())
     return bytes(m), {b: bytes(d) for b, d in banques.items()}, sym
 
 
@@ -73,19 +75,23 @@ def assembler(source):
 def main():
     os.makedirs(BUILD, exist_ok=True)
     m, banques, sym = memoires()
-    fin = sym["M_FIN_COURBES"]
-    blocs = [m[BAS:BAS_FIN], m[HAUT:fin], m[0xC000:]] + [ecarts(d) for d in banques.values()]
+    fin, noel_fin = sym["M_FIN_COURBES"], sym["M_NOEL_FIN"]
+    blocs = [m[BAS:BAS_FIN], m[HAUT:fin], m[gen_noel.DEBUT:noel_fin]] + [ecarts(d) for d in banques.values()]
     with Pool(len(blocs)) as p:
-        bas, haut, ecran, *paquets = p.map(presser, blocs)
-    for nom, d in (("bas.lz", bas), ("haut.lz", haut), ("ecran.lz", ecran)):
+        bas, haut, noel, *paquets = p.map(presser, blocs)
+    for nom, d in (("bas.lz", bas), ("haut.lz", haut)):
         ecrire(nom, d)
     with open(os.path.join(BUILD, "adresses.asm"), "w", newline="\n") as f:
-        f.write("MOTEUR equ #%04X\nBAS_FIN equ #%04X\nHAUT_FIN equ #%04X\n" % (sym["MOTEUR"], BAS_FIN, fin))
+        f.write("D_DEPART equ #%04X\nBAS_FIN equ #%04X\nHAUT_FIN equ #%04X\nNOEL_FIN equ #%04X\nNOEL_LONG equ %d\n"
+                % (sym["D_DEPART"], BAS_FIN, fin, noel_fin, len(noel)))
     with open(os.path.join(BUILD, "serum.scr"), "rb") as f:                  # (tools/gen_screen.py)
         image = f.read()
     # nom sur la disquette, contenu, adresse (0xA400 : chargeur, lancé par RUN)
-    fichiers = [("SERUM", assembler("loader"), 0xA400), ("SERUM.SCR", image, 0x4000)]
-    for nom, d in zip(BANQUES.values(), paquets):
+    chargeur = assembler("loader")
+    quoi = cpcsim.read_symbols(os.path.join(BUILD, "loader.sym"))["LD_QUOI"] + 1 - 0xA400
+    assert chargeur[quoi - 1:quoi + 1] == b"\x3E\0"                         # ld a,0 : le synthé
+    fichiers = [("SERUM", chargeur, 0xA400), ("NOEL", chargeur[:quoi] + b"\1" + chargeur[quoi + 1:], 0xA400), ("SERUM.SCR", image, 0x4000)]
+    for nom, d in list(zip(BANQUES.values(), paquets)) + [("NOEL.BIN", noel)]:
         assert len(d) <= LONG_MAX, (nom, len(d))
         fichiers.append((nom, d, PAQUET))
     fichiers.append(("SERUM.BIN", assembler("serum"), 0x4000))

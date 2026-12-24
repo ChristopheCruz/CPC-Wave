@@ -2,17 +2,19 @@
 ; CPC-SERUM - Le chargeur (repris de SEQ-16 et de MIDITEST)
 ;
 ; Sur la disquette, sous le nom SERUM (sans extension) : RUN"SERUM
+; Et une seconde fois sous le nom NOEL, un octet changé : RUN"NOEL lance la démo.
 ;
 ;   1. relance AMSDOS (RUN" d'un binaire a tout réinitialisé) ;
 ;   2. vérifie que le CPC a 128 Ko ;
 ;   3. toutes les encres en noir, mode 0, SERUM.SCR lu en #4000 puis
 ;      décompressé dans la mémoire écran : l'image apparaît avec sa palette ;
-;   4. quatre fichiers compressés, un par banque (4 à 7) : lus en #0800, puis
+;   4. quatre fichiers compressés, un par banque (4 à 7) : lus en #0200, puis
 ;      décompressés à travers la fenêtre #4000-#7FFF.  Ils contiennent des
 ;      écarts d'un octet au suivant : une dernière passe rend les valeurs.
 ;      AMSDOS ne se rend compte de rien : ses variables, son tampon et ce
 ;      chargeur sont ailleurs ;
-;   5. SERUM.BIN en #4000, puis le programme démarre, interruptions coupées.
+;   5. la démo de Noël compressée en #0200, puis SERUM.BIN en #4000 : le
+;      programme démarre, interruptions coupées.
 ;
 ; Assemblé à part (build/loader.bin), en #A400 : sous la zone réservée par
 ; AMSDOS (#A67C).  Tampon d'AMSDOS en #8000 (libre jusqu'au lancement).
@@ -30,7 +32,7 @@ SCR_SET_BORDER   equ #BC38
 
 PROG      equ #4000             ; SERUM.BIN (src/serum.asm)
 FENETRE   equ #4000             ; l'écran compressé, puis les banques
-PAQUET    equ #0800             ; une banque compressée (14 Ko au plus)
+PAQUET    equ #0200             ; une banque compressée, ou la démo (15,5 Ko au plus)
 TAMPON    equ #8000             ; 2 Ko de travail pour AMSDOS
 
         org #A400
@@ -132,11 +134,17 @@ ld_so:  add a,(hl)
         ld a,c
         cp #C8
         jr nz,ld_ba
+        ld hl,nom_noel          ; la démo
+        ld de,PAQUET
+        call charge
+        jr nc,ld_lecture
         ld hl,nom_bin           ; le programme
         ld de,PROG
         call charge
         jr nc,ld_lecture
         di
+ld_quoi:
+        ld a,0                  ; (1 dans le fichier NOEL)
         jp PROG
 
 ld_lecture:
@@ -216,6 +224,7 @@ lzu_suite:
         ret
 
 nom_scr:    db 9,"SERUM.SCR"
+nom_noel:   db 8,"NOEL.BIN"
 nom_bin:    db 9,"SERUM.BIN"
 noms_banques:                   ; banques 4, 5, 6, 7
         db 10,"ONDES1.BIN", 10,"FILTRE.BIN", 10,"ONDES2.BIN", 11,"COURBES.BIN"

@@ -70,9 +70,9 @@ PALETTES = dict(
 )
 RANG_PAL = {n: i for i, n in enumerate(PALETTES)}
 COUP = [3, 6, 15, 24, 26]                     # la grosse caisse, de plus en plus fort
-ECLAIR = 13                                   # la couleur du ciel sur une frappe
+ECLAIR, REPOS = 13, 12                        # la couleur du ciel sur une frappe ; ensuite, au moins 11 x 33 ms sans éclair
 CHOC = dict(bras=1, saut=2, penche=4, eclair=16, valse=32)       # ce que fait une frappe (v_choc)
-SAUTS = [1, 40, 41, 39]                       # l'image, décalée d'autant de caractères
+SAUTS = [41, 1, 40, 39]                       # l'image, décalée d'autant de caractères
 
 # --- le texte -----------------------------------------------------------------------------------
 LETTRES = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-!',./:?"
@@ -302,11 +302,15 @@ DECOR = """
           dec a : ld (co_n),a
         .fin
         .appel v_lumieres
-        ld hl,en_k : ld a,(hl) : inc a : and 15 : cp 10
-        .court z
-          ld a,15
-        .fin
-        ld (hl),a : ld c,a : or d : ld l,a : ld h,#%02X : ld a,(hl) : out (c),c : out (c),a        ; une encre de plus vers la palette voulue
+        ld a,(en_k) : ld h,#%02X : ld ixl,4        ; quatre encres de plus vers la palette voulue
+        .boucle 4
+          inc a : and 15 : cp 10
+          .court z
+            ld a,15
+          .fin
+          ld c,a : or d : ld l,a : ld a,(hl) : out (c),c : out (c),a : ld a,c : dec ixl
+        .jusqua z
+        ld (en_k),a
         ld bc,#BC0C : out (c),c : ld bc,#BD30 : out (c),c : ld bc,#BC0D : out (c),c : inc b : ld a,(decal) : out (c),a     ; l'image en place
         ld bc,#BC01 : out (c),c : ld bc,#BD28 : out (c),c
         ld a,(v_rideau) : ld hl,rid_n : cp (hl)
@@ -316,8 +320,8 @@ DECOR = """
           .sinon
             inc (hl)
           .fin
-          ld bc,#BC06 : out (c),c : inc b : ld a,(hl) : out (c),a
         .fin
+        ld bc,#BC06 : out (c),c : inc b : ld a,(hl) : out (c),a
         ld hl,travaux : ld (a_faire),hl          ; et tout recommence
 """ % T_PAL
 
@@ -333,8 +337,13 @@ RYTHME = """
             .fin
           .fin
           ld a,iyl : and %d
-          .court nz                              ; le ciel s'éclaire, jusqu'au prochain décor
-            ld a,%d
+          .si nz                                 ; le ciel s'éclaire, jusqu'au prochain décor : jamais plus de trois fois par seconde
+            ld a,(horloge+1) : ld b,a : ld hl,ec_t : sub (hl) : cp %d
+            .court nc
+              ld (hl),b : ld a,%d
+            .sinon
+              xor a
+            .fin
           .fin
           ld (eclat),a
           ld a,iyl : and %d : rlca : rlca : rlca : ld (decal),a      ; la valse : un pas de côté
@@ -342,6 +351,7 @@ RYTHME = """
           .si nz                                 ; l'image saute
             ld hl,sa_n : inc (hl) : ld a,(hl) : and 3 : add a,a : add a,%d : ld l,a : ld h,#%02X
             ld bc,#BC0C : out (c),c : inc b : ld a,(hl) : out (c),a : inc l : ld bc,#BC0D : out (c),c : inc b : ld a,(hl) : out (c),a
+            ld bc,#BC06 : out (c),c : ld bc,#BD18 : out (c),c        ; (une rangée de moins : le haut reviendrait en bas)
           .sinon
             ld bc,#BC0D : out (c),c : inc b : ld a,(decal) : out (c),a
           .fin
@@ -360,7 +370,7 @@ RYTHME = """
         .court z
           ld hl,liste_fin : ld (a_faire),hl
         .fin
-""" % (GROSSE, CHOC["bras"], CHOC["eclair"], ECLAIR, CHOC["valse"], CHOC["saut"], V_SAUTS, T_VIS, CLAIRE, CHOC["penche"])
+""" % (GROSSE, CHOC["bras"], CHOC["eclair"], REPOS, ECLAIR, CHOC["valse"], CHOC["saut"], V_SAUTS, T_VIS, CLAIRE, CHOC["penche"])
 
 # une rangée d'un bras : huit lignes de six octets
 MONTE = """
@@ -407,6 +417,7 @@ frappe:   db 0                  ; la dernière frappe
 a_suite:  dw 0                  ; où reprendre après elle
 co_n:     db 0                  ; ce qui bat : 0 à 4
 eclat:    db 0                  ; l'éclair : 0, ou sa place dans la palette
+ec_t:     db 0                  ; quand il est parti
 lu_s:     db 0                  ; les lumières : 0 ou 1
 en_k:     db 0                  ; la dernière encre envoyée
 decal:    db 0                  ; l'image, décalée d'autant
@@ -668,6 +679,9 @@ dl_5:   ld (hl),e
         out (c),c
 
 d_part: xor a                   ; le moteur repart, sans aucune note
+        ld h,a
+        ld l,a
+        ld (horloge),hl
         ld (etape),a
         ld (premiere),a
         ld (porte),a

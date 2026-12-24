@@ -30,13 +30,14 @@ JAMAIS = 0x3000
 VOIX = 70                                     # basse, batterie et accords : au moins toutes les 9 ms
 ARPEGE = 116                                  # une note d'accord : 15 ms au moins
 LENT = 2                                      # les lignes durent plus longtemps que pour le synthé seul (logT)
+RETARD = 55                                   # la première onde d'une note s'entend 7 ms après celle du groupe : il attend
 JAM = 24                                      # notes que le groupe laisse à qui joue sur le clavier
-RETARD = 52                                   # la première onde d'une note s'entend 7 à 12 ms après l'étape : le groupe attend
 
 # --- ce que voit le moteur, et ce que la partition peut régler (page #1F) ---------------------
 VARIABLES = """
 ; --- la démo de Noël (tools/gen_noel.py) ----------------------------------------------
 noel:     db 0                  ; 1 : elle joue
+horloge:  dw 0                  ; le temps, par pas de 128 µs
 chemin:   db 0                  ; la dernière ligne : 0 silence ; 1 abandonnée ; sinon 256 - ses points
 marge:    dw 0                  ; le temps disponible, moins la durée fixe d'une ligne
 regles:   db 0                  ; 1 : des réglages à recalculer
@@ -390,6 +391,8 @@ class Demo:
         for nom, texte in V.TRAVAUX.items():
             self.travail(nom, texte)
         fixe = d["entree"] + d["sortie"] + d["porte"]
+        c.durer("q_perdu1", d["debut"] + d["perdu"])       # une note du clavier MIDI interrompt une onde (gen_moteur.py)
+        c.durer("q_perdu2", d["filtre"] + milieu + d["perdu"] + 2 * T.PAIRE)
         d["ligne"] += milieu
         d["debut"] = (d["sortie"] + d["debut"]) // T.PAIRE + 1
         for nom in "silence", "saute", "ligne":
@@ -422,7 +425,6 @@ def noel(c):
 ETAT = """
 ; --- l'état de la démo -----------------------------------------------------------------
 etat:
-horloge:  dw 0                  ; le temps, par pas de 128 µs
 prochain: dw 0                  ; l'instant de la prochaine étape
 piste:    dw 0                  ; la piste qui la contient
 pistes:   dw 0,0                ; mélodie, basse, batterie et accords : l'instant, la lecture, un renvoi
@@ -468,6 +470,7 @@ INITIAL = {"piste": "lo(pistes)", "piste+1": "hi(pistes)", "pistes+2": "lo(vers_
 # ce que la démo change dans le moteur : des sauts vers elle, et des lignes un peu plus longues
 ECHANGES = [("noel", 1)] + [("%s+%d" % (ou, k), x) for ou, vers in (("m_porte", "m_noel"), ("m_mil", "m_milieu"))
                             for k, x in enumerate(("#C3", "lo(%s)" % vers, "hi(%s)" % vers))] + [
+    ("m_ja%d+%d" % (n, k + 1), "%s(m_perdu)" % x) for n in (1, 2) for k, x in enumerate(("lo", "hi"))] + [
     ("m_puce", "#AF"), ("m_brp+1", 11), ("m_lent+1", LENT)]
 
 
