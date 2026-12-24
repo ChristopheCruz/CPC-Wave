@@ -24,7 +24,7 @@ def formes():
 
 
 def banque7():
-    """Les tables du contrôle et les sons."""
+    """Les tables du contrôle."""
     m = bytearray(0x4000)
 
     def met(adresse, data):
@@ -39,21 +39,25 @@ def banque7():
     for i, f in enumerate(K.formes_lfo()):
         met((G.LFO0 + i) << 8, f)
     met(G.DIVERS << 8 | G.INVERSE, K.inverse_attaque())
-    met(G.DIVERS << 8 | G.FMAX, bytes(2 * O.f_max(q) for q in range(16)))
+    met(G.DIVERS << 8 | G.COUPURE, O.table_coupure())
+    met(G.RESON << 8, bytes(G.Q0 + q for q in O.table_resonance(False)))
+    met(G.RESON_G << 8, bytes(G.Q0 + q for q in O.table_resonance(True)))
     met(G.REPLI << 8, K.repli())
     met(G.HAUT_DEMI, K.table_hauteurs(1))
     met(G.HAUT_PLEIN, K.table_hauteurs(0))
     return bytes(m)
 
 
-def sons():
+def sons(liste):
     """64 octets par son."""
-    assert len(S.SONS) <= G.NB_SONS and S.LG <= 64
-    return b"".join(S.bloc(S.SONS[i % len(S.SONS)]).ljust(64, b"\0") for i in range(G.NB_SONS))
+    assert len(liste) <= G.NB_SONS and S.LG <= 64
+    return b"".join(S.bloc(liste[i % len(liste)]).ljust(64, b"\0") for i in range(G.NB_SONS))
 
 
-def zones():
-    z = {(0, G.SORTIE0 << 8): sorties(), (0, G.FORME0 << 8): formes(), (0, G.CRC << 8): K.table_crc(), (0, G.SONS): sons(),
+def zones(liste=None):
+    """liste : d'autres sons, pour les essais."""
+    liste = liste or S.SONS
+    z = {(0, G.SORTIE0 << 8): sorties(), (0, G.FORME0 << 8): formes(), (0, G.CRC << 8): K.table_crc(), (0, G.SONS): sons(liste),
          (0, G.Q0 << 8): b"".join(O.table_q(i) for i in range(O.NQ)),
          (5, 0x4000): b"".join(b"".join(O.table_f(i)) for i in range(O.NF)), (7, 0x4000): banque7()}
     for b, images in O.banques().items():

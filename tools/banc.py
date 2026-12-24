@@ -83,7 +83,7 @@ def assembler():
     """(octets à partir de #0008, étiquettes)"""
     with tempfile.TemporaryDirectory() as d:
         with open(os.path.join(d, "a.asm"), "w") as f:
-            f.write("        org #0008\n        include '%s'\nm_fin_code:\n" % G.SORTIE)
+            f.write("        org #0008\n        include '%s'\n" % G.SORTIE)
         r = subprocess.run([T.RASM, "a.asm", "-o", "a", "-s", "-sq"], cwd=d, capture_output=True, text=True)
         assert r.returncode == 0, r.stdout[-3000:]
         with open(os.path.join(d, "a.bin"), "rb") as f:
@@ -91,10 +91,10 @@ def assembler():
 
 
 class Banc:
-    def __init__(self, code=None, controler=True):
+    def __init__(self, code=None, controler=True, sons=None):
         self.code, self.sym = code or assembler()
         self.c = c = cpcsim.CPC(self.code, self.sym, load=0x8)
-        self.zones = D.zones()
+        self.zones = D.zones(sons)
         for (b, a), data in self.zones.items():
             c.bank_poke(b, a, data) if b else c.poke(a, data)
         for r, v in ((7, 0x1E), (8, 0), (9, 0), (10, 0), (11, 1), (12, 0), (13, 0)):
@@ -102,7 +102,7 @@ class Banc:
         self.pm = FauxProMicro()
         c.pro_micro = lambda z: self.pm.impulsion(z.t + 3)
         c.ligne_busy = lambda t: self.pm.busy(t + 2)
-        c.strict = [(0, 0x2000)]
+        c.strict = [(0, 0x2000), (G.HAUT, G.FIN_HAUT)]
         self.points, self.puce, self.ondes, self.erreurs = [], [], [], []
         c.on_ay = self._ay
         self.controler = controler
@@ -146,6 +146,7 @@ class Banc:
         r.sx, r.sy, r.err = v("m_sx", 2), v("m_sy", 2), v("m_err")
         r.etape, r.demi, r.moitie = v("etape"), v("demi"), self.c.mem[self.sym["M_MOITIE"] + 1] == 0xFB
         r.t1 = None
+        r.e1, r.att, r.e2, r.lfo, r.puce = v("e1_et"), v("e1_att"), v("e2"), M.signe(v("lfo")), bytes(self.c.mem[self.sym["E_AY"] + i] for i in range(4))
         self.courant = r
 
     def _depart(self):

@@ -6,12 +6,17 @@ Une table d'ondes en a 32, qui se fondent l'une dans l'autre.
 Banques de mémoire du 6128 (fenêtre #4000-#7FFF) :
     banque 4   images  0 à 31 : sinus, triangle, scie, carré, impulsion
                images 32 à 63 : modulation de fréquence, de plus en plus forte
-    banque 5   les 32 tables du filtre (calculées par le Z80 au démarrage)
+    banque 5   les 32 tables du filtre
     banque 6   images  0 à 31 : voyelles a é i o ou
-               images 32 à 34 : scies douces, et l'accord majeur (tierce, quinte)
+               images 32 à 39 : scie, de moins en moins d'harmoniques (une par quinte)
+               images 40 à 47 : les mêmes à l'envers ; la différence des deux est une
+                                impulsion dont la largeur dépend du décalage
+               images 48 à 51 : 4 cycles, 5 et 6 cycles (accord majeur) ; 2 cycles, 3 cycles
+               images 52 à 55 : orgue, de plus en plus de tirettes
+               images 56 à 63 : cloche (2 cycles), de plus en plus de partiels
 
-Tout est en entiers, avec les mêmes formules que src/tables.asm : le modèle
-(tools/modele.py) et le Z80 donnent donc exactement les mêmes ondes.
+Le modèle (tools/modele.py) et le Z80 lisent les mêmes tables : ils donnent donc
+exactement les mêmes ondes.
 Il faut numpy.
 """
 import numpy as np
@@ -20,7 +25,7 @@ from ay_render import DAC
 
 NP = 256                      # points par image
 FE = 1_000_000 / 64           # points par seconde : 15 625
-AMP = 30                      # amplitude visée à la sortie du filtre
+AMP = 24                      # amplitude à l'entrée du filtre
 NF, NQ = 32, 16               # réglages du filtre ; le dernier = grand ouvert
 
 
@@ -106,27 +111,64 @@ def table_fm(H=52):
     return T
 
 
-def onde_accord(H=14):
-    """La tierce et la quinte (5 et 6 cycles) : l'accord majeur, avec 4 cycles de l'autre oscillateur."""
+def scies_ensemble(*voix, H=14):
+    """Plusieurs scies dans une image : (nombre de cycles, phase)."""
     x, n = np.zeros(NP), np.arange(NP) / NP
     for h, a in enumerate(formes_base(H)["scie"], 1):
-        for m, ph in ((5, .3), (6, .7)):
+        for m, ph in voix:
             x = x + a * np.sin(2 * np.pi * h * m * n + ph)
     return normer(x)
 
 
+HARMONIQUES = (60, 40, 28, 20, 14, 10, 7, 5)          # une image de moins toutes les six notes
+
+
+def table_scies():
+    s = [normer(cycle(formes_base(H)["scie"])) for H in HARMONIQUES]
+    return s + [-x for x in s]
+
+
+def table_orgue():
+    """Les tirettes : 8', puis 16' et 4', puis la quinte, puis tout."""
+    T = []
+    for tirettes in ({2: 1.0, 1: .35}, {2: 1.0, 1: .7, 4: .5}, {2: 1.0, 1: .8, 4: .6, 3: .5, 8: .25},
+                     {2: 1.0, 1: .8, 4: .8, 3: .6, 6: .4, 8: .5, 10: .25, 12: .25, 16: .3}):
+        a = np.zeros(16)
+        for h, v in tirettes.items():
+            a[h - 1] = v
+        T.append(normer(cycle(a, np.arange(16) * 2.4)))
+    return T
+
+
+def table_cloche():
+    """Deux cycles par image : le modulateur est à 3,5 fois la note, les partiels sont étrangers à la gamme."""
+    n = np.arange(NP) / NP * 2 * np.pi
+    return [normer(np.sin(2 * n + 2.6 * (i / 7) ** 1.2 * np.sin(7 * n))) for i in range(8)]
+
+
 SCIE, FM = 16, 32                                     # dans la banque 4
-SCIE_DOUCE, SCIE_ACCORD, ACCORD = 32, 33, 34          # dans la banque 6
+SCIES, SCIES_INV, RACINE, ACCORD, DEUX, TROIS, ORGUE, CLOCHE = 32, 40, 48, 49, 50, 51, 52, 56      # dans la banque 6
 
 
 def banques():
     """{banque : images}"""
-    return {4: table_base(60) + table_fm(),
-            6: table_voix() + [table_base(20)[16], table_base(14)[16], onde_accord()]}
+    b = {4: table_base(60) + table_fm(),
+         6: table_voix() + table_scies() + [scies_ensemble((4, 0)), scies_ensemble((5, .3), (6, .7)),
+                                            scies_ensemble((2, 0), H=24), scies_ensemble((3, .5), H=18)] + table_orgue() + table_cloche()}
+    assert all(len(x) == 64 for x in b.values())
+    return b
 
 
 # --- le filtre ----------------------------------------------------------------------
-# Passe-bas résonant à deux intégrateurs.  f : coupure (0 à 30), q : amortissement.
+# Passe-bas résonant à deux intégrateurs.  f : coupure (0 à 30), q : résonance (0 à 14).
+#
+# Le calcul tient sur 8 bits.  Trois règles l'empêchent de déborder, quels que soient
+# le son, la note et les molettes (tools/test_filtre.py essaie les pires signaux) :
+#   - l'amortissement augmente quand la résonance devient forte (FREIN), comme avec
+#     les diodes d'un filtre analogique ;
+#   - la résonance est plafonnée tout en haut (plafond_q), sauf pour les notes graves,
+#     qui n'ont là que des harmoniques faibles ;
+#   - au-dessus de SOMMET, le filtre s'ouvre complètement (f = q = 1 : tout passe).
 COUPE = 0.0045 * 2 ** (np.arange(NF - 1) / (NF - 2) * 5.95)      # coupure / cadence
 
 
@@ -135,26 +177,31 @@ def coef_f(i):
 
 
 def amort(i):
-    return 1.0 if i == NQ - 1 else float(1.3 * (0.12 / 1.3) ** (i / (NQ - 2)))
+    return 1.0 if i == NQ - 1 else 0.12 ** (i / (NQ - 2))
 
 
-def f_max(q):
-    """Coupure la plus haute où le filtre reste stable avec cet amortissement."""
-    return max(i for i in range(NF - 1) if coef_f(i) ** 2 + 2 * coef_f(i) * amort(q) < 3.4)
+FREIN = 40, 90, 0.5           # à partir de 40, et 0,5 au moins à l'amplitude 90
+SOMMET, OUVERT, SEUIL = 52, 62, 56            # demi-index : le plus haut ; ouvert ; à partir de
 
 
-def f_pour(hz, cadence, q):
-    r = max(COUPE[0], hz / cadence)
-    return int(np.clip(round(np.log2(r / COUPE[0]) / 5.95 * (NF - 2)), 0, f_max(q)))
+def table_coupure():
+    """La coupure demandée (demi-index, 0 à 127) -> celle du filtre."""
+    return bytes(min(c, SOMMET) if c < SEUIL else OUVERT for c in range(128))
+
+
+def plafond_q(i):
+    """La résonance permise à cette coupure."""
+    return 14 if i <= 22 else 6 if i <= 24 else 5
+
+
+def table_resonance(graves):
+    """16 résonances x 32 coupures -> la table d'amortissement ; graves : notes à mi-cadence."""
+    return bytes(NQ - 1 if i == NF - 1 else min(q, 14 if graves else plafond_q(i)) for q in range(16) for i in range(NF))
 
 
 def pas_f(i):
     """Coefficient de la table f, 32 bits : 2^24 = 1."""
     return int(round(coef_f(i) * 2**24))
-
-
-def pas_q(i):
-    return int(round(amort(i) * 2**16))
 
 
 def table_f(i):
@@ -165,9 +212,10 @@ def table_f(i):
 
 
 def table_q(i):
-    """- amortissement x (v + 0,5), arrondi vers le bas, borné à -128..127"""
-    c = pas_q(i)
-    return bytes(max(-128, min(127, -c * (2 * int(v) + 1) >> 17)) & 255 for v in V8)
+    """- amortissement x (v + 0,5), et le frein"""
+    a, s = np.abs(V8 + 0.5), np.sign(V8 + 0.5)
+    k = 0 if i == NQ - 1 else max(0, (FREIN[2] - amort(i)) * FREIN[1] / (FREIN[1] - FREIN[0]))
+    return octets(np.clip(np.floor(-s * (amort(i) * a + k * np.maximum(0, a - FREIN[0]))), -128, 127))
 
 
 # --- la saturation et la sortie --------------------------------------------------------

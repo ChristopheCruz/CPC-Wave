@@ -52,9 +52,12 @@ CRC = 0x90                    # contrôle des messages
 PILE = 0xC000
 # la banque 7, vue en #4000-#7FFF pendant le contrôle
 SQ, X, ATTAQUE, DECLIN, EXPO, LFO0, DIVERS, REPLI = 0x40, 0x41, 0x43, 0x44, 0x45, 0x46, 0x4C, 0x4D
-INVERSE, FMAX = 0x00, 0x50    # dans la page DIVERS
+INVERSE, COUPURE = 0x00, 0x80 # dans la page DIVERS
+RESON, RESON_G = 0x4E, 0x7E   # 16 résonances x 32 coupures -> la table d'amortissement ; _G : notes graves
 HAUT_DEMI, HAUT_PLEIN = 0x5000, 0x6210        # hauteurs : 16 octets par huitième de demi-ton
 SONS, NB_SONS = 0x9100, 16    # 64 octets par son
+HAUT, FIN_HAUT = 0x9500, 0xA400               # la partie haute du programme
+VARS = 0x1F00                 # les variables, après la partie basse
 
 NON = "ld b,#E6"              # le noyau écrit aussi sur le port imprimante : STROBE
 LIT_BUSY = ["ld a,#F5", "in a,(#FF)", "ld e,a"]
@@ -112,7 +115,7 @@ def duree_reglee(champ, reglage):
 def image(o):
     """La page de l'image de l'oscillateur o : sa position + C, entre 0 et le maximum."""
     return """
-        ld a,(s_%sbase) : add a,c
+        ld a,(n_%sbase) : add a,c
     """ % o + SATURE + """
         .court m
           xor a
@@ -181,10 +184,11 @@ REGLAGES = """
         .fin
         ld b,14
         .min b
-        ld c,a : add a,#%02X : ld (m_flq+1),a
-        ld a,c : add a,#%02X : ld l,a : ld h,#%02X : ld a,(hl) : ld (coupe_x),a
+        rrca : rrca : rrca : ld l,a : and 1 : add a,#%02X : ld h,a : ld a,l : and #E0 : ld l,a
+        ld a,(demi) : neg : and #%02X : or h : ld h,a : ld (reson_p),hl
         ld a,(ctl+3) : cpl : and 127 : srl a : srl a : ld (att_vol),a                 ; volume
-""" % (Q0, FMAX, DIVERS)
+""" % (RESON, RESON_G - RESON)
+assert (RESON | 1) & (RESON_G - RESON) == 0
 
 # De temps en temps, deux échanges de suite vont au bout quoi que réponde BUSY :
 # le Pro Micro reconnaît ainsi CPC-SERUM, au démarrage ou s'il a été débranché.
@@ -238,9 +242,11 @@ def note_neuve():
           cp %d
           ld hl,#%04X : ld bc,#%04X : ld a,1          ; mi-cadence
           .court nc
-            ld hl,#%04X : ld bc,#%04X : xor a          ; pleine cadence
+            ld hl,#%04X : ld bc,#%04X : ld a,0         ; pleine cadence
           .fin
+          ld (bornes),bc
           ld (p_table),hl : ld (demi),a
+          neg : and #%02X : ld b,a : ld a,(reson_p+1) : and #%02X : or b : ld (reson_p+1),a : ld bc,(bornes)
           ld a,(e1_et) : dec a : cp 2 : sbc a,a : ld (liee),a     ; #FF : une note était tenue
           ld hl,s_gliss : and (hl) : ld hl,(haut)
           .court z                      ; pas de glissé : tout de suite à la hauteur
@@ -256,8 +262,12 @@ def note_neuve():
           .fin
           ld (haut),hl
           ld a,(velo) : ld b,a : ld a,31 : sub b : ld d,a : ld a,(s_vamp) : ld e,a
-    """ % (REPLI, 2 * K.BASCULE, *demi, *plein) + FOIS + """
-          ld (att_note),a
+    """ % (REPLI, 2 * K.BASCULE, *demi, *plein, RESON_G - RESON, 255 & ~(RESON_G - RESON)) + FOIS + """
+          ld hl,s_vol : add a,(hl) : ld (att_note),a
+          ld a,(nf) : sub 48 : ld d,a : ld a,(s_psuivi) : ld e,a
+    """ + FOIS + """
+          ld b,a : ld hl,s_abase : add a,(hl) : ld (n_abase),a
+          ld a,b : ld hl,s_bbase : add a,(hl) : ld (n_bbase),a
           ld a,(nf) : sub 60 : ld d,a : ld a,(s_csuivi) : ld e,a
     """ + FOIS + """
           ld c,a
@@ -433,11 +443,11 @@ def filtre_reglages():
         .court m
           xor a
         .fin
-        ld b,a : ld a,(coupe_x)
-        .min b
-        ld b,a : inc a : and #FE : add a,#40 : ld (m_fl1+1),a      ; demi-index : deux tables voisines
+        or #%02X : ld l,a : ld h,#%02X : ld b,(hl)                    ; ce que le filtre peut faire
+        ld a,b : inc a : and #FE : add a,#40 : ld (m_fl1+1),a      ; demi-index : deux tables voisines
         ld a,b : and #FE : add a,#40 : ld (m_fl2+1),a
-    """ + somme(("s_penv", "s_plfo", "s_pmol")) + image("a") + """
+        srl b : ld hl,(reson_p) : ld a,l : add a,b : ld l,a : ld a,(hl) : ld (m_flq+1),a
+    """ % (COUPURE, DIVERS) + somme(("s_penv", "s_plfo", "s_pmol")) + image("a") + """
         ld a,(s_bsuit) : or a
         .court z
           ld c,a
@@ -516,6 +526,7 @@ class Moteur(T.Tranches):
     def __init__(self, connues):
         super().__init__()
         self.connues = connues                # les retenues du passage précédent
+        self.bas, self.haut = self.l, []      # deux morceaux de mémoire (HAUT)
         self.phases = {}
 
     def patchs(self, liste, code):
@@ -657,14 +668,20 @@ class Moteur(T.Tranches):
         self.poser_sous_puce()
         self.salve()
         self.sous("m_reglages", 100, REGLAGES)
-        self.entree("m_ligne0", 0)            # (la suite commence sur une tranche paire)
         self.points["m_ctl"] = (P_CTL, None)
         self.points["m_echange"] = (0, None)
+        self.points["m_ecran"] = (P_CTL, None)
+        self.l = self.haut
+        self.entree("m_ligne0", 0)            # (la suite commence sur une tranche paire)
         self.echange()
         self.entree("m_ctl", P_CTL)
-        self.points["m_ecran"] = (P_CTL, None)
-        for bloc in (VEILLE, son_nouveau(), note_neuve(), relache(), enveloppes(), hauteur(), filtre_reglages(), volumes(),
-                     reglage_boucles()):
+        for bloc in (VEILLE, son_nouveau(), note_neuve(), relache()):
+            self.controle(bloc)
+        self._place(3)
+        self.dire(["jp m_vie"])
+        self.l = self.bas
+        self.entree("m_vie", self.phase)      # (la même phase : aucune attente)
+        for bloc in (enveloppes(), hauteur(), filtre_reglages(), volumes(), reglage_boucles()):
             self.controle(bloc)
         self.vers_debut(impair=True)
         self.tranche(["&m_bk ld bc,#7FC4", "out (c),c", "ld ixh,#%02X" % RAW, "&m_bx ld ixl,0", "&m_pa ld hl,0", "&m_sa ld de,0",
@@ -692,7 +709,6 @@ def ecran_vide(c):
 
 VARIABLES = """
 ; --- les variables ------------------------------------------------------------------
-        align 256
 ctl:                            ; les réglages du clavier MIDI, dans l'ordre des messages
         db 128,0,0,127,64,64,64,64,0,0,0,0,0,0,0,0
 lien_ok:  db 0                  ; 1 : le Pro Micro a répondu
@@ -720,9 +736,12 @@ per:      dw 0
 logt:     db 20
 att_note: db 0                  ; atténuation : force de frappe, volume du clavier
 att_vol:  db 0
-coupe_n:  db 0                  ; coupure : la note, le bouton du clavier, le maximum
+coupe_n:  db 0                  ; coupure : la note, le bouton du clavier
 coupe_m:  db 0
-coupe_x:  db 0
+reson_p:  dw #4E00              ; la résonance demandée (table)
+bornes:   dw 0                  ; hauteurs de la table choisie
+n_abase:  db 0                  ; position des images, selon la note
+n_bbase:  db 0
 e1_et:    db 0                  ; 0 : éteint ; 1 : attaque ; 2 : déclin et maintien ; 3 : relâche
 e1_ph:    dw 0
 e1_vit:   db 0
@@ -818,10 +837,12 @@ def ecrire(ecran=ecran_vide):
             rst += ([nom + ":"] if nom else []) + ["        " + i]
     with open(SORTIE, "w", encoding="utf-8", newline="\n") as f:
         f.write(ENTETE + "\n".join(rst) + "\n        assert $ <= #40\n        ds #40-$\n"
-                + ENTREE % (PILE, LIEN, LIEN, LIEN) + "\n".join(c.l) + "\n" + VARIABLES + variables_son())
+                + ENTREE % (PILE, LIEN, LIEN, LIEN) + "\n".join(c.bas) + "\nm_fin_bas:\n        assert $ <= #%04X\n        org #%04X\n" % (VARS, VARS)
+                + VARIABLES + variables_son() + "        assert $ <= #%04X\n        org #%04X\nm_haut:\n" % (VARS + 0x100, HAUT)
+                + "\n".join(c.haut) + "\nm_fin_haut:\n        assert $ <= #%04X\n" % FIN_HAUT)
     return c
 
 
 if __name__ == "__main__":
     c = ecrire()
-    print("OK : src/moteur.asm, %d lignes, %d retenues" % (len(c.l), len(c.retenues)))
+    print("OK : src/moteur.asm, %d lignes, %d retenues" % (len(c.bas) + len(c.haut), len(c.retenues)))

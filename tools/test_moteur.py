@@ -30,9 +30,7 @@ MS = 1000
 
 def preparer(*sons, silence=20 * MS):
     """Un banc où ces sons remplacent les premiers, après un court silence."""
-    b = banc.Banc()
-    for i, s in enumerate(sons):
-        b.c.poke(G.SONS + 64 * i, S.bloc(dict(FRANCHE, **s)).ljust(64, b"\0"))
+    b = banc.Banc(sons=[dict(FRANCHE, **s) for s in sons])
     b.jouer(silence)
     return b
 
@@ -227,9 +225,193 @@ def suivi():
     return "60 notes serrées, toutes jouées ; retard moyen %.1f ms, au pire %.1f" % (np.mean(r), max(r))
 
 
-ESSAIS = dict([("silence", silence), ("retard", retard), ("suivi", suivi)]
+def tenir(b, n, duree, v=100):
+    """Une note de plus, tenue : -> l'instant où elle a été demandée."""
+    t = b.c.t + 50
+    b.pm.note(t, n, v)
+    b.jouer(t + duree * MS)
+    return t
+
+
+def bouger(b, k, v, attente=60):
+    b.pm.reglage(b.c.t + 10, k, v)
+    b.jouer(b.c.t + attente * MS)
+
+
+def ondes_depuis(b, t):
+    return [r for r in b.ondes if r.t >= t]
+
+
+def frequence(r):
+    """La hauteur d'une onde calculée (Hz)."""
+    return r.sa / 65536 * 15625 / (2 if r.demi or r.etape == 1 else 1)
+
+
+def molettes():
+    """Hauteur, modulation (vibrato), volume, coupure, résonance."""
+    b = preparer(dict(vibmol=1.0, lfo=6.0, q=6, coupure=20))
+    tenir(b, 60, 60)
+    f, e = K.freq(60), []
+    for v, ou in ((255, 2 * 127 / 128), (0, -2), (192, 1), (128, 0)):
+        bouger(b, 0, v, 50)
+        t = b.c.t
+        b.jouer(t + 100 * MS)
+        e.append(abs(hauteur(b, t, b.c.t, f * 2 ** (ou / 12))))
+    assert max(e) < 14, e
+    bouger(b, 1, 127, 20)
+    t = b.c.t
+    b.jouer(t + 400 * MS)
+    h = [12 * np.log2(frequence(r) / f) for r in ondes_depuis(b, t)]
+    assert .75 < max(h) < 1.15 and -1.15 < min(h) < -.75, (min(h), max(h))
+    bouger(b, 1, 0)
+    n0 = b.ondes[-1].n * 4 + (b.ondes[-1].isor >> 1 & 3)
+    bouger(b, 3, 63)                                          # volume à la moitié : 16 pas de moins
+    n1 = b.ondes[-1].n * 4 + (b.ondes[-1].isor >> 1 & 3)
+    assert 15 <= n1 - n0 <= 18, (n0, n1)
+    bouger(b, 3, 127)
+    x = [b.ondes[-1].x1]
+    for v in (127, 0, 64):
+        bouger(b, 4, v)
+        x.append(b.ondes[-1].x1)
+    assert x[1] > x[0] > x[2] and x[3] == x[0], x
+    q = []
+    for v in (127, 0, 64):
+        bouger(b, 5, v)
+        q.append(b.ondes[-1].iq - G.Q0)
+    assert q[0] >= 10 and q[1:] == [0, 6], q
+    verifier(b)
+    return "molette de hauteur au pire à %.1f centièmes ; vibrato %.2f à %.2f demi-ton ; volume, coupure, résonance" % (max(e), min(h), max(h))
+
+
+def glisse():
+    """Deux notes liées : la hauteur glisse, les enveloppes continuent."""
+    b = preparer(dict(gliss=10, legato=1, amp=(1, 4000, 0, 30)))
+    tenir(b, 52, 300)
+    a0 = b.ondes[-1].att
+    t = tenir(b, 64, 400)
+    o = ondes_depuis(b, t)
+    assert all(r.e1 == 2 for r in o) and o[0].att >= a0, "l'enveloppe est repartie"
+    h = [(r.t, 69 + 12 * np.log2(frequence(r) / 440)) for r in o]
+    fin = next(x for x, y in h if y > 63.9)
+    assert all(b2 > a2 - .25 for (_, a2), (_, b2) in zip(h, h[1:])), h
+    assert 90 < (fin - t) / MS < 160, (fin - t) / MS
+    f = hauteur(b, t + 250 * MS, b.c.t, K.freq(64))
+    assert abs(f) < 14, f
+    b.pm.relache(b.c.t)
+    b.jouer(b.c.t + 200 * MS)
+    tenir(b, 40, 100)                                         # détachée : pas de glissé
+    p = premieres(b)[-1]
+    assert abs(12 * np.log2(frequence(p) / K.freq(40))) < .3 and p.e1 == 2 | 0 or p.e1 in (1, 2)
+    verifier(b)
+    return "12 demi-tons en %.0f ms, note finale à %.1f centièmes" % ((fin - t) / MS, f)
+
+
+def programmes():
+    """Changer de son : pendant une note, dans le silence, et vite."""
+    sons = [dict(a=(16 + i, 16 + i, 16 + i), coupure=27 - i, transp=-12 * (i & 1), bruit=8 * (i == 2), sub=4 * i) for i in range(4)]
+    b = preparer(*sons)
+    tenir(b, 60, 80)
+    for i in (1, 2, 3, 0):
+        t = b.c.t
+        bouger(b, 2, i, 90)
+        o = ondes_depuis(b, t)[-1]
+        assert o.ia == 0x50 + i and abs(12 * np.log2(frequence(o) / K.freq(60 - 12 * (i & 1)))) < .2, (i, o.ia, frequence(o))
+        assert o.puce[2] == min(15, 4 * i) and o.puce[3] == 8 * (i == 2), (i, o.puce)
+    b.pm.relache(b.c.t)
+    b.jouer(b.c.t + 150 * MS)
+    assert b.v("muet") == 1
+    bouger(b, 2, 3, 20)
+    assert b.v("muet") == 1 and b.v("son") == 3
+    for i in range(12):
+        b.pm.reglage(b.c.t + 10, 2, i & 3)
+        b.jouer(b.c.t + (3 + 5 * i % 17) * MS)
+    tenir(b, 60, 80)
+    assert b.ondes[-1].ia == 0x50 + 3
+    verifier(b)
+    return "le son change aussitôt, même note tenue"
+
+
+def branchement():
+    """Le Pro Micro démarre dans l'autre mode, puis on le débranche et on le rebranche."""
+    b = banc.Banc()
+    b.pm.synthe = False
+    t = b.c.t
+    while not b.pm.synthe:
+        b.jouer(b.c.t + MS)
+        assert b.c.t < 500 * MS, "pas reconnu"
+    r1 = (b.c.t - t) / MS
+    tenir(b, 60, 60)
+    assert len(premieres(b)) == 1
+    b.pm.branche = False
+    b.jouer(b.c.t + 100 * MS)
+    b.pm.branche, b.pm.synthe, b.pm.suite = True, False, 0
+    t = b.c.t
+    while not b.pm.synthe:
+        b.jouer(b.c.t + MS)
+        assert b.c.t < t + 2000 * MS, "pas reconnu"
+    r2 = (b.c.t - t) / MS
+    b.pm.relache(b.c.t)
+    tenir(b, 72, 60)
+    assert len(premieres(b)) == 2 and b.v("note") == 72
+    verifier(b)
+    return "reconnu en %.0f ms au silence, en %.0f ms pendant une note" % (r1, r2)
+
+
+def durees():
+    """Attaque, déclin, maintien, relâche et LFO : les durées demandées, sur tout le clavier."""
+    r = []
+    for n in (38, 60, 84):
+        b = preparer(dict(amp=(100, 1500, 12, 400), env2=(50, 300, 20, 100), lfo=5.0))
+        t = tenir(b, n, 600)
+        o = ondes_depuis(b, t)
+        att = next(x.t for x in o if x.e1 == 2) - o[0].t
+        e2 = next(x.t for x in o if x.e2 >= 60) - o[0].t
+        assert max(x.att for x in o if x.e1 == 2) <= 17 and o[-1].e2 in (20, 21), (max(x.att for x in o), o[-1].e2)
+        d = [(x.t, x.att) for x in o if x.e1 == 2 and 2 < x.att < 14]
+        pente = (d[-1][0] - d[0][0]) / (d[-1][1] - d[0][1]) * 64 / MS                 # ms pour 64 pas
+        l = [(x.t, x.lfo) for x in o]
+        zeros = [t1 + (t2 - t1) * -v1 / (v2 - v1) for (t1, v1), (t2, v2) in zip(l, l[1:]) if v1 < 0 <= v2]
+        lfo = 1e6 / np.mean(np.diff(zeros))
+        t = b.c.t
+        b.pm.relache(t)
+        a0 = o[-1].att
+        b.jouer(t + 600 * MS)
+        fin = [x for x in ondes_depuis(b, t) if x.e1 == 3][-1].t
+        rel = (fin - t) / MS / (64 - a0) * 64
+        r.append((n, att / MS, e2 / MS, pente, lfo, rel))
+        verifier(b)
+        assert 80 < att / MS < 130 and 20 < e2 / MS < 75 and 1300 < pente < 1700 and 4.6 < lfo < 5.4 and 330 < rel < 470, r[-1]
+    return "; ".join("note %d : attaque %.0f ms, déclin %.0f, LFO %.2f Hz, relâche %.0f" % (n, a, p, l, x) for n, a, _, p, l, x in r)
+
+
+def un_son(k):
+    """Un vrai son du synthé : tout le clavier, toutes les molettes au hasard, rien ne déborde."""
+    rng, b = random.Random(k), banc.Banc()
+    b.jouer(5 * MS)
+    b.pm.reglage(b.c.t, 2, k)
+    b.jouer(b.c.t + 10 * MS)
+    assert b.v("son") == k
+    for i in range(36):
+        t = b.c.t
+        b.pm.note(t, rng.randrange(24, 109), rng.choice((127, 127, rng.randrange(1, 128))))
+        for _ in range(rng.randrange(4)):
+            r = rng.choice((0, 1, 1, 4, 5, 5))
+            b.pm.reglage(t + rng.uniform(0, 60) * MS, r, rng.choice((0, 127 + 128 * (r == 0), 127, rng.randrange(128))))
+        b.jouer(t + rng.choice((25, 60, 120)) * MS)
+        if rng.random() < .5:
+            b.pm.relache(b.c.t)
+            b.jouer(b.c.t + 20 * MS)
+    verifier(b)
+    return "%-11s %d ondes" % (S.SONS[k]["nom"], len(b.ondes))
+
+
+ESSAIS = dict([(f.__name__, f) for f in (silence, retard, suivi, molettes, glisse, programmes, branchement, durees)]
               + [("hauteurs %d" % k, lambda k=k: hauteurs(k)) for k in range(8)]
-              + [("jeu %d" % k, lambda k=k: jeu(k)) for k in range(4)])
+              + [("jeu %d" % k, lambda k=k: jeu(k)) for k in range(4)]
+              + [("réglages %d" % k, lambda k=k: jeu(100 + k, sons=[dict(amp=(5, 900, 20, 200), q=9, vibmol=.5, c_mol=5, gliss=3 * (k & 1), legato=k & 1),
+                                                                    dict(a=(0, 10, 20), b=(4, 4, 31), p_lfo=4, vib=.3, trem=3, sub=9, bruit=5, brd=80,
+                                                                         boct=1, coupure=14, c_env=6, c_lfo=4, phlfo=.2, suivi=.6)], bouger=True)) for k in range(3)]
+              + [("son %d" % k, lambda k=k: un_son(k)) for k in range(16)])
 
 
 def lancer(nom):
