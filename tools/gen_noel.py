@@ -28,7 +28,9 @@ SECURITE = 5                                  # ce qu'une ligne peut durer de pl
 JAMAIS = 0x3000
 VOIX = 70                                     # basse, batterie et accords : au moins toutes les 9 ms
 ARPEGE = 116                                  # une note d'accord : 15 ms au moins
+LENT = 2                                      # les lignes durent plus longtemps que pour le synthé seul (logT)
 JAM = 24                                      # notes que le groupe laisse à qui joue sur le clavier
+RETARD = 52                                   # la première onde d'une note s'entend 7 à 12 ms après l'étape : le groupe attend
 
 # --- ce que voit le moteur, et ce que la partition peut régler (page #1F) ---------------------
 VARIABLES = """
@@ -38,8 +40,12 @@ chemin:   db 0                  ; la dernière ligne : 0 silence ; 1 abandonnée
 marge:    dw 0                  ; le temps disponible, moins la durée fixe d'une ligne
 regles:   db 0                  ; 1 : des réglages à recalculer
 n_velo:   db 22                 ; force des notes
+n_porte:  db 0                  ; leur durée, par pas de 2 ms ; 0 : jusqu'à la suivante
 n_basse:  db 0                  ; l'enveloppe de la basse
 n_accord: db 0                  ; et celle des accords
+n_ou:     db 0                  ; une rampe : le bouton qui tourne tout seul (son adresse dans cette page),
+n_pas:    dw 0                  ;   de combien à chaque fois (en 1/256), 0 : arrêté,
+n_fin:    db 0                  ;   et jusqu'où
 """
 
 # --- le programme -----------------------------------------------------------------------------
@@ -95,28 +101,32 @@ SORTIE = """
 # Une étape de la partition :  mbdarnnn
 #   nnn : la durée jusqu'à la suivante ; m, b, d, a : mélodie, basse, batterie, accord (un octet chacun)
 #   r : des réglages : leur nombre, puis (adresse dans la page #1F, valeur)
-# 255, adresse, nombre d'étapes : un passage déjà écrit ; 255, n, 0 : l'air n commence
+# 192 + nombre d'étapes, adresse : un passage déjà écrit ; 192, n : l'air n commence
+# Une piste (IX) : son prochain instant, sa lecture, les étapes qui restent d'un passage déjà écrit, où revenir.
 TEMPS = """
         ld hl,0 : ld (besoin),hl : xor a : ld (quota),a
         ld hl,(horloge) : dec hl : ld (fait),hl
-        ld hl,(prochain) : ld (ici),hl
-        ld hl,(lecture) : ld a,(hl) : inc a
-        .si z
-          inc hl : ld e,(hl) : inc hl : ld d,(hl) : inc hl : ld a,d : or a
+        ld ix,(piste) : ld l,(ix+2) : ld h,(ix+3) : ld a,(hl) : cp %d
+        .si nc
+          inc hl : ld e,(hl) : and 63
           .si nz                                 ; un passage déjà écrit
-            ld a,(hl) : inc hl : ld (renvoi),a : ld (retour),hl : ex de,hl
+            inc hl : ld d,(hl) : inc hl : ld (ix+4),a : ld (ix+5),l : ld (ix+6),h : ex de,hl
           .sinon                                 ; un air commence
-            ld (renvoi),a : ld (porte),a : ld (b_env),a : ld (a_env),a : ld a,e : ld (air),a
+            ld (porte),a : ld (b_env),a : ld (a_env),a : ld (pistes+4),a : ld (pistes+11),a : ld (pistes+18),a : ld (fin_oui),a
+            ld a,e : ld (air),a
             ld hl,d_defauts : ld b,%d : ld d,#1F
             .boucle
               ld e,(hl) : inc hl : ld a,(hl) : inc hl : ld (de),a : dec b
             .jusqua z
-            ld a,(air) : add a,a : add a,a : ld e,a : ld d,0 : ld hl,airs : add hl,de
-            ld e,(hl) : inc hl : ld d,(hl) : inc hl : ld (durees),de : ld e,(hl) : inc hl : ld d,(hl) : ex de,hl
+            ld a,(air) : add a,a : add a,a : add a,a : ld e,a : ld d,0 : ld hl,airs : add hl,de
+            ld e,(hl) : inc hl : ld d,(hl) : inc hl : ld (durees),de : ld e,(hl) : inc hl : ld d,(hl) : inc hl : push de
+            ld e,(hl) : inc hl : ld d,(hl) : inc hl : ld (pistes+9),de : ld e,(hl) : inc hl : ld d,(hl) : ld (pistes+16),de
+            ld hl,(prochain) : ld (pistes),hl : ld de,%d : add hl,de : ld (pistes+7),hl : ld (pistes+14),hl
+            pop hl
           .fin
         .fin
-        ld a,(hl) : inc hl : ld ixl,a : rla
-        .si c                                    ; la mélodie : 0 la relâche ; + 128 : accent
+        ld a,(hl) : inc hl : ld iyl,a : rla
+        .si c                                    ; la mélodie : 0 la relâche ; + 128 : accent, et tenue
           ld c,(hl) : inc hl : ex de,hl
           ld a,(coup) : ld hl,coup_vu : cp (hl) : ld (hl),a : ex de,hl
           .court nz                              ; quelqu'un joue : le groupe lui laisse la mélodie
@@ -126,32 +136,43 @@ TEMPS = """
           .si nz
             dec a : ld (jam),a
           .sinon
-            ld a,c : and 127
+            ld (fin_oui),a : ld a,c : and 127
             .si nz
-              ld (note),a : ld a,c : rla : ld a,(n_velo)
+              ld b,a : ld a,(note) : cp b
+              .court z                           ; la même note : elle repart
+                ld a,3 : ld (e1_et),a
+              .fin
+              ld a,b : ld (note),a : ld a,c : rla : ld a,(n_velo)
               .court c
                 ld a,31
               .fin
               ld (velo),a : ld a,128 : ld (porte),a : ld a,1 : ld (neuve),a
+              push hl : ld a,(n_porte) : ld l,a : ld h,0 : add hl,hl : add hl,hl : add hl,hl : add hl,hl
+              ld de,(prochain) : add hl,de : ld (fin_porte),hl : pop hl
+              bit 7,c : ld a,(n_porte)
+              .court nz
+                xor a
+              .fin
+              ld (fin_oui),a
             .sinon
               ld (porte),a
             .fin
           .fin
         .fin
-        ld a,ixl : and 64
+        ld a,iyl : and 64
         .si nz                                   ; la basse : 0 l'arrête
           ld a,(hl) : inc hl : ex de,hl : ld b,0 : or a
           .si nz
             ld l,a : ld h,#%02X : ld c,(hl) : inc l : ld b,(hl) : ld (b_per),bc : ld a,1 : ld (b_neuve),a : ld a,(n_basse) : ld b,a
           .fin
-          ld a,b : ld (b_env),a : ld hl,(ici) : ld (b_deb),hl : ex de,hl
+          ld a,b : ld (b_env),a : ld hl,(prochain) : ld (b_deb),hl : ex de,hl
         .fin
-        ld a,ixl : and 32
+        ld a,iyl : and 32
         .si nz                                   ; la batterie
           ld a,(hl) : inc hl : ex de,hl : ld l,a : ld h,#%02X : ld c,(hl) : inc l : ld b,(hl) : ld (c_env),bc
-          ld hl,(ici) : ld (c_deb),hl : ex de,hl : ld a,1 : ld (c_oui),a : ld a,255 : ld (c_pas),a
+          ld hl,(prochain) : ld (c_deb),hl : ex de,hl : ld a,1 : ld (c_oui),a : ld a,255 : ld (c_pas),a
         .fin
-        ld a,ixl : and 16
+        ld a,iyl : and 16
         .si nz                                   ; un accord : note (5 bits), sorte (3 bits) ; 0 : silence
           ld a,(hl) : inc hl : ld b,a : and 7 : add a,a : add a,a : add a,%d : ld (a_sorte),a
           ld a,b : and #F8 : rrca : rrca : add a,%d : ld (a_racine),a : ld a,3 : ld (a_rang),a
@@ -159,26 +180,35 @@ TEMPS = """
           .court z
             xor a
           .fin
-          ld (a_env),a : ex de,hl : ld hl,(ici) : ld (a_deb),hl : dec h : dec h : ld (a_der),hl : ex de,hl
+          ld (a_env),a : ex de,hl : ld hl,(prochain) : ld (a_deb),hl : dec h : dec h : ld (a_der),hl : ex de,hl
         .fin
-        ld a,ixl : and 8
+        ld a,iyl : and 8
         .si nz                                   ; des réglages
           ld b,(hl) : inc hl : ld d,#1F
           .boucle
             ld e,(hl) : inc hl : ld a,(hl) : inc hl : ld (de),a : dec b
           .jusqua z
         .fin
-        ld a,(renvoi) : or a
+        ld a,(ix+4) : or a
         .si nz                                   ; dans un passage déjà écrit : après sa dernière étape, on revient
-          dec a : ld (renvoi),a
+          dec a : ld (ix+4),a
           .court z
-            ld hl,(retour)
+            ld l,(ix+5) : ld h,(ix+6)
           .fin
         .fin
-        ld (lecture),hl
-        ld a,ixl : and 7 : add a,a : ld e,a : ld d,0 : ld hl,(durees) : add hl,de : ld e,(hl) : inc hl : ld d,(hl)
-        ld hl,(prochain) : add hl,de : ld (prochain),hl
-""" % (P.NB_DEFAUTS, JAM, T_NOTES, T_NOTES, P.OU_ECARTS, P.offset_note(P.ACCORD_0))
+        ld (ix+2),l : ld (ix+3),h
+        ld a,iyl : and 7 : add a,a : ld e,a : ld d,0 : ld hl,(durees) : add hl,de : ld e,(hl) : inc hl : ld d,(hl)
+        ld l,(ix+0) : ld h,(ix+1) : add hl,de : ld (ix+0),l : ld (ix+1),h
+        ld ix,pistes : ld hl,(pistes) : ld de,(pistes+7) : or a : sbc hl,de : add hl,de      ; laquelle ensuite ?
+        .court p
+          ex de,hl : ld ix,pistes+7
+        .fin
+        ld de,(pistes+14) : or a : sbc hl,de : add hl,de
+        .court p
+          ex de,hl : ld ix,pistes+14
+        .fin
+        ld (prochain),hl : ld (piste),ix
+""" % (P.RENVOI, len(P.DEFAUTS), RETARD, JAM, T_NOTES, T_NOTES, P.OU_ECARTS, P.offset_note(P.ACCORD_0))
 
 # Le temps passé depuis le début d'une note -> le volume, dans son enveloppe de 32 cases de 16 ms
 VOLUME = """
@@ -193,6 +223,26 @@ VOLUME = """
 
 LES_VOIX = """
         ld hl,(instant) : ld de,%d : add hl,de : ld (fait),hl
+        ld hl,(n_pas) : ld a,h : or l
+        .si nz                                   ; une rampe
+          ld b,h : ld c,l : ld a,(n_ou) : ld e,a : ld d,#1F : ld a,(de) : ld h,a : ld a,(n_reste) : ld l,a : add hl,bc
+          sbc a,a : xor b : ld c,a : ld a,l : ld (n_reste),a      ; débordement ?
+          ld a,(n_fin) : ld l,a : ld a,h : cp l : sbc a,a : xor b : cpl : or c : and 128
+          .court nz                              ; arrivé
+            ld h,l : ld bc,0 : ld (n_pas),bc
+          .fin
+          ld a,h : ld (de),a : ld a,1 : ld (regles),a
+        .fin
+        ld a,(fin_oui) : or a
+        .si nz                                   ; la note de la mélodie est-elle finie ?
+          ld hl,(instant) : ld de,(fin_porte) : or a : sbc hl,de
+          .si p
+            xor a : ld (fin_oui),a : ld a,(coup) : ld hl,coup_vu : cp (hl)
+            .court z
+              xor a : ld (porte),a
+            .fin
+          .fin
+        .fin
         ld a,(b_neuve) : or a
         .si nz                                   ; la basse
           xor a : ld (b_neuve),a : ld hl,(b_per) : ld d,l : ld c,a
@@ -212,26 +262,37 @@ LES_VOIX = """
             ld hl,c_pas : cp (hl)
             .si nz
               ld (hl),a : ld c,a : add a,a : add a,c : ld l,a : ld h,0 : add hl,de
-              ld a,(hl) : inc hl : ld ixl,a : ld a,(hl) : inc hl : ld ixh,a : ld d,(hl) : ld c,6
-              .appel m_ay
-              ld a,ixh : ld l,a : ld h,0 : rla
-              .court c
-                res 7,l : add hl,hl : add hl,hl : add hl,hl : add hl,hl
+              ld a,(hl) : inc hl : ld ixl,a : ld a,(hl) : inc hl : ld ixh,a : ld d,(hl)
+              ld a,ixl : and 32
+              .si z                              ; du bruit
+                ld c,6
+                .appel m_ay
               .fin
-              ld d,l : ld c,4
-              .appel m_ay
-              ld d,h : inc c
-              .appel m_ay
-              ld a,ixl : and #20 : or #1A : ld d,a : ld c,7 : ld a,ixl : and 64
+              ld a,ixl : and 64
+              .si z                              ; une hauteur
+                ld a,ixh : ld l,a : ld h,0 : rla
+                .court c
+                  res 7,l : add hl,hl : add hl,hl : add hl,hl : add hl,hl
+                .fin
+                ld d,l : ld c,4
+                .appel m_ay
+                ld d,h : inc c
+                .appel m_ay
+              .fin
+              ld a,ixl : and 32 : or #1A : ld d,a : ld a,ixl : and 64
               .court nz
                 set 2,d
               .fin
-              .appel m_ay
+              ld a,(c_mel) : cp d
+              .si nz
+                ld a,d : ld (c_mel),a : ld c,7
+                .appel m_ay
+              .fin
               ld a,ixl : and 15 : ld d,a : ld (a_vol),a : ld c,10
               .appel m_ay
             .fin
           .sinon                                 ; finie : la voie C revient aux accords
-            xor a : ld (c_oui),a : ld d,#3A : ld c,7
+            xor a : ld (c_oui),a : ld d,#3A : ld a,d : ld (c_mel),a : ld c,7
             .appel m_ay
           .fin
         .fin
@@ -250,11 +311,18 @@ LES_VOIX = """
         .fin
 """ % (ARPEGE, T_NOTES, T_NOTES)
 
-# Entre les oscillateurs et le filtre : la puce une seconde fois, si la ligne est longue.
+# Entre les oscillateurs et le filtre, juste avant que la première onde d'une note se mette à
+# jouer : la basse, la batterie et les accords, une seconde fois.
 MILIEU = """
         ld a,(m_fe+1) : and #FC : cpl : srl a : ld e,a : ld d,0 : ld hl,(horloge) : add hl,de
-        ld de,d_debut : add hl,de : ld (instant),hl
-        ld de,(fait) : or a : sbc hl,de
+        exx : ld a,e : exx : ld e,a : add hl,de : ld de,d_debut : add hl,de : ld (instant),hl
+""" + """
+        ld hl,(instant) : ld de,(prochain) : or a : sbc hl,de
+        .si p
+          .appel v_temps
+        .fin
+""" * 2 + """
+        ld hl,(instant) : ld de,(fait) : or a : sbc hl,de
         .si p
           .appel v_voix
         .fin
@@ -276,7 +344,8 @@ CLAVIER = """
             .court z
               xor a
             .fin
-            ld (vers_air+1),a : ld hl,vers_air : ld (lecture),hl : xor a : ld (renvoi),a : ld hl,(horloge) : ld (prochain),hl
+            ld (vers_air+1),a : ld hl,vers_air : ld (pistes+2),hl : xor a : ld (pistes+4),a
+            ld hl,(horloge) : ld (prochain),hl : ld (pistes),hl : ld hl,pistes : ld (piste),hl
           .fin
         .fin
 """
@@ -295,6 +364,7 @@ class Demo:
         c, d = self.c, self.c.durees
         c.appels, c.compter, c.tasse = 2, True, True
         c.sous("v_voix", 33, LES_VOIX)
+        c.sous("v_temps", 33, TEMPS)
         t = c.entree("d_ecran", c.points["d_ecran"][0])
         c.controle(ENTREE)
         c.point("d_boucle")
@@ -302,7 +372,7 @@ class Demo:
         c.controle(BOUCLE)
         c.instr("jp (hl)")
         self.p, self.tour = c.phase, c.t - self.t0
-        self.morceau("d_temps", TEMPS)
+        self.morceau("d_temps", ".appel v_temps")
         self.morceau("d_voix", "ld hl,(horloge) : ld (instant),hl\n.appel v_voix")
         t = c.entree("d_milieu", c.points["d_milieu"][0])
         c.controle(MILIEU)
@@ -345,21 +415,23 @@ ETAT = """
 ; --- l'état de la démo -----------------------------------------------------------------
 horloge:  dw 0                  ; le temps, par pas de 128 µs
 prochain: dw 0                  ; l'instant de la prochaine étape
-ici:      dw 0                  ; celui de l'étape en cours
+piste:    dw pistes             ; la piste qui la contient
+pistes:   dw 0,vers_air         ; mélodie, basse, batterie et accords : l'instant, la lecture, un renvoi
+          db 0,0,0, 0,0,0,0,0,0,0, 0,0,0,0,0,0,0
+fin_oui:  db 0                  ; 1 : la note en cours s'arrêtera
+fin_porte: dw 0                 ;   à cet instant
 besoin:   dw 0                  ; ce que durera la prochaine ligne
 quota:    db 0                  ; travaux permis avant elle
 instant:  dw 0                  ; l'heure, pour les voix
 fait:     dw 0                  ; quand s'occuper d'elles à nouveau
-lecture:  dw vers_air
-renvoi:   db 0
-retour:   dw 0
 durees:   dw 0
 air:      db 0
-vers_air: db 255,0,0
+vers_air: db %d,0
 jam:      db 0
 coup_vu:  db 0
 espace:   db 128
 a_faire:  dw travaux
+n_reste:  db 0
 b_per:    dw 0
 b_neuve:  db 0
 b_deb:    dw 0
@@ -369,6 +441,7 @@ c_oui:    db 0
 c_env:    dw 0
 c_deb:    dw 0
 c_pas:    db 0
+c_mel:    db 0                  ; le mélangeur, tel que la puce l'a reçu
 a_deb:    dw 0
 a_env:    db 0
 a_vol:    db #FF
@@ -376,7 +449,7 @@ a_sorte:  db 0
 a_racine: db 0
 a_rang:   db 0
 a_der:    dw 0
-"""
+""" % P.RENVOI
 
 
 def tout(c):

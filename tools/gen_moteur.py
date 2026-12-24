@@ -443,7 +443,7 @@ def hauteur():
         ld e,(hl) : inc l : ld d,(hl) : inc l : ld (m_sa+1),de
         ld c,(hl) : inc l : ld b,(hl) : inc l : ld (m_pa+1),bc
         ld a,(hl) : inc l : ld (per),a : ld a,(hl) : inc l : ld (per+1),a
-        ld a,(hl) : ld (logt),a
+        ld a,(hl) : &m_lent add a,0 : ld (logt),a          ; (pendant la démo, les lignes durent plus longtemps)
         ld a,(s_boct) : rra
         .court c                        ; oscillateur B une octave plus haut
           sla e : rl d : sla c : rl b
