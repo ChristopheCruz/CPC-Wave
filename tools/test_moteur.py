@@ -346,7 +346,7 @@ def branchement():
     r1 = (b.c.t - t) / MS
     tenir(b, 60, 60)
     assert len(premieres(b)) == 1
-    b.pm.branche = False
+    b.pm.branche = False                               # (la touche reste enfoncée)
     b.jouer(b.c.t + 100 * MS)
     b.pm.branche, b.pm.synthe, b.pm.suite = True, False, 0
     t = b.c.t
@@ -354,9 +354,10 @@ def branchement():
         b.jouer(b.c.t + MS)
         assert b.c.t < t + 2000 * MS, "pas reconnu"
     r2 = (b.c.t - t) / MS
-    b.pm.relache(b.c.t)
-    tenir(b, 72, 60)
-    assert len(premieres(b)) == 2 and b.v("note") == 72
+    b.jouer(b.c.t + 60 * MS)
+    assert not b.v("porte")                            # il a tout oublié : la note tenue s'arrête
+    tenir(b, 72, 60)                                   # il recompte ses notes depuis zéro : celle-ci porte
+    assert len(premieres(b)) == 2 and b.v("note") == 72      #   le même numéro que la première
     verifier(b)
     return "reconnu en %.0f ms au silence, en %.0f ms pendant une note" % (r1, r2)
 

@@ -224,7 +224,8 @@ byte controle(byte a, byte b) {         // CRC-8 (0x07) ; 00 00 00 et FF FF FF s
 
 void preparer() {                       // le message le plus pressé
   byte a, b, s;
-  if (noteADire) s = NOTE;
+  if (reglagesADire & _BV(CARTE)) s = CARTE;            // « me voici » : le CPC oublie la note d'avant
+  else if (noteADire) s = NOTE;
   else if (finADire) s = FIN_NOTE;
   else if (reglagesADire) for (s = 0; !(reglagesADire >> s & 1); s++) ;
   else return;

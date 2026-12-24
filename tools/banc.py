@@ -63,6 +63,9 @@ class FauxProMicro:
         if not self.synthe:
             self.suite = self.suite + 1 if 40 <= ecart <= 160 else 0
             self.synthe = self.suite >= 16
+            if self.synthe:                   # « me voici » : la version de la carte, avant tout le reste
+                self.attente.insert(0, (t, [0x88, 2], True))
+                self.t_coup, self.rang, self.niveau = 0, 0, 1
             return
         if ecart > 240:
             self.rang = 0
@@ -71,7 +74,7 @@ class FauxProMicro:
             if not p:
                 self.niveau = 1
                 return
-            self.message = next((m for m in p if m[2]), p[0])
+            self.message = next((m for m in p if m[1][0] == 0x88), None) or next((m for m in p if m[2]), p[0])
             a, b = self.message[1]
             self.bits, self.niveau, self.rang = a << 16 | b << 8 | controle(a, b), 0, 1
         elif self.rang <= 24:

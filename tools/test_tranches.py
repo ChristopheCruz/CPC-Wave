@@ -1,7 +1,7 @@
 """test_tranches.py : le découpage en tranches ne change ni le calcul ni le son.
 
-Des programmes de contrôle tirés au hasard (blocs, boucles, sous-programmes,
-écritures dans la puce, lignes du clavier) tournent dans le CPC simulé :
+Des programmes de contrôle tirés au hasard (blocs, boucles, sorties anticipées,
+sous-programmes, écritures dans la puce, lignes du clavier) tournent dans le CPC simulé :
     - ils donnent le même résultat que sans noyaux, exécutés tout simplement ;
     - la puce reçoit un point toutes les 64 µs, en avance sur rien, et l'onde
       avance dans toutes les tranches (pleine cadence) ou les paires (mi-cadence).
@@ -36,6 +36,8 @@ def bloc(rng, prof=0, court=False, appels=True):
             L += [".court " + rng.choice(CONDS)] + bloc(rng, 9, True) + ([".sinon"] + bloc(rng, 9, True) if rng.random() < .5 else []) + [".fin"]
         elif r < 0.66:
             L.append(rng.choice([".min ", ".max "]) + rng.choice("bcde"))
+        elif r < 0.70 and prof < 3 and appels:         # sortie anticipée
+            L += [".si " + rng.choice(CONDS)] + bloc(rng, prof + 1) + [".saut fini", ".fin"]
         elif r < 0.80 and prof < 3:
             L += [".si " + rng.choice(CONDS)] + bloc(rng, prof + 1) + ([".sinon"] + bloc(rng, prof + 1) if rng.random() < .5 else []) + [".fin"]
         elif r < 0.85 and prof < 2:
@@ -78,6 +80,8 @@ def simple(texte, p):
                 out.extend([" cp " + args[0], " jr %s,fin_%s" % ("c" if m == ".min" else "nc", k), " ld a," + args[0], "fin_%s:" % k])
             elif m == ".appel":
                 out.append(" call " + args[0])
+            elif m == ".saut":
+                out.append(" jp " + args[0])
             else:
                 out.extend(" " + y for _, y in T._parties(x))
     visite(T.lire(texte))
@@ -102,6 +106,7 @@ def essai(graine):
     c = T.Tranches()
     c.appels = bool(graine & 1)                        # noyaux impairs : appelés, ou sur place
     c.poser_sous_puce()
+    c.points["fini"] = (40, None)
     c.sous("m_s", 40, ssp)
     c.t = 0
     c.point("depart")

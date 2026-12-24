@@ -173,6 +173,10 @@ RATE = """                              ; contrôle faux : on réessaiera à la 
 
 # Les réglages du clavier MIDI : recalculés seulement quand ils changent.
 REGLAGES = """
+        ld a,(ctl+8) : or a
+        .court nz                       ; le Pro Micro vient d'arriver : aucune note tenue,
+          xor a : ld (ctl+8),a : ld (porte),a : dec a : ld (coup),a       ; la prochaine sera neuve
+        .fin
         ld a,(ctl+1) : srl a : ld (mol),a : ld d,a       ; molette de modulation
         ld a,(s_vibmol) : ld e,a
 """ + FOIS + """
