@@ -29,7 +29,7 @@ Si l'IDE ne voit pas la carte, relie RST à GND deux fois de suite : elle attend
 ## 3. Lancer
 
 1. Alimente le Pro Micro.
-2. Tape `RUN"SERUM`. L'image ci-dessous apparaît, puis le synthé, au bout d'une quinzaine de secondes.
+2. Tape `RUN"SERUM`. L'image ci-dessous apparaît, puis le synthé, au bout d'une vingtaine de secondes.
 3. Regarde le voyant **MIDI**, en haut à droite. Il se remplit dès que le Pro Micro répond.
 
 ![L'image de chargement](img/chargement.png)
@@ -58,6 +58,7 @@ Tous les canaux MIDI sont écoutés.
 - **Rangée du bas du clavier :** les notes blanches, à partir d'un do. La rangée juste au-dessus fait les noires.
 - **Rangée sous les chiffres :** l'octave suivante. Les chiffres font les noires.
 - **ESPACE :** coupe la note.
+- **RETURN :** lance la [démo de Noël](noel.md). ESC en revient. On peut aussi la lancer directement, avec `RUN"NOEL`.
 - **ESC :** quitte et redémarre le CPC.
 
 ## 6. Les seize sons

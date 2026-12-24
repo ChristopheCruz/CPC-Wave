@@ -18,7 +18,10 @@ Il faut d'abord [mettre à jour le Pro Micro](jouer.md#2-mettre-à-jour-le-pro-m
 | Passer les seize sons, avec les flèches ou les programmes du clavier | ils ont à peu près le même volume | un son trop fort, trop faible ou laid |
 | Jouer avec les lettres du CPC, sans le clavier MIDI | les notes sortent aussi | une touche qui ne répond pas |
 | Jouer deux minutes sans arrêt | tout continue | un blocage, un écran abîmé |
-| ESC | le CPC redémarre | il se bloque |
+| RETURN : la démo de Noël, jusqu'au bout (trois minutes) | la musique et l'image restent nettes | un arrêt, un écran abîmé, un son sale, un tempo qui hésite |
+| Jouer au clavier MIDI pendant la démo | la mélodie te laisse la place, le groupe continue | une note en retard, le groupe qui trébuche |
+| ESC dans la démo | le synthé revient, comme avant | un écran ou un son différent |
+| ESC dans le synthé | le CPC redémarre | il se bloque |
 
 Une seule note joue à la fois : c'est voulu. Relâcher la dernière touche arrête le son, même si d'autres sont encore enfoncées.
 
@@ -28,6 +31,7 @@ Une seule note joue à la fois : c'est voulu. Relâcher la dernière touche arr�
 2. As-tu des notes manquées ? Avec quel son, et en jouant comment ?
 3. Le retard est-il gênant ?
 4. Quels sons gardes-tu, lesquels faut-il changer ?
+5. La démo de Noël va-t-elle jusqu'au bout ? La basse et la batterie sont-elles au bon niveau par rapport à la mélodie ?
 
 Une vidéo au téléphone, comme pour l'essai n° 1, permettrait de comparer avec la simulation.
 
