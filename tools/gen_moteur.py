@@ -59,7 +59,7 @@ RESON, RESON_G = 0x4E, 0x7E   # 16 résonances x 32 coupures -> la table d'amort
 HAUT_DEMI, HAUT_PLEIN = 0x5000, 0x6210        # hauteurs : 16 octets par huitième de demi-ton
 SONS, NB_SONS = 0x9100, 16    # 64 octets par son
 HAUT, FIN_HAUT = 0x9500, 0xA400               # la partie haute du programme
-COURBES, FIN_COURBES = E.FIN, 0xBF00          # le tracé des courbes ; la pile est au-dessus
+COURBES, FIN_COURBES = E.FIN, 0xBFA0          # le tracé des courbes, la police de la démo ; au-dessus, la pile (96 octets)
 VARS = 0x1F00                 # les variables, après la partie basse
 
 NON = "ld b,#E6"              # le noyau écrit aussi sur le port imprimante : STROBE
@@ -895,13 +895,19 @@ mo_1:   ld a,l                  ;   et une onde muette
 
 
 def fabriquer(ecran=E.ecran, noel=N.noel):
-    connues = []
-    while True:
+    """Plusieurs passages : chacun se sert des étiquettes et des durées trouvées par le précédent."""
+    connues, prevus, longs = [], {}, set()
+    for passage in range(30):
         c = Moteur(connues)
+        c.prevus, c.longs = prevus, longs
         c.tout(ecran, noel)
-        if len(c.retenues) == len(connues):
+        autres = {n for n, v in c.comptes.items() if n not in longs and min(v, 4) != min(prevus.get(n, 99), 4)}
+        if len(c.retenues) == len(connues) and not autres:
             return c
-        connues = list(c.retenues)
+        connues, prevus = list(c.retenues), dict(c.comptes)
+        if passage > 4:                       # (une durée qui hésite : la forme longue convient toujours)
+            longs = longs | autres
+    raise AssertionError("les durées ne se fixent pas")
 
 
 def lignes(instrs):
@@ -920,7 +926,7 @@ def ecrire(ecran=E.ecran, noel=N.noel):
                 + VARIABLES + E.VARIABLES + variables_son() + N.VARIABLES + "        assert $ <= #%04X\n        org #%04X\n" % (VARS + 0x100, N.DEBUT)
                 + N.tout(c) + "\n        assert $ <= #%04X\n        org #%04X\nm_haut:\n" % (N.FIN, HAUT)
                 + "\n".join(c.haut) + "\nm_fin_haut:\n        assert $ <= #%04X\n        org #%04X\n" % (FIN_HAUT, COURBES)
-                + "\n".join(c.courbes) + "\nm_fin_courbes:\n        assert $ <= #%04X\n" % FIN_COURBES)
+                + "\n".join(c.courbes + N.V.police()) + "\nm_fin_courbes:\n        assert $ <= #%04X\n" % FIN_COURBES)
     return c
 
 

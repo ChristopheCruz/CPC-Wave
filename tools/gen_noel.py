@@ -6,7 +6,7 @@ Après chaque onde, au lieu de dessiner l'écran du synthé, il vient ici :
     l'horloge    chaque trajet a une durée connue : le temps est compté, pas mesuré
     la partition au temps voulu, une étape : note, basse, batterie, accord, réglages
     la puce      basse sur la voie A, batterie et accords arpégés sur la voie C
-    l'image      de petits travaux, tant qu'il reste du temps
+    l'image      de petits travaux, tant qu'il reste du temps (tools/visuel_noel.py)
 
 Une onde qui ne serait pas finie avant le prochain temps n'est pas commencée : la
 démo dessine en attendant, et chaque note part à l'heure, à une milliseconde près.
@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import partition as P  # noqa: E402
 import tranches as T  # noqa: E402
+import visuel_noel as V  # noqa: E402
 
 DEBUT, FIN = 0x4000, 0x8000
 T_ENV, T_NOTES = 0x40, 0x41                   # pages : les enveloppes ; périodes, accords, adresses des frappes
@@ -46,7 +47,7 @@ n_accord: db 0                  ; et celle des accords
 n_ou:     db 0                  ; une rampe : le bouton qui tourne tout seul (son adresse dans cette page),
 n_pas:    dw 0                  ;   de combien à chaque fois (en 1/256), 0 : arrêté,
 n_fin:    db 0                  ;   et jusqu'où
-"""
+""" + V.VARIABLES
 
 # --- le programme -----------------------------------------------------------------------------
 ENTREE = """
@@ -72,11 +73,12 @@ ENTREE = """
         .court nz                                ; une note démarre : vite, son onde suivante
           xor a
         .fin
-        ld (quota),a
+        ld (quota),a : xor a
 """ % (SECURITE, JAMAIS, QUOTA)
 
+# A = ce que vient de durer un travail, sans ses morceaux facultatifs (ils sont dans E')
 BOUCLE = """
-        exx : ld a,e : ld e,0 : exx : ld e,a : ld d,0
+        exx : add a,e : ld e,0 : exx : ld e,a : ld d,0
         ld hl,(horloge) : add hl,de : ld (horloge),hl
         ex de,hl : ld hl,(prochain) : or a : sbc hl,de
         .saut_si m d_temps
@@ -103,7 +105,7 @@ SORTIE = """
 #   r : des réglages : leur nombre, puis (adresse dans la page #1F, valeur)
 # 192 + nombre d'étapes, adresse : un passage déjà écrit ; 192, n : l'air n commence
 # Une piste (IX) : son prochain instant, sa lecture, les étapes qui restent d'un passage déjà écrit, où revenir.
-TEMPS = """
+TEMPS = ("""
         ld hl,0 : ld (besoin),hl : xor a : ld (quota),a
         ld hl,(horloge) : dec hl : ld (fait),hl
         ld ix,(piste) : ld l,(ix+2) : ld h,(ix+3) : ld a,(hl) : cp %d
@@ -169,7 +171,9 @@ TEMPS = """
         .fin
         ld a,iyl : and 32
         .si nz                                   ; la batterie
-          ld a,(hl) : inc hl : ex de,hl : ld l,a : ld h,#%02X : ld c,(hl) : inc l : ld b,(hl) : ld (c_env),bc
+          ld a,(hl) : inc hl
+""" + V.DECLENCHE.replace("%", "%%") + """
+          ex de,hl : ld l,a : ld h,#%02X : ld c,(hl) : inc l : ld b,(hl) : ld (c_env),bc
           ld hl,(prochain) : ld (c_deb),hl : ex de,hl : ld a,1 : ld (c_oui),a : ld a,255 : ld (c_pas),a
         .fin
         ld a,iyl : and 16
@@ -208,7 +212,7 @@ TEMPS = """
           ex de,hl : ld ix,pistes+14
         .fin
         ld (prochain),hl : ld (piste),ix
-""" % (P.RENVOI, len(P.DEFAUTS), RETARD, JAM, T_NOTES, T_NOTES, P.OU_ECARTS, P.offset_note(P.ACCORD_0))
+""") % (P.RENVOI, len(P.DEFAUTS), RETARD, JAM, T_NOTES, T_NOTES, P.OU_ECARTS, P.offset_note(P.ACCORD_0))
 
 # Le temps passé depuis le début d'une note -> le volume, dans son enveloppe de 32 cases de 16 ms
 VOLUME = """
@@ -334,11 +338,12 @@ MILIEU = """
         .saut m_reprise
 """
 
-# ESPACE : l'air suivant ; ESC : retour au synthé
+# ESC : retour au synthé ; ESPACE : l'air suivant
 CLAVIER = """
         ld e,#48
         .appel m_touches
-        ld ixl,a : ld e,#45
+        and 4 : jp z,d_retour
+        ld e,#45
         .appel m_touches
         and 128 : ld hl,espace : cp (hl) : ld (hl),a
         .si nz
@@ -354,11 +359,6 @@ CLAVIER = """
         .fin
 """
 
-FIN_TOUR = """
-        ld hl,travaux : ld (a_faire),hl
-"""
-
-
 class Demo:
     """Les morceaux de la démo ; chaque travail compte sa propre durée."""
     def __init__(self, c, nb_airs):
@@ -369,6 +369,8 @@ class Demo:
         c.appels, c.compter, c.tasse = 2, True, True
         c.sous("v_voix", 33, LES_VOIX)
         c.sous("v_temps", 33, TEMPS)
+        for nom, texte in V.SOUS:
+            c.sous(nom, 33, texte)
         t = c.entree("d_ecran", c.points["d_ecran"][0])
         c.controle(ENTREE)
         c.point("d_boucle")
@@ -384,7 +386,9 @@ class Demo:
         t = c.entree("d_sortie", c.points["d_sortie"][0])
         c.controle(SORTIE)
         d["sortie"] = c.marques["d_sortie"] - self.t0 + c.t - t
-        self.travail("j_clavier", CLAVIER % self.nb_airs + FIN_TOUR)
+        self.travail("j_clavier", CLAVIER % self.nb_airs)
+        for nom, texte in V.TRAVAUX.items():
+            self.travail(nom, texte)
         fixe = d["entree"] + d["sortie"] + d["porte"]
         d["ligne"] += milieu
         d["debut"] = (d["sortie"] + d["debut"]) // T.PAIRE + 1
@@ -397,14 +401,14 @@ class Demo:
         """Une suite de la boucle, atteinte par un saut."""
         c = self.c
         t = c.entree(nom, c.points[nom][0])
-        c.controle(texte + "\n.compte q_%s\n.saut d_boucle" % nom)
+        c.controle(texte + "\nld a,q_%s\n.saut d_boucle" % nom)
         c.durer("q_" + nom, c.marques[nom] - self.t0 + c.t - t)
 
     def travail(self, nom, texte):
         """Un travail de la liste, atteint par jp (hl)."""
         c = self.c
         t = c.entree(nom, self.p)
-        c.controle(texte + "\n.compte q_%s\n.saut d_boucle" % nom)
+        c.controle(texte + "\nld a,q_%s\n.saut d_boucle" % nom)
         c.durer("q_" + nom, self.tour + c.t - t)
         self.travaux.append(nom)
 
@@ -417,10 +421,11 @@ def noel(c):
 
 ETAT = """
 ; --- l'état de la démo -----------------------------------------------------------------
+etat:
 horloge:  dw 0                  ; le temps, par pas de 128 µs
 prochain: dw 0                  ; l'instant de la prochaine étape
-piste:    dw pistes             ; la piste qui la contient
-pistes:   dw 0,vers_air         ; mélodie, basse, batterie et accords : l'instant, la lecture, un renvoi
+piste:    dw 0                  ; la piste qui la contient
+pistes:   dw 0,0                ; mélodie, basse, batterie et accords : l'instant, la lecture, un renvoi
           db 0,0,0, 0,0,0,0,0,0,0, 0,0,0,0,0,0,0
 fin_oui:  db 0                  ; 1 : la note en cours s'arrêtera
 fin_porte: dw 0                 ;   à cet instant
@@ -430,17 +435,17 @@ instant:  dw 0                  ; l'heure, pour les voix
 fait:     dw 0                  ; quand s'occuper d'elles à nouveau
 durees:   dw 0
 air:      db 0
-vers_air: db %d,0
+vers_air: db 0,0                ; un renvoi : l'air qui commence
 jam:      db 0
 coup_vu:  db 0
-espace:   db 128
-a_faire:  dw travaux
+espace:   db 0
+a_faire:  dw 0                  ; le prochain travail
 n_reste:  db 0
 b_per:    dw 0
 b_neuve:  db 0
 b_deb:    dw 0
 b_env:    db 0
-b_vol:    db #FF
+b_vol:    db 0
 c_oui:    db 0
 c_env:    dw 0
 c_deb:    dw 0
@@ -448,12 +453,22 @@ c_pas:    db 0
 c_mel:    db 0                  ; le mélangeur, tel que la puce l'a reçu
 a_deb:    dw 0
 a_env:    db 0
-a_vol:    db #FF
+a_vol:    db 0
 a_sorte:  db 0
 a_racine: db 0
 a_rang:   db 0
 a_der:    dw 0
-""" % P.RENVOI
+""" + V.ETAT + """
+etat_fin:
+          assert etat>>8 == etat_fin>>8
+"""
+INITIAL = {"piste": "lo(pistes)", "piste+1": "hi(pistes)", "pistes+2": "lo(vers_air)", "pistes+3": "hi(vers_air)", "vers_air": P.RENVOI,
+           "a_faire": "lo(travaux)", "a_faire+1": "hi(travaux)", "b_vol": 255, "a_vol": 255, **V.INITIAL}
+
+# ce que la démo change dans le moteur : des sauts vers elle, et des lignes un peu plus longues
+ECHANGES = [("noel", 1)] + [("%s+%d" % (ou, k), x) for ou, vers in (("m_porte", "m_noel"), ("m_mil", "m_milieu"))
+                            for k, x in enumerate(("#C3", "lo(%s)" % vers, "hi(%s)" % vers))] + [
+    ("m_puce", "#AF"), ("m_brp+1", 11), ("m_lent+1", LENT)]
 
 
 def tout(c):
@@ -461,8 +476,11 @@ def tout(c):
     import musique
     lignes, taille = P.compiler(musique.AIRS)
     d = c.durees
-    r = ["; --- la démo de Noël : tables, programme, partition (tools/gen_noel.py) ---"]
+    r = ["; --- la démo de Noël : tables, programme, partition, images (tools/gen_noel.py) ---"]
     r += ["%-9s equ %d" % ("d_" + n, d[n]) for n in ("ligne", "saute", "silence", "debut")]
-    r += P.tables(T_ENV, T_NOTES)
-    r += ["m_noel_code:"] + c.noel + [ETAT, "travaux:  dw " + ",".join(c.demo.travaux), "m_noel_part:"] + lignes + ["m_noel_fin:"]
-    return "\n".join(r)
+    t, k = P.tables(T_ENV, T_NOTES), len(P.FRAPPES)
+    r += t[:-k] + ["initial:  db " + ",".join("lo(%s),%s" % x for x in INITIAL.items()) + ",#FF", "        assert $ <= #%04X" % (V.T_VIS << 8)]
+    pages, reste = V.tables(V.listes(ECHANGES))
+    r += pages + ETAT.split("\n") + t[-k:] + reste
+    r += ["m_noel_code:"] + c.noel + ["m_noel_prog:"] + V.programme(ECHANGES) + ["m_noel_part:"] + lignes
+    return "\n".join(r + ["m_noel_donnees:"] + V.donnees(musique.PAGES) + ["m_noel_fin:"])

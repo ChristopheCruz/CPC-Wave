@@ -309,8 +309,8 @@ def octets_pas(e, rang):
     return tuple(["%d" % t] + r)
 
 
-DEFAUTS = {"ctl": 128, "ctl+1": 0, "ctl+4": 64, "ctl+5": 64, "regles": 1, "n_velo": 22, "n_basse": RANG_ENV["tenue"],
-           "n_accord": RANG_ENV["plaque"], "n_pas": 0, "n_pas+1": 0, "n_porte": 0}
+DEFAUTS = {"ctl": 128, "ctl+1": 0, "ctl+3": 127, "ctl+4": 64, "ctl+5": 64, "regles": 1, "n_velo": 22, "n_basse": RANG_ENV["tenue"],
+           "n_accord": RANG_ENV["plaque"], "n_pas": 0, "n_pas+1": 0, "n_porte": 0, "v_choc": 0, "v_ho": 0, "v_rideau": 25}
 
 
 RENVOI = 192                                  # 192 + nombre d'étapes (63 au plus), adresse ; ou 192, l'air suivant

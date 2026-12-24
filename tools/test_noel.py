@@ -21,27 +21,24 @@ PAIRE = 128                                   # µs
 
 
 class BancNoel(banc.Banc):
-    """Le banc du moteur, la démo lancée."""
-    def __init__(self, air=0, code=None, controler=True):
+    """Le banc du moteur ; le programme part comme s'il venait de lancer la démo."""
+    def __init__(self, air=0, code=None, controler=True, demo=1):
         super().__init__(code, controler)
         c, s = self.c, self.sym
-        c.strict.append((N.DEBUT, N.FIN))
+        c.strict.append((s["M_NOEL_CODE"], s["M_NOEL_PROG"]))
         self.pm.branche = False
-        saut = lambda nom: bytes([0xC3, s[nom] & 255, s[nom] >> 8])      # noqa: E731
-        c.poke(s["NOEL"], b"\1")
-        c.poke(s["M_PORTE"], saut("M_NOEL"))
-        c.poke(s["M_MIL"], saut("M_MILIEU"))
-        c.poke(s["M_PUCE"], b"\xAF")
-        c.poke(s["M_BRP"] + 1, b"\x0B")
-        c.poke(s["M_LENT"] + 1, bytes([N.LENT]))
-        c.poke(s["VERS_AIR"] + 1, bytes([air]))
+        c.m.pc, c.m.a = s["D_DEPART"], demo
         self.decalages, self.etapes, self.notes, self.airs = set(), [], [], []
-        self.arrets.update({s["D_BOUCLE"]: self._boucle, s["V_TEMPS"]: self._temps})
-        self.t0 = None
+        self.arrets.update({s["D_BOUCLE"]: self._boucle, s["V_TEMPS"]: self._temps, s["D_PART"]: self._part})
+        self.t0, self.air = None, air
+
+    def _part(self):
+        """L'image est dessinée, le moteur va partir."""
+        self.c.poke(self.sym["VERS_AIR"] + 1, bytes([self.air]))
+        del self.points[:], self.puce[:]
 
     def _boucle(self):
-        e = self.c.m.alt_de & 255
-        h = (self.v("horloge", 2) + e) & 0xFFFF
+        h = (self.v("horloge", 2) + self.c.m.a + (self.c.m.alt_de & 255)) & 0xFFFF
         if self.t0 is None:
             self.t0 = self.c.t
         ecart = self.c.t - self.t0 - PAIRE * h

@@ -210,6 +210,10 @@ class CPC:
         self.ppi_a_input = False
         self.ppi_ctrl = []                    # écritures sur #F7
         self.gate_array = []                  # écritures sur #7F
+        self.encre, self.encres = 0, [20] * 17       # encre choisie ; couleurs du circuit vidéo (16 : bordure)
+        self.mode_video = 1
+        self.crtc_sel, self.crtc = 0, {1: 40, 6: 25, 12: 0x30, 13: 0}      # le contrôleur vidéo
+        self.crtc_log = []                    # (instant, registre, valeur)
         self.ram_block = 1                    # bloc montré en #4000-#7FFF
                                               # (self.window : fenêtre de texte)
         self.blocks = {b: bytes(0x4000) for b in (4, 5, 6, 7)}   # 64 Ko de plus
@@ -325,8 +329,19 @@ class CPC:
                     self.ppi_c |= 1 << bit
                 else:
                     self.ppi_c &= ~(1 << bit)
+        elif hi == 0xBC:
+            self.crtc_sel = value & 31
+        elif hi == 0xBD:
+            self.crtc[self.crtc_sel] = value
+            self.crtc_log.append((self.t, self.crtc_sel, value))
         elif hi == 0x7F:
             self.gate_array.append((self.t, value))
+            if value < 0x40:
+                self.encre = 16 if value & 16 else value & 15
+            elif value < 0x80:
+                self.encres[self.encre] = value & 31
+            elif value < 0xC0:
+                self.mode_video = value & 3
             if value & 0xC0 == 0xC0:          # configuration de la mémoire (6128)
                 self._ram_config(value & 7)
 

@@ -25,7 +25,8 @@ Le code de contrôle est du texte :
     .court c                petit bloc, même durée qu'il soit exécuté ou non ;
                               .sinon ; .fin.  Il tient entre deux noyaux.
     .si nz                  bloc de toute taille, exécuté si Z = 0 ; .sinon ; .fin
-    .boucle                 bloc répété ; .jusqua z le termine
+    .boucle                 bloc répété ; .jusqua z le termine.  .boucle 8 : toujours huit
+                              tours, dont la durée est donc connue d'avance
     .min b   .max b         A = le plus petit (le plus grand) de A et B, 4 NOP
     .appel nom              sous-programme : phases fixées par sa définition
     .saut nom               saut à un point dont la phase est connue (.saut_si z nom ; si ce
@@ -64,6 +65,18 @@ RESERVES = set("""a b c d e f h l i r af bc de hl ix iy sp ixh ixl iyh iyl nz z 
     ld push pop ex exx add adc sub sbc and or xor cp inc dec neg cpl scf ccf nop halt di ei im daa
     rla rra rlca rrca rl rr rlc rrc sla sra srl bit set res in out jp jr call ret rst djnz ldi ldir""".split())
 _cache = {}
+# Attendre en peu d'octets, sans rien changer (il faut une pile) : [(durée, instructions, octets)]
+ATTENTES = [(19, ["rst #38"], 1), (12, ["ex (sp),hl", "ex (sp),hl"], 2), (7, ["push hl", "pop hl"], 2), (4, ["inc hl", "dec hl"], 2),
+            (3, ["jr $+2"], 2), (1, ["nop"], 1)]
+_attente = [(0, [])]
+
+
+def attente(n):
+    """n NOP avec le moins d'octets possible."""
+    while len(_attente) <= n:
+        k = len(_attente)
+        _attente.append(min(((_attente[k - d][0] + o, _attente[k - d][1] + i) for d, i, o in ATTENTES if d <= k), key=lambda x: (x[0], len(x[1]))))
+    return _attente[n][1]
 
 
 def _neutre(i):
@@ -182,6 +195,8 @@ def lire(texte):
         mot = l.split()[0]
         if mot in (".si", ".court", ".boucle"):
             b = [mot, l.split()[1:], [], None]
+            if mot == ".boucle" and b[1]:
+                b[3] = int(b[1][0])
             pile[-1].append(b)
             pile.append(b[2])
         elif mot == ".sinon":
@@ -222,6 +237,7 @@ class Tranches:
         self.tasse = False                    # True : attentes en peu d'octets (il faut une pile)
         self.compter = False                  # True : les blocs ajoutent leur durée à E'
         self.comptes, self.marques = {}, {}   # durées (paires), instants retenus
+        self.prevus, self.longs = {}, set()   # celles du passage précédent ; celles qu'on n'abrège pas
 
     # --- les briques --------------------------------------------------------------
     @property
@@ -244,11 +260,8 @@ class Tranches:
         assert n >= 0, n
         self.t += n
         if self.tasse:
-            for d, i in (19, ["rst #%02X" % RST_ATTENTE]), (7, ["push hl", "pop hl"]), (3, ["jr $+2"]):
-                while n >= d:
-                    self.poser(i)
-                    n -= d
-        if n:
+            self.poser(attente(n))
+        elif n:
             self.l.append("        ds %d" % n)
 
     def etiquette(self, nom):
@@ -278,9 +291,17 @@ class Tranches:
         self.t += SIMPLE - 1 + entre
 
     def compte(self, nom):
-        """E' += nom, sans toucher aux registres (AF' est perdu)."""
-        self._place(8)
-        self.dire(["ex af,af'", "exx", "ld a,e", "add a," + nom, "ld e,a", "exx", "ex af,af'"])
+        """E' += nom, sans toucher aux registres (AF' est perdu).  D'un passage à l'autre, les
+        durées sont connues : rien pour 0, des inc e pour les petites."""
+        n = self.prevus.get(nom, 99)
+        if nom in self.longs or n > 3:
+            i = ["ld a,e", "add a," + nom, "ld e,a"]
+        else:
+            i = ["inc e"] * n
+        if i:
+            i = ["ex af,af'", "exx"] + i + ["exx", "ex af,af'"]
+            self._place(duree(i))
+            self.dire(i)
 
     def _compte(self):
         nom = "q_%d" % len(self.comptes)
@@ -418,12 +439,14 @@ class Tranches:
             e, debut, t0 = self.nouvelle(), self.phase, self.t
             self.etiquette(e)
             self.controle(contenu)
-            q = self._compte() if self.compter else None      # (chaque tour)
+            q = self._compte() if self.compter and not sinon else None      # (chaque tour)
             self.vers(debut - 3)
             self.dire(["jp %s,%s" % (INVERSE[args[0]], e)])
             if q:
                 self.durer(q, self.t - t0)
                 self.t = t0
+            elif sinon:
+                self.t = t0 + sinon * (self.t - t0)
             return
         self._place(3)
         e, t0 = self.nouvelle(), self.t
@@ -536,7 +559,7 @@ class Tranches:
             for x in a:
                 if isinstance(x, list):
                     visite(x[2])
-                    visite(x[3] or [])
+                    visite(x[3] if isinstance(x[3], list) else [])
                 elif not x.startswith("."):
                     v.extend(p for _, p in _parties(x))
         visite(arbre)

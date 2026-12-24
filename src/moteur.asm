@@ -56,22 +56,53 @@ q_47     equ 0
 q_48     equ 1
 q_49     equ 0
 q_50     equ 2
-q_51     equ 2
+q_51     equ 1
 q_52     equ 1
 q_53     equ 1
-q_54     equ 1
+q_54     equ 2
 q_55     equ 2
 q_56     equ 1
 q_57     equ 1
 q_58     equ 1
+q_59     equ 0
+q_60     equ 0
+q_61     equ 1
+q_62     equ 1
+q_63     equ 1
+q_64     equ 7
 q_d_temps equ 6
 q_d_voix equ 4
-q_61     equ 5
-q_62     equ 5
-q_63     equ 3
-q_64     equ 2
-q_65     equ 1
-q_j_clavier equ 5
+q_67     equ 5
+q_68     equ 5
+q_69     equ 3
+q_70     equ 1
+q_71     equ 1
+q_j_clavier equ 6
+q_j_neige equ 15
+q_74     equ 1
+q_j_onde equ 12
+q_76     equ 1
+q_j_texte equ 4
+q_78     equ 1
+q_j_nom  equ 3
+q_80     equ 1
+q_81     equ 2
+q_82     equ 1
+q_83     equ 7
+q_j_traineau equ 3
+q_85     equ 1
+q_j_decor equ 7
+q_87     equ 1
+q_88     equ 0
+q_89     equ 0
+q_90     equ 1
+q_91     equ 1
+q_92     equ 1
+q_93     equ 0
+q_j_rythme equ 7
+q_95     equ 9
+q_j_bras equ 3
+q_j_reprend equ 3
         ex af,af'
         exx
 m_impair:
@@ -465,13 +496,6 @@ m_h42:
         ld a,h
         ld (e1_max),a
         ld hl,0
-        ex af,af'
-        exx
-        ld a,e
-        add a,q_14
-        ld e,a
-        exx
-        ex af,af'
         jp m_x45
 m_x44:
         ld hl,#FFFF
@@ -499,23 +523,14 @@ m_h43:
 m_x46:
         ds 7
 m_x47:
-        ex af,af'
-        exx
-        ld a,e
-        add a,q_15
-        ld e,a
-        exx
-        ex af,af'
         ds 11
 m_x45:
         ex af,af'
         exx
-        ld a,e
-        add a,q_16
-        ld e,a
+        inc e
         exx
         ex af,af'
-        ds 1
+        ds 12
         ex af,af'
         exx
         ld l,(hl)
@@ -613,12 +628,10 @@ m_h45:
         ex af,af'
         ex af,af'
         exx
-        ld a,e
-        add a,q_17
-        ld e,a
+        inc e
         exx
         ex af,af'
-        ds 30
+        ds 33
         ex af,af'
         exx
         ld l,(hl)
@@ -636,12 +649,10 @@ m_h45:
 m_x50:
         ex af,af'
         exx
-        ld a,e
-        add a,q_18
-        ld e,a
+        inc e
         exx
         ex af,af'
-        ds 27
+        ds 30
         ex af,af'
         exx
 m_h46:
@@ -846,11 +857,10 @@ m_x57:
         ld (haut),hl
         ex af,af'
         exx
-        ld a,e
-        add a,q_19
-        ld e,a
+        inc e
         exx
         ex af,af'
+        ds 3
 m_x53:
         ld a,(lfo)
         ld d,a
@@ -1711,12 +1721,10 @@ m_h63:
 m_x91:
         ex af,af'
         exx
-        ld a,e
-        add a,q_21
-        ld e,a
+        inc e
         exx
         ex af,af'
-        ds 2
+        ds 5
         ex af,af'
         exx
         ld l,(hl)
@@ -1749,12 +1757,10 @@ m_h64:
 m_x90:
         ex af,af'
         exx
-        ld a,e
-        add a,q_22
-        ld e,a
+        inc e
         exx
         ex af,af'
-        ds 10
+        ds 13
         ex af,af'
         exx
         ld l,(hl)
@@ -2203,13 +2209,6 @@ m_x97:
         ld (hl),b
         ld l,c
         ld (hl),b
-        ex af,af'
-        exx
-        ld a,e
-        add a,q_24
-        ld e,a
-        exx
-        ex af,af'
         jp m_x99
 m_x98:
         dec a
@@ -2241,12 +2240,11 @@ m_x98:
         ld (dcad),a
         ex af,af'
         exx
-        ld a,e
-        add a,q_depart
-        ld e,a
+        inc e
         exx
         ex af,af'
         ld a,#7E
+        ds 3
         rst #08
         ld (m_h0),a
         ld (m_h1),a
@@ -2495,13 +2493,6 @@ m_x98:
         exx
         ex af,af'
         ld (m_h121),a
-        ex af,af'
-        exx
-        ld a,e
-        add a,q_25
-        ld e,a
-        exx
-        ex af,af'
         jp m_x101
 m_x100:
         xor a
@@ -2827,12 +2818,11 @@ m_r4:
         ld (m_h121),a
         ex af,af'
         exx
-        ld a,e
-        add a,q_26
-        ld e,a
+        inc e
+        inc e
         exx
         ex af,af'
-        ds 18
+        ds 20
         rst #08
         ds 35
         ex af,af'
@@ -2848,7 +2838,7 @@ m_r4:
         out (c),0
         exx
         ex af,af'
-        ds 15
+        ds 7
 m_x101:
         ex af,af'
         exx
@@ -2858,7 +2848,7 @@ m_x101:
         exx
         ex af,af'
 m_x99:
-        ds 11
+        ds 19
         rst #08
         ds 5
         jp m_ecran
@@ -4438,9 +4428,16 @@ n_accord: db 0                  ; et celle des accords
 n_ou:     db 0                  ; une rampe : le bouton qui tourne tout seul (son adresse dans cette page),
 n_pas:    dw 0                  ;   de combien à chaque fois (en 1/256), 0 : arrêté,
 n_fin:    db 0                  ;   et jusqu'où
+
+v_page:   db 0                  ; ce que la partition demande à l'image : une page de texte,
+v_pal:    db 0                  ;   une palette,
+v_choc:   db 0                  ;   l'effet d'une frappe,
+v_ho:     db 0                  ;   les rires (1, 2),
+v_rideau: db 25                 ;   les rangées visibles,
+v_traineau: db 0                ;   le traîneau
         assert $ <= #2000
         org #4000
-; --- la démo de Noël : tables, programme, partition (tools/gen_noel.py) ---
+; --- la démo de Noël : tables, programme, partition, images (tools/gen_noel.py) ---
 d_ligne   equ 28
 d_saute   equ 22
 d_silence equ 7
@@ -4459,6 +4456,120 @@ d_debut   equ 22
         dw 1911,1804,1703,1607,1517,1432,1351,1276,1204,1136,1073,1012,956,902,851,804,758,716,676,638,602,568,536,506,478,451,426,402,379,358,338,319,301,284,268,253,239,225,213,201,190,179,169,159,150,142,134,127,119,113,106,100,95,89,84,80,75,71,67,63,60,56,53,50,47,45,42,40,38,36,34,32,30,28,27,25,24,22,21,20
         db 0,8,14,24,0,6,14,24,0,8,14,20,0,6,14,20,0,10,14,24,0,14,24,14,0,0,0,0,48,48,48,48
         dw f_0,f_1,f_2,f_3,f_4,f_5,f_6,f_7,f_8,f_9,f_10
+initial:  db lo(piste),lo(pistes),lo(piste+1),hi(pistes),lo(pistes+2),lo(vers_air),lo(pistes+3),hi(vers_air),lo(vers_air),192,lo(a_faire),lo(travaux),lo(a_faire+1),hi(travaux),lo(b_vol),255,lo(a_vol),255,lo(rid_n),1,lo(ne_ici),112,lo(no_vu),255,lo(tx_p+8),64,lo(tx_m+8),64,#FF
+        assert $ <= #4200
+        org #4200
+        db #E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#E4,#E6,#E4,#E6,#E4,#E6,#D4,#E6,#D4,#96,#F4,#96,#D4,#96,#C4,#46,#E4,#F6,#F3,#F6,#C3,#A6,#C3
+        org #4220
+echanges:
+        dw noel : db 1
+        dw m_porte+0 : db #C3
+        dw m_porte+1 : db lo(m_noel)
+        dw m_porte+2 : db hi(m_noel)
+        dw m_mil+0 : db #C3
+        dw m_mil+1 : db lo(m_milieu)
+        dw m_mil+2 : db hi(m_milieu)
+        dw m_puce : db #AF
+        dw m_brp+1 : db 11
+        dw m_lent+1 : db 2
+        assert $ <= #4240
+        org #4240
+        db #C0,#C0,#C0,#42,#81,#C0,#81,#42,#42,#C0,#42,#42,#03,#C0,#03,#42,#C0,#C0,#C0,#E8,#D4,#C0,#D4,#E8,#E8,#C0,#E8,#E8,#FC,#C0,#FC,#E8
+        db #C0,#C0,#C0,#48,#84,#C0,#84,#48,#48,#C0,#48,#48,#0C,#C0,#0C,#48,#40,#5A,#75,#41,#5C,#77,#43,#5E,#79,#45,#60,#7B,#47,#62,#7D,#49
+        db #64,#7F,#4B,#66,#81,#4D,#68,#83,#4F,#6A,#8C,#57,#6C,#8E,#59,#74,#5C,#4C,#4E,#4A,#4B,#00,#30,#01,#30,#28,#30,#29,#30,#27
+        org #429E
+puce_page: db 8,0, 9,0, 10,0, 11,1, 12,0, 13,0, 7
+puce_7:   db 0,#FF
+          db 1,40, 2,46, 6,25, 12,#30, 13,0     ; le contrôleur vidéo, comme au départ
+liste_frappe: dw j_rythme,j_bras,j_bras,j_bras,j_bras,j_bras,j_bras,j_bras,j_bras
+liste_fin: dw j_reprend
+noms_ou:  db 0,7,17,25,36,47,59,67,74,80,88,96,103,110,118,126,133
+        assert $ <= #42E0
+        org #42E0
+        db #E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4,#E6,#F4
+        org #4300
+        db #44,#54,#4B,#4C,#5C,#47,#56,#52,#4A,#5F,#5B,#4F,#54,#55,#54,#40,#57,#54,#4B,#4C,#5C,#47,#56,#52,#4A,#5B,#4A,#4C,#54,#53,#54,#40
+        db #44,#54,#4B,#4C,#5C,#47,#56,#52,#4A,#5F,#43,#45,#54,#55,#54,#40,#54,#54,#4B,#4D,#58,#4F,#46,#42,#53,#5D,#52,#4D,#54,#58,#54,#44
+        db #58,#54,#4B,#45,#44,#43,#5D,#5A,#4A,#4D,#53,#4A,#54,#5D,#54,#46,#44,#54,#43,#4C,#5C,#47,#56,#5A,#4A,#4E,#4A,#4E,#54,#55,#54,#5E
+        db #58,#54,#4B,#4C,#5C,#47,#56,#52,#4A,#4F,#4A,#53,#54,#5D,#54,#40,#5D,#54,#4B,#4C,#5C,#47,#56,#52,#4A,#53,#5A,#4D,#54,#4D,#54,#58
+        db #46,#54,#4B,#4C,#5C,#47,#56,#52,#4A,#53,#43,#4D,#54,#42,#54,#40,#5C,#54,#4B,#4C,#58,#47,#56,#52,#4A,#43,#4A,#4B,#54,#4C,#54,#5E
+        db #51,#C1,#A1,#C1,#5E,#C2,#0E,#C2,#A1,#C1,#F1,#C1,#0E,#C2,#BE,#C1,#F1,#C1,#41,#C2,#BE,#C1,#6E,#C1,#41,#C2,#91,#C2,#6E,#C1,#D2,#C7
+        db #6E,#C1,#BE,#C1,#41,#C2,#F1,#C1,#BE,#C1,#0E,#C2,#F1,#C1,#A1,#C1,#0E,#C2,#5E,#C2,#A1,#C1,#51,#C1,#5E,#C2,#AE,#C2,#51,#C1,#D2,#C7
+        org #43E0
+travaux:  dw j_clavier,j_neige,j_onde,j_texte,j_neige,j_onde,j_nom,j_traineau,j_neige,j_onde,j_texte,j_neige,j_traineau,j_decor
+        assert $ <= #4400
+        org #4400
+        org #4400
+        db #A0,#50,#D8,#00,#00,#00,#00,#00,#50,#A0,#A0,#F0,#50,#50,#50,#A0,#00,#00,#00,#F0,#F0,#F0,#00,#00,#00,#00,#00,#01,#A0,#A0,#A0,#50
+        db #00,#00,#00,#01,#00,#00,#00,#00,#A0,#50,#D8,#00,#00,#00,#00,#50,#50,#A0,#A0,#F0,#F0,#F0,#A0,#00,#00,#00,#00,#F0,#F0,#F0,#50,#00
+        db #00,#00,#00,#01,#00,#00,#00,#A0,#00,#00,#00,#01,#00,#00,#00,#00,#00,#00,#10,#10,#00,#00,#00,#03,#00,#00,#00,#00,#30,#CC,#64,#03
+        db #44,#8C,#46,#CC,#CC,#CC,#CC,#03,#88,#09,#89,#46,#CC,#CC,#CC,#03,#00,#00,#00,#02,#88,#CC,#10,#03,#00,#00,#00,#20,#20,#20,#00,#02
+        db #00,#00,#00,#00,#00,#00,#00,#00,#00,#00,#00,#00,#00,#00,#00,#00
+
+; --- l'état de la démo -----------------------------------------------------------------
+etat:
+horloge:  dw 0                  ; le temps, par pas de 128 µs
+prochain: dw 0                  ; l'instant de la prochaine étape
+piste:    dw 0                  ; la piste qui la contient
+pistes:   dw 0,0                ; mélodie, basse, batterie et accords : l'instant, la lecture, un renvoi
+          db 0,0,0, 0,0,0,0,0,0,0, 0,0,0,0,0,0,0
+fin_oui:  db 0                  ; 1 : la note en cours s'arrêtera
+fin_porte: dw 0                 ;   à cet instant
+besoin:   dw 0                  ; ce que durera la prochaine ligne
+quota:    db 0                  ; travaux permis avant elle
+instant:  dw 0                  ; l'heure, pour les voix
+fait:     dw 0                  ; quand s'occuper d'elles à nouveau
+durees:   dw 0
+air:      db 0
+vers_air: db 0,0                ; un renvoi : l'air qui commence
+jam:      db 0
+coup_vu:  db 0
+espace:   db 0
+a_faire:  dw 0                  ; le prochain travail
+n_reste:  db 0
+b_per:    dw 0
+b_neuve:  db 0
+b_deb:    dw 0
+b_env:    db 0
+b_vol:    db 0
+c_oui:    db 0
+c_env:    dw 0
+c_deb:    dw 0
+c_pas:    db 0
+c_mel:    db 0                  ; le mélangeur, tel que la puce l'a reçu
+a_deb:    dw 0
+a_env:    db 0
+a_vol:    db 0
+a_sorte:  db 0
+a_racine: db 0
+a_rang:   db 0
+a_der:    dw 0
+
+frappe:   db 0                  ; la dernière frappe
+a_suite:  dw 0                  ; où reprendre après elle
+co_n:     db 0                  ; ce qui bat : 0 à 4
+eclat:    db 0                  ; l'éclair : 0, ou sa place dans la palette
+lu_s:     db 0                  ; les lumières : 0 ou 1
+en_k:     db 0                  ; la dernière encre envoyée
+decal:    db 0                  ; l'image, décalée d'autant
+sa_n:     db 0
+rid_n:    db 0
+br_n:     db 0                  ; rangées de bras à copier
+br_s:     db 0                  ; le bras qui se lève : 0 ou 32
+ne_ici:   db 0
+on_col:   db 0
+on_pas:   dw 0
+on_pos:   dw 0
+no_vu:    db 0
+tr_oui:   db 0
+tr_x:     db 0
+tr_k:     db 0
+tx_p:     ds 9
+tx_m:     ds 9
+
+etat_fin:
+          assert etat>>8 == etat_fin>>8
+
 f_0: db 10,15,145,6,47,152,0,47,161,0,46,171,0,45,181,0,44,190,0,43,197,0,41,203,0,39,206,0,36,209,0     ; K
 f_1: db 14,15,145,12,14,149,9,77,0,8,76,0,7,75,0,6,74,0,6,73,0,6,72,0,6,71,0,6,69,0,6,68,0,6,67,0,6,66,0,6,65,0,6     ; S
 f_2: db 4,73,0,1,70,0,1,67,0,1,65,0,1     ; h
@@ -4470,6 +4581,8 @@ f_7: db 10,15,147,9,46,151,0,45,156,0,45,161,0,44,166,0,43,170,0,41,174,0,39,177
 f_8: db 152,78,0,3,77,0,4,76,0,5,75,0,5,75,0,5,74,0,5,73,0,5,73,0,5,72,0,5,72,0,5,71,0,5,71,0,5,70,0,5,70,0,5,69,0,5,69,0,5,68,0,5,68,0,5,67,0,5,67,0,5,66,0,5,66,0,5,65,0,5,65,0,5     ; C
 f_9: db 9,69,0,7,72,0,6,74,0,5,74,0,5,73,0,5,71,0,5,69,0,5,67,0,5,65,0,5     ; H
 f_10: db 148,66,0,24,67,0,22,68,0,20,69,0,18,70,0,17,71,0,16,71,0,17,72,0,18,72,0,20,71,0,22,71,0,24,70,0,24,69,0,24,69,0,24,68,0,24,67,0,24,67,0,24,66,0,24,66,0,24,65,0,24     ; V
+ctl_repos: db 128,0,0,127,64,64,64,64
+encres_synthe: db #44,#4A,#53,#4B,#44
 m_noel_code:
 v_voix:
         ld hl,(instant)
@@ -4522,22 +4635,15 @@ m_x183:
         ld (regles),a
         ex af,af'
         exx
-        ld a,e
-        add a,q_28
-        ld e,a
+        inc e
+        inc e
         exx
         ex af,af'
-        push hl
-        pop hl
-        push hl
-        pop hl
-        jr $+2
-        rst #20
         rst #38
-        push hl
-        pop hl
-        jr $+2
-        ds 2
+        rst #20
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
 m_x181:
         rst #08
         ld a,(fin_oui)
@@ -4564,34 +4670,31 @@ m_x186:
 m_x187:
         ex af,af'
         exx
-        ld a,e
-        add a,q_29
-        ld e,a
+        inc e
         exx
         ex af,af'
+        jr $+2
         rst #08
-        rst #38
+        nop
         push hl
         pop hl
-        ds 1
+        rst #38
 m_x185:
-        jr $+2
-        ds 1
+        inc hl
+        dec hl
         rst #20
         ex af,af'
         exx
-        ld a,e
-        add a,q_30
-        ld e,a
+        inc e
         exx
         ex af,af'
-        rst #38
-        jr $+2
-        ds 1
-        rst #08
         push hl
         pop hl
-        ds 1
+        rst #38
+        rst #08
+        nop
+        push hl
+        pop hl
 m_x184:
         ld a,(b_neuve)
         or a
@@ -4603,14 +4706,12 @@ m_x184:
         ld c,a
         jr $+2
         rst #20
+        ex (sp),hl
+        ex (sp),hl
         rst #38
-        push hl
-        pop hl
-        jr $+2
-        ds 2
         rst #08
-        rst #38
         jr $+2
+        rst #38
         call m_ay
         ld d,h
         inc c
@@ -4618,11 +4719,12 @@ m_x184:
         call m_ay
         ex af,af'
         exx
-        ld a,e
-        add a,q_31
-        ld e,a
+        inc e
+        inc e
+        inc e
         exx
         ex af,af'
+        nop
         push hl
         pop hl
 m_x188:
@@ -4647,32 +4749,31 @@ m_x189:
         ld a,(hl)
         ld hl,b_vol
         cp (hl)
-        ds 1
+        nop
         rst #08
         jp z,m_x190
         ld (hl),a
         ld d,a
         ld c,8
-        push hl
-        pop hl
-        push hl
-        pop hl
+        nop
+        nop
+        ex (sp),hl
+        ex (sp),hl
         call m_ay
         ex af,af'
         exx
-        ld a,e
-        add a,q_32
-        ld e,a
+        inc e
+        inc e
         exx
         ex af,af'
+        nop
+        inc hl
+        dec hl
         rst #38
-        jr $+2
         rst #20
+        ex (sp),hl
+        ex (sp),hl
         rst #38
-        push hl
-        pop hl
-        jr $+2
-        ds 2
         rst #08
         jr $+2
 m_x190:
@@ -4683,8 +4784,8 @@ m_x190:
         ld de,(c_deb)
         or a
         sbc hl,de
-        jr $+2
-        ds 1
+        inc hl
+        dec hl
         rst #20
         ld de,(c_env)
         ld a,(de)
@@ -4721,7 +4822,7 @@ m_x194:
         ld h,0
         add hl,de
         ld a,(hl)
-        ds 1
+        nop
         rst #20
         inc hl
         ld ixl,a
@@ -4733,22 +4834,23 @@ m_x194:
         and 32
         jp nz,m_x197
         ld c,6
+        jr $+2
         push hl
         pop hl
-        jr $+2
         rst #08
-        rst #38
         jr $+2
+        rst #38
         call m_ay
         ex af,af'
         exx
-        ld a,e
-        add a,q_33
-        ld e,a
+        inc e
+        inc e
         exx
         ex af,af'
+        nop
+        inc hl
+        dec hl
         rst #38
-        jr $+2
         rst #20
         rst #38
 m_x197:
@@ -4772,18 +4874,16 @@ m_x199:
 m_x200:
         ld d,l
         ld c,4
+        nop
         push hl
         pop hl
-        ds 1
         rst #20
+        ex (sp),hl
+        ex (sp),hl
         rst #38
-        push hl
-        pop hl
-        jr $+2
-        ds 2
         rst #08
-        rst #38
         jr $+2
+        rst #38
         call m_ay
         ld d,h
         inc c
@@ -4796,16 +4896,16 @@ m_x200:
         ld e,a
         exx
         ex af,af'
-        rst #38
         jr $+2
-        rst #20
         rst #38
+        rst #20
         push hl
         pop hl
+        rst #38
 m_x198:
         ld a,ixl
         and 32
-        ds 1
+        nop
         rst #08
         or #1A
         ld d,a
@@ -4823,28 +4923,25 @@ m_x202:
         ld a,d
         ld (c_mel),a
         ld c,7
-        ds 2
+        nop
+        nop
         rst #20
+        ex (sp),hl
+        ex (sp),hl
         rst #38
-        push hl
-        pop hl
-        jr $+2
-        ds 2
         rst #08
-        rst #38
         jr $+2
+        rst #38
         call m_ay
         ex af,af'
         exx
-        ld a,e
-        add a,q_35
-        ld e,a
+        inc e
+        inc e
         exx
         ex af,af'
-        push hl
-        pop hl
         jr $+2
-        jr $+2
+        ex (sp),hl
+        ex (sp),hl
 m_x203:
         ld a,ixl
         and 15
@@ -4852,32 +4949,26 @@ m_x203:
         ld (a_vol),a
         rst #20
         ld c,10
-        rst #38
+        jr $+2
         push hl
         pop hl
-        jr $+2
-        rst #08
         rst #38
+        rst #08
         jr $+2
+        rst #38
         call m_ay
         ex af,af'
         exx
-        ld a,e
-        add a,q_36
-        ld e,a
+        inc e
+        inc e
+        inc e
         exx
         ex af,af'
+        nop
+        nop
         push hl
         pop hl
-        ds 1
 m_x196:
-        ex af,af'
-        exx
-        ld a,e
-        add a,q_37
-        ld e,a
-        exx
-        ex af,af'
         jp m_x204
 m_x195:
         xor a
@@ -4886,45 +4977,45 @@ m_x195:
         ld a,d
         ld (c_mel),a
         ld c,7
+        nop
         push hl
         pop hl
-        ds 1
         rst #20
+        ex (sp),hl
+        ex (sp),hl
         rst #38
-        push hl
-        pop hl
-        jr $+2
-        ds 2
         rst #08
-        rst #38
         jr $+2
+        rst #38
         call m_ay
         ex af,af'
         exx
-        ld a,e
-        add a,q_38
-        ld e,a
+        inc e
+        inc e
         exx
         ex af,af'
-        rst #38
+        nop
+        ex (sp),hl
+        ex (sp),hl
 m_x204:
-        jr $+2
+        ex af,af'
+        exx
+        inc e
+        inc e
+        exx
+        ex af,af'
+        nop
+        inc hl
+        dec hl
         rst #20
-        ex af,af'
-        exx
-        ld a,e
-        add a,q_39
-        ld e,a
-        exx
-        ex af,af'
+        ex (sp),hl
+        ex (sp),hl
         rst #38
-        jr $+2
-        ds 1
         rst #08
+        inc hl
+        dec hl
         push hl
         pop hl
-        jr $+2
-        ds 1
 m_x191:
         ld a,(c_oui)
         or a
@@ -4949,32 +5040,31 @@ m_x206:
         ld a,(hl)
         ld hl,a_vol
         cp (hl)
-        ds 1
+        nop
         rst #08
         jp z,m_x207
         ld (hl),a
         ld d,a
         ld c,10
-        push hl
-        pop hl
-        push hl
-        pop hl
+        nop
+        nop
+        ex (sp),hl
+        ex (sp),hl
         call m_ay
         ex af,af'
         exx
-        ld a,e
-        add a,q_40
-        ld e,a
+        inc e
+        inc e
         exx
         ex af,af'
+        nop
+        inc hl
+        dec hl
         rst #38
-        jr $+2
         rst #20
+        ex (sp),hl
+        ex (sp),hl
         rst #38
-        push hl
-        pop hl
-        jr $+2
-        ds 2
         rst #08
         jr $+2
 m_x207:
@@ -4986,7 +5076,7 @@ m_x207:
         or a
         sbc hl,de
         jp c,m_x208
-        ds 1
+        nop
         rst #20
         ld hl,(instant)
         ld (a_der),hl
@@ -5017,26 +5107,25 @@ m_x207:
         call m_ay
         ex af,af'
         exx
-        ld a,e
-        add a,q_41
-        ld e,a
+        inc e
+        inc e
+        inc e
         exx
         ex af,af'
+        jr $+2
         rst #38
-        ds 2
 m_x208:
-        ds 1
+        nop
         rst #20
         ex af,af'
         exx
-        ld a,e
-        add a,q_42
-        ld e,a
+        inc e
+        inc e
         exx
         ex af,af'
-        rst #38
         jr $+2
-        ds 1
+        jr $+2
+        rst #38
         rst #08
         rst #38
 m_x205:
@@ -5049,7 +5138,7 @@ v_temps:
         ld hl,(horloge)
         dec hl
         ld (fait),hl
-        ds 1
+        nop
         rst #08
         ld ix,(piste)
         ld l,(ix+2)
@@ -5060,7 +5149,8 @@ v_temps:
         inc hl
         ld e,(hl)
         and 63
-        ds 2
+        nop
+        nop
         rst #20
         jp z,m_x210
         inc hl
@@ -5070,16 +5160,6 @@ v_temps:
         ld (ix+5),l
         ld (ix+6),h
         ex de,hl
-        jr $+2
-        jr $+2
-        rst #08
-        ex af,af'
-        exx
-        ld a,e
-        add a,q_43
-        ld e,a
-        exx
-        ex af,af'
         jp m_x211
 m_x210:
         ld (porte),a
@@ -5093,7 +5173,7 @@ m_x210:
         ld a,e
         ld (air),a
         ld hl,d_defauts
-        ld b,11
+        ld b,15
         ld d,#1F
 m_x212:
         ld e,(hl)
@@ -5104,21 +5184,19 @@ m_x212:
         dec b
         ex af,af'
         exx
-        ld a,e
-        add a,q_44
-        ld e,a
+        inc e
         exx
         ex af,af'
-        rst #20
-        rst #38
-        push hl
-        pop hl
         jr $+2
-        ds 2
+        rst #20
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
         rst #08
+        nop
+        nop
         push hl
         pop hl
-        ds 2
         jp nz,m_x212
         ld a,(air)
         add a,a
@@ -5129,7 +5207,7 @@ m_x212:
         ld hl,airs
         add hl,de
         ld e,(hl)
-        ds 1
+        nop
         rst #20
         inc hl
         ld d,(hl)
@@ -5143,7 +5221,7 @@ m_x212:
         ld e,(hl)
         inc hl
         ld d,(hl)
-        ds 1
+        nop
         rst #08
         inc hl
         ld (pistes+9),de
@@ -5153,7 +5231,7 @@ m_x212:
         ld (pistes+16),de
         ld hl,(prochain)
         ld (pistes),hl
-        ds 1
+        nop
         rst #20
         ld de,52
         add hl,de
@@ -5162,34 +5240,29 @@ m_x212:
         pop hl
         ex af,af'
         exx
-        ld a,e
-        add a,q_45
-        ld e,a
+        inc e
+        inc e
         exx
         ex af,af'
         jr $+2
-        ds 1
-        rst #08
-        push hl
-        pop hl
-        jr $+2
-        ds 1
 m_x211:
+        jr $+2
+        rst #08
         ex af,af'
         exx
-        ld a,e
-        add a,q_46
-        ld e,a
+        inc e
         exx
         ex af,af'
         jr $+2
-        ds 1
+        jr $+2
+        ex (sp),hl
+        ex (sp),hl
 m_x209:
         ld a,(hl)
         inc hl
         ld iyl,a
         rla
-        ds 1
+        nop
         rst #20
         jp nc,m_x213
         ld c,(hl)
@@ -5213,13 +5286,6 @@ m_x215:
         jp z,m_x216
         dec a
         ld (jam),a
-        ex af,af'
-        exx
-        ld a,e
-        add a,q_47
-        ld e,a
-        exx
-        ex af,af'
         jp m_x217
 m_x216:
         ld (fin_oui),a
@@ -5250,7 +5316,8 @@ m_x220:
 m_x221:
         ds 4
 m_x222:
-        ds 2
+        nop
+        nop
         rst #08
         ld (velo),a
         ld a,128
@@ -5262,7 +5329,7 @@ m_x222:
         ld l,a
         ld h,0
         add hl,hl
-        ds 1
+        nop
         rst #20
         add hl,hl
         add hl,hl
@@ -5281,70 +5348,49 @@ m_x223:
         ld (fin_oui),a
         ex af,af'
         exx
-        ld a,e
-        add a,q_48
-        ld e,a
+        inc e
         exx
         ex af,af'
         jp m_x224
 m_x218:
         ld (porte),a
-        ex af,af'
-        exx
-        ld a,e
-        add a,q_49
-        ld e,a
-        exx
-        ex af,af'
-        ds 1
-        rst #20
-        rst #38
+        nop
+        nop
         push hl
         pop hl
-        jr $+2
-        ds 2
+        rst #20
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
         rst #08
         rst #38
-        jr $+2
 m_x224:
         ex af,af'
         exx
-        ld a,e
-        add a,q_50
-        ld e,a
+        inc e
+        inc e
         exx
         ex af,af'
-        ds 1
+        jr $+2
+        jr $+2
         rst #20
+        ex (sp),hl
+        ex (sp),hl
         rst #38
-        push hl
-        pop hl
-        jr $+2
-        ds 2
         rst #08
-        rst #38
-        jr $+2
-        ds 2
+        inc hl
+        dec hl
+        ex (sp),hl
+        ex (sp),hl
 m_x217:
-        push hl
-        pop hl
-        rst #20
         ex af,af'
         exx
-        ld a,e
-        add a,q_51
-        ld e,a
+        inc e
         exx
         ex af,af'
-        rst #38
         jr $+2
-        ds 1
-        rst #08
-        rst #38
         push hl
         pop hl
-        jr $+2
-        ds 2
         rst #20
         jr $+2
 m_x213:
@@ -5362,7 +5408,8 @@ m_x213:
         ld c,(hl)
         inc l
         ld b,(hl)
-        ds 2
+        nop
+        nop
         rst #08
         ld (b_per),bc
         ld a,1
@@ -5371,16 +5418,17 @@ m_x213:
         ld b,a
         ex af,af'
         exx
-        ld a,e
-        add a,q_52
-        ld e,a
+        inc e
         exx
         ex af,af'
-        jr $+2
-        jr $+2
+        nop
+        nop
+        push hl
+        pop hl
         rst #20
+        nop
+        nop
         rst #38
-        ds 2
 m_x226:
         ld a,b
         ld (b_env),a
@@ -5390,58 +5438,75 @@ m_x226:
         ex de,hl
         ex af,af'
         exx
-        ld a,e
-        add a,q_53
-        ld e,a
+        inc e
         exx
         ex af,af'
-        push hl
-        pop hl
-        push hl
-        pop hl
-        jr $+2
+        nop
+        rst #38
         rst #20
+        jr $+2
         push hl
         pop hl
-        jr $+2
 m_x225:
         ld a,iyl
         and 32
         jp z,m_x227
         ld a,(hl)
         inc hl
+        ld (frappe),a
+        push hl
+        nop
+        nop
+        rst #08
+        ld a,(a_suite+1)
+        or a
+        jr nz,m_x228
+        ld hl,(a_faire)
+        ld (a_suite),hl
+        jr m_x229
+m_x228:
+        ds 12
+m_x229:
+        ld hl,liste_frappe
+        ld (a_faire),hl
+        pop hl
+        rst #20
+        ld a,(frappe)
         ex de,hl
         ld l,a
         ld h,#41
         ld c,(hl)
         inc l
         ld b,(hl)
-        ds 1
-        rst #08
         ld (c_env),bc
         ld hl,(prochain)
         ld (c_deb),hl
         ex de,hl
+        nop
+        rst #08
         ld a,1
         ld (c_oui),a
         ld a,255
         ld (c_pas),a
-        ds 2
+        ex af,af'
+        exx
+        inc e
+        inc e
+        exx
+        ex af,af'
+        nop
+        ex (sp),hl
+        ex (sp),hl
         rst #20
-        ex af,af'
-        exx
-        ld a,e
-        add a,q_54
-        ld e,a
-        exx
-        ex af,af'
-        push hl
-        pop hl
-        ds 2
+        nop
+        inc hl
+        dec hl
+        ex (sp),hl
+        ex (sp),hl
 m_x227:
         ld a,iyl
         and 16
-        jp z,m_x228
+        jp z,m_x230
         ld a,(hl)
         inc hl
         ld b,a
@@ -5463,9 +5528,9 @@ m_x227:
         or a
         ld a,(n_accord)
         rst #20
-        jr nz,m_x229
+        jr nz,m_x231
         xor a
-m_x229:
+m_x231:
         ld (a_env),a
         ex de,hl
         ld hl,(prochain)
@@ -5474,32 +5539,33 @@ m_x229:
         dec h
         ld (a_der),hl
         ex de,hl
-        jr $+2
-        ds 2
+        nop
+        inc hl
+        dec hl
         rst #08
         ex af,af'
         exx
-        ld a,e
-        add a,q_55
-        ld e,a
+        inc e
+        inc e
         exx
         ex af,af'
-        rst #38
         jr $+2
-        ds 1
+        jr $+2
+        rst #38
         rst #20
+        nop
+        inc hl
+        dec hl
         rst #38
-        jr $+2
-        ds 2
-m_x228:
+m_x230:
         ld a,iyl
         and 8
-        jp z,m_x230
+        jp z,m_x232
         rst #08
         ld b,(hl)
         inc hl
         ld d,#1F
-m_x231:
+m_x233:
         ld e,(hl)
         inc hl
         ld a,(hl)
@@ -5508,71 +5574,61 @@ m_x231:
         dec b
         ex af,af'
         exx
-        ld a,e
-        add a,q_56
-        ld e,a
+        inc e
         exx
         ex af,af'
-        jr $+2
-        jr $+2
-        rst #20
-        rst #38
+        nop
+        nop
         push hl
         pop hl
-        jr $+2
-        ds 2
+        rst #20
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
         rst #08
         jr $+2
-        jp nz,m_x231
+        jp nz,m_x233
         ex af,af'
         exx
-        ld a,e
-        add a,q_57
-        ld e,a
+        inc e
         exx
         ex af,af'
-        push hl
-        pop hl
-        push hl
-        pop hl
-        jr $+2
-        rst #20
+        nop
         rst #38
-        push hl
-        pop hl
-        jr $+2
-        ds 2
-m_x230:
+        rst #20
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+m_x232:
         rst #08
         ld a,(ix+4)
         or a
-        jp z,m_x232
+        jp z,m_x234
         dec a
         ld (ix+4),a
-        jr nz,m_x233
+        jr nz,m_x235
         ld l,(ix+5)
         ld h,(ix+6)
-        jr m_x234
-m_x233:
+        jr m_x236
+m_x235:
         ds 12
-m_x234:
-        ds 1
+m_x236:
+        nop
         rst #20
         ex af,af'
         exx
-        ld a,e
-        add a,q_58
-        ld e,a
+        inc e
         exx
         ex af,af'
-        rst #38
-        jr $+2
-        ds 1
-        rst #08
         push hl
         pop hl
-        ds 2
-m_x232:
+        rst #38
+        rst #08
+        nop
+        nop
+        push hl
+        pop hl
+m_x234:
         ld (ix+2),l
         ld (ix+3),h
         ld a,iyl
@@ -5580,8 +5636,8 @@ m_x232:
         add a,a
         ld e,a
         ld d,0
-        jr $+2
-        ds 1
+        inc hl
+        dec hl
         rst #20
         ld hl,(durees)
         add hl,de
@@ -5591,8 +5647,8 @@ m_x232:
         ld l,(ix+0)
         ld h,(ix+1)
         add hl,de
-        jr $+2
-        ds 1
+        inc hl
+        dec hl
         rst #08
         ld (ix+0),l
         ld (ix+1),h
@@ -5601,31 +5657,299 @@ m_x232:
         ld de,(pistes+7)
         or a
         sbc hl,de
-        ds 1
+        nop
         rst #20
         add hl,de
-        jp m,m_x235
+        jp m,m_x237
         ex de,hl
         ld ix,pistes+7
-        jr m_x236
-m_x235:
+        jr m_x238
+m_x237:
         ds 8
-m_x236:
+m_x238:
         ld de,(pistes+14)
         or a
         sbc hl,de
         add hl,de
         jr $+2
         rst #08
-        jp m,m_x237
+        jp m,m_x239
         ex de,hl
         ld ix,pistes+14
-        jr m_x238
-m_x237:
+        jr m_x240
+m_x239:
         ds 8
-m_x238:
+m_x240:
         ld (prochain),hl
         ld (piste),ix
+        ret
+v_lettre:
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        ld bc,police
+        add hl,bc
+        ld b,h
+        ld c,l
+        ld h,#42
+        ld ixh,4
+        inc hl
+        dec hl
+        rst #08
+        jr $+2
+m_x241:
+        ld a,(bc)
+        and 15
+        add a,ixl
+        ld l,a
+        ld a,(hl)
+        ld (de),a
+        inc l
+        inc e
+        ld a,(hl)
+        ld (de),a
+        dec e
+        ld a,d
+        add a,8
+        ld d,a
+        ld a,(bc)
+        inc bc
+        rrca
+        rrca
+        rst #20
+        rrca
+        rrca
+        and 15
+        add a,ixl
+        ld l,a
+        ld a,(hl)
+        ld (de),a
+        inc l
+        inc e
+        ld a,(hl)
+        ld (de),a
+        dec e
+        ld a,d
+        add a,8
+        ld d,a
+        dec ixh
+        push hl
+        pop hl
+        rst #08
+        jp nz,m_x241
+        ret
+v_texte:
+        ld a,(iy+0)
+        or a
+        jp z,m_x242
+        dec a
+        ld (iy+0),a
+        ld a,(iy+1)
+        or a
+        jp z,m_x243
+        dec a
+        nop
+        rst #08
+        ld (iy+1),a
+        xor a
+        jp m_x244
+m_x243:
+        nop
+        nop
+        rst #08
+        ld l,(iy+4)
+        ld h,(iy+5)
+        ld a,(hl)
+        inc hl
+        cp 64
+        jp c,m_x245
+        cp 96
+        jp c,m_x246
+        sub 96
+        ld (iy+1),a
+        rst #20
+        xor a
+        jp m_x247
+m_x246:
+        and 3
+        rrca
+        rrca
+        rrca
+        rrca
+        nop
+        rst #20
+        add a,64
+        ld (iy+8),a
+        ld a,(hl)
+        inc hl
+        ex af,af'
+        exx
+        inc e
+        exx
+        ex af,af'
+        jr $+2
+        ex (sp),hl
+        ex (sp),hl
+        rst #08
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #20
+        inc hl
+        dec hl
+m_x247:
+        ex af,af'
+        exx
+        inc e
+        exx
+        ex af,af'
+        jr $+2
+        rst #38
+        rst #08
+        rst #38
+m_x245:
+        ld (iy+4),l
+        ld (iy+5),h
+        nop
+        nop
+        rst #20
+        ex af,af'
+        exx
+        inc e
+        exx
+        ex af,af'
+        push hl
+        pop hl
+        rst #38
+        rst #08
+        nop
+        nop
+        push hl
+        pop hl
+m_x244:
+        ld b,a
+        ld a,(iy+8)
+        ld ixl,a
+        ld a,b
+        ld e,(iy+6)
+        ld d,(iy+7)
+        jr $+2
+        rst #20
+        call v_lettre
+        ld l,(iy+6)
+        ld h,(iy+7)
+        inc hl
+        inc hl
+        dec (iy+2)
+        nop
+        inc hl
+        dec hl
+        rst #20
+        jr nz,m_x248
+        ld a,(iy+3)
+        ld (iy+2),a
+        ld de,28
+        add hl,de
+        jr m_x249
+m_x248:
+        ds 18
+m_x249:
+        ld (iy+6),l
+        ld (iy+7),h
+        rst #08
+        ex af,af'
+        exx
+        ld a,e
+        add a,q_64
+        ld e,a
+        exx
+        ex af,af'
+        inc hl
+        dec hl
+        rst #38
+        rst #20
+        nop
+        nop
+        ex (sp),hl
+        ex (sp),hl
+m_x242:
+        ret
+v_lumieres:
+        ld a,(v_pal)
+        add a,a
+        add a,a
+        add a,a
+        add a,a
+        ld d,a
+        ld hl,eclat
+        or (hl)
+        ld l,a
+        ld h,#43
+        ld a,(hl)
+        ld ixl,a
+        ld bc,#7F00
+        nop
+        nop
+        rst #08
+        out (c),c
+        out (c),a
+        ld c,16
+        out (c),c
+        out (c),a
+        ld a,(lu_s)
+        or 10
+        or d
+        ld l,a
+        ld a,(hl)
+        ld c,10
+        nop
+        rst #20
+        out (c),c
+        out (c),a
+        ld a,l
+        xor 1
+        ld l,a
+        ld a,(hl)
+        inc c
+        out (c),c
+        out (c),a
+        ld a,(co_n)
+        add a,144
+        ld l,a
+        nop
+        rst #08
+        ld h,#42
+        ld a,(hl)
+        inc c
+        out (c),c
+        out (c),a
+        ld a,(v_ho)
+        ld l,a
+        ld a,ixl
+        rr l
+        jr nc,m_x250
+        ld a,#4B
+        jr m_x251
+m_x250:
+        ds 4
+m_x251:
+        inc c
+        nop
+        rst #20
+        out (c),c
+        out (c),a
+        ld a,ixl
+        rr l
+        jr nc,m_x252
+        ld a,#4B
+        jr m_x253
+m_x252:
+        ds 4
+m_x253:
+        inc c
+        out (c),c
+        out (c),a
         ret
 d_ecran:
         ld a,(chemin)
@@ -5644,22 +5968,23 @@ d_ecran:
         sbc hl,de
         ld a,c
         or a
-        jr nz,m_x239
+        jr nz,m_x254
         ld hl,d_silence
-        jr m_x240
-m_x239:
+        jr m_x255
+m_x254:
         ds 5
-m_x240:
+m_x255:
         dec a
-        jr $+2
-        ds 2
+        nop
+        inc hl
+        dec hl
         rst #08
-        jr nz,m_x241
+        jr nz,m_x256
         ld hl,d_saute
-        jr m_x242
-m_x241:
+        jr m_x257
+m_x256:
         ds 5
-m_x242:
+m_x257:
         ld de,(horloge)
         ex de,hl
         add hl,de
@@ -5669,27 +5994,28 @@ m_x242:
         ld a,c
         dec a
         rst #20
-        jr nz,m_x243
+        jr nz,m_x258
         ld hl,12288
-        jr m_x244
-m_x243:
+        jr m_x259
+m_x258:
         ds 5
-m_x244:
+m_x259:
         ld (besoin),hl
         xor a
         ld (chemin),a
         ld a,(etape)
         or a
         ld a,5
-        jr z,m_x245
+        jr z,m_x260
         xor a
-m_x245:
+m_x260:
         jr $+2
         rst #08
         ld (quota),a
+        xor a
 d_boucle:
         exx
-        ld a,e
+        add a,e
         ld e,0
         exx
         ld e,a
@@ -5698,8 +6024,10 @@ d_boucle:
         add hl,de
         ld (horloge),hl
         ex de,hl
-        ld hl,(prochain)
+        inc hl
+        dec hl
         rst #20
+        ld hl,(prochain)
         or a
         sbc hl,de
         jp m,d_temps
@@ -5711,23 +6039,25 @@ d_boucle:
         jp m,d_voix
         ld h,b
         ld l,c
-        ld de,(besoin)
+        nop
         rst #08
+        ld de,(besoin)
         or a
         sbc hl,de
         ld a,(quota)
-        jp p,m_x246
+        jp p,m_x261
         ld a,1
-        jr m_x247
-m_x246:
+        jr m_x262
+m_x261:
         ds 5
-m_x247:
+m_x262:
         or a
         jp z,d_sortie
         dec a
+        jr $+2
+        rst #20
         ld (quota),a
         ld hl,(a_faire)
-        rst #20
         ld e,(hl)
         inc hl
         ld d,(hl)
@@ -5736,59 +6066,47 @@ m_x247:
         ex de,hl
         jp (hl)
 d_temps:
-        rst #38
         jr $+2
-        ds 1
+        jr $+2
+        ex (sp),hl
+        ex (sp),hl
         rst #08
+        ex (sp),hl
+        ex (sp),hl
         rst #38
-        push hl
-        pop hl
-        jr $+2
-        ds 2
         rst #20
         call v_temps
-        jr $+2
-        jr $+2
+        ld a,q_d_temps
+        inc hl
+        dec hl
         rst #20
-        ex af,af'
-        exx
-        ld a,e
-        add a,q_d_temps
-        ld e,a
-        exx
-        ex af,af'
+        ex (sp),hl
+        ex (sp),hl
         rst #38
-        jr $+2
-        ds 1
         rst #08
-        ds 1
+        nop
+        nop
         jp d_boucle
 d_voix:
-        ld hl,(horloge)
         jr $+2
         rst #08
+        ld hl,(horloge)
         ld (instant),hl
+        nop
+        nop
         rst #38
-        push hl
-        pop hl
         rst #20
         call v_voix
-        ex af,af'
-        exx
-        ld a,e
-        add a,q_d_voix
-        ld e,a
-        exx
-        ex af,af'
-        ds 1
-        rst #20
-        rst #38
+        ld a,q_d_voix
         push hl
         pop hl
-        jr $+2
-        ds 2
+        rst #20
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
         rst #08
-        ds 1
+        nop
+        nop
         jp d_boucle
 d_milieu:
         ld a,(m_fe+1)
@@ -5798,7 +6116,8 @@ d_milieu:
         ld e,a
         ld d,0
         ld hl,(horloge)
-        ds 2
+        nop
+        nop
         rst #08
         add hl,de
         exx
@@ -5810,24 +6129,23 @@ d_milieu:
         add hl,de
         ld (instant),hl
         ld hl,(instant)
-        jr $+2
-        ds 2
+        nop
+        inc hl
+        dec hl
         rst #20
         ld de,(prochain)
         or a
         sbc hl,de
-        jp m,m_x248
-        push hl
-        pop hl
-        push hl
-        pop hl
-        jr $+2
+        jp m,m_x263
+        nop
+        inc hl
+        dec hl
+        ex (sp),hl
+        ex (sp),hl
         rst #08
+        ex (sp),hl
+        ex (sp),hl
         rst #38
-        push hl
-        pop hl
-        jr $+2
-        ds 2
         rst #20
         call v_temps
         jr $+2
@@ -5836,24 +6154,25 @@ d_milieu:
         ex af,af'
         exx
         ld a,e
-        add a,q_61
+        add a,q_67
         ld e,a
         exx
         ex af,af'
         jr $+2
         jr $+2
-m_x248:
+m_x263:
         ld hl,(instant)
         ld de,(prochain)
         or a
         sbc hl,de
-        ds 1
+        nop
         rst #08
-        jp m,m_x249
-        rst #38
+        jp m,m_x264
+        nop
+        nop
         push hl
         pop hl
-        ds 2
+        rst #38
         rst #20
         call v_temps
         jr $+2
@@ -5862,55 +6181,56 @@ m_x248:
         ex af,af'
         exx
         ld a,e
-        add a,q_62
+        add a,q_68
         ld e,a
         exx
         ex af,af'
+        inc hl
+        dec hl
         rst #38
-        jr $+2
-        ds 1
         rst #08
         jr $+2
-m_x249:
+m_x264:
         ld hl,(instant)
         ld de,(fait)
         or a
         sbc hl,de
-        jp m,m_x250
+        jp m,m_x265
+        nop
+        nop
         push hl
         pop hl
-        ds 2
         rst #20
         call v_voix
         ex af,af'
         exx
-        ld a,e
-        add a,q_63
-        ld e,a
+        inc e
+        inc e
+        inc e
         exx
         ex af,af'
-        ds 1
+        nop
+        nop
         rst #20
+        ex (sp),hl
+        ex (sp),hl
         rst #38
-        push hl
-        pop hl
-        jr $+2
-        ds 2
         rst #08
-        rst #38
         jr $+2
-m_x250:
+        rst #38
+m_x265:
         ld ix,(m_sx)
         jr $+2
         rst #20
         ld iy,(m_sy)
-        ds 2
+        nop
+        nop
         jp m_reprise
 d_sortie:
-        ld hl,(prochain)
-        jr $+2
-        ds 2
+        inc hl
+        dec hl
         rst #20
+        ld hl,(prochain)
         ld de,(horloge)
         or a
         sbc hl,de
@@ -5918,51 +6238,60 @@ d_sortie:
         or a
         sbc hl,de
         ld (marge),hl
-        push hl
-        pop hl
+        nop
+        nop
         rst #08
+        nop
+        nop
+        ex (sp),hl
+        ex (sp),hl
         rst #38
-        push hl
-        pop hl
-        push hl
-        pop hl
         jp m_echange
 j_clavier:
         ld e,#48
-        push hl
-        pop hl
-        push hl
-        pop hl
+        nop
+        inc hl
+        dec hl
         rst #08
+        nop
         rst #38
-        ds 1
         call m_touches
-        ld ixl,a
+        and 4
+        jp z,d_retour
         ld e,#45
-        ds 2
+        jr $+2
+        push hl
+        pop hl
+        rst #20
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #08
+        nop
+        rst #38
         call m_touches
         and 128
         ld hl,espace
         cp (hl)
         ld (hl),a
-        jp z,m_x251
+        jp z,m_x266
         or a
-        jp nz,m_x252
-        ds 1
+        jp nz,m_x267
+        nop
         rst #20
         ld a,(air)
         inc a
         cp 8
-        jr nz,m_x253
+        jr nz,m_x268
         xor a
-m_x253:
+m_x268:
         ld (vers_air+1),a
         ld hl,vers_air
         ld (pistes+2),hl
         xor a
         ld (pistes+4),a
-        jr $+2
-        ds 1
+        inc hl
+        dec hl
         rst #08
         ld hl,(horloge)
         ld (prochain),hl
@@ -5971,104 +6300,1321 @@ m_x253:
         ld (piste),hl
         ex af,af'
         exx
-        ld a,e
-        add a,q_64
-        ld e,a
+        inc e
         exx
         ex af,af'
-        rst #20
-        rst #38
-        push hl
-        pop hl
-        jr $+2
-        ds 2
-        rst #08
-        rst #38
-        push hl
-        pop hl
-        jr $+2
-        ds 1
-m_x252:
-        ds 1
+        nop
+        nop
+m_x267:
+        nop
         rst #20
         ex af,af'
         exx
-        ld a,e
-        add a,q_65
-        ld e,a
+        inc e
         exx
         ex af,af'
-        rst #38
-        jr $+2
-        ds 1
-        rst #08
-        rst #38
         push hl
         pop hl
-m_x251:
-        ld hl,travaux
-        ds 2
+        rst #38
+        rst #08
+        push hl
+        pop hl
+        rst #38
+m_x266:
+        ld a,q_j_clavier
+        jr $+2
         rst #20
-        ld (a_faire),hl
-        ex af,af'
-        exx
-        ld a,e
-        add a,q_j_clavier
-        ld e,a
-        exx
-        ex af,af'
-        push hl
-        pop hl
-        push hl
-        pop hl
-        jr $+2
-        ds 1
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
         rst #08
-        ds 1
+        nop
+        nop
         jp d_boucle
+j_neige:
+        ld a,(ne_ici)
+        ld l,a
+        ld h,#3F
+        rst #08
+        ld c,4
+        nop
+m_x269:
+        ld e,(hl)
+        inc l
+        ld d,(hl)
+        inc l
+        ld a,(hl)
+        ld (de),a
+        ld a,d
+        add a,16
+        ld d,a
+        jr nc,m_x270
+        ld a,e
+        add a,80
+        ld e,a
+        ld a,d
+        adc a,#C0
+        ld d,a
+        jr m_x271
+m_x270:
+        ds 10
+m_x271:
+        nop
+        rst #20
+        ld a,(de)
+        cp #0C
+        jr nz,m_x272
+        inc l
+        ld e,(hl)
+        dec l
+        ld d,#C1
+        ld a,(de)
+        jr m_x273
+m_x272:
+        ds 10
+m_x273:
+        ld (hl),a
+        and #55
+        or #08
+        ld (de),a
+        dec l
+        ld (hl),d
+        dec l
+        ld (hl),e
+        rst #08
+        inc l
+        inc l
+        inc l
+        inc l
+        ld e,(hl)
+        inc l
+        ld d,(hl)
+        inc l
+        ld a,(hl)
+        ld (de),a
+        ld a,d
+        add a,8
+        ld d,a
+        jr nc,m_x274
+        ld a,e
+        add a,80
+        ld e,a
+        ld a,d
+        adc a,#C0
+        ld d,a
+        jr m_x275
+m_x274:
+        ds 10
+m_x275:
+        rst #20
+        ld a,(de)
+        cp #0C
+        jr nz,m_x276
+        inc l
+        ld e,(hl)
+        dec l
+        ld d,#C1
+        ld a,(de)
+        jr m_x277
+m_x276:
+        ds 10
+m_x277:
+        ld (hl),a
+        and #AA
+        or #41
+        ld (de),a
+        dec l
+        ld (hl),d
+        dec l
+        ld (hl),e
+        rst #08
+        inc l
+        inc l
+        inc l
+        inc l
+        dec c
+        push hl
+        pop hl
+        rst #38
+        rst #20
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #08
+        jp nz,m_x269
+        ld a,l
+        cp 240
+        jr nz,m_x278
+        ld a,112
+        jr m_x279
+m_x278:
+        ds 4
+m_x279:
+        ld (ne_ici),a
+        ld a,q_j_neige
+        ex (sp),hl
+        ex (sp),hl
+        rst #20
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #08
+        nop
+        nop
+        jp d_boucle
+j_onde:
+        ld a,(on_col)
+        or a
+        nop
+        nop
+        rst #08
+        jp nz,m_x280
+        ld a,(m_debj)
+        ld b,a
+        ld a,(m_fin)
+        sub b
+        ld e,a
+        ld d,#AC
+        ld a,(de)
+        ld c,a
+        set 7,e
+        ld a,(de)
+        ld b,a
+        sla c
+        rl b
+        jr $+2
+        rst #20
+        ld (on_pas),bc
+        ld hl,0
+        ld (on_pos),hl
+        ex af,af'
+        exx
+        inc e
+        exx
+        ex af,af'
+        ex (sp),hl
+        ex (sp),hl
+        rst #08
+        jr $+2
+m_x280:
+        ld hl,(on_pos)
+        ld a,(m_debj)
+        add a,h
+        ld h,a
+        push hl
+        pop ix
+        ld de,(on_pas)
+        jr $+2
+        rst #20
+        ld a,(on_col)
+        ld c,a
+        ld b,0
+        add a,a
+        add a,a
+        add a,16
+        ld l,a
+        ld h,#3F
+        ld sp,hl
+m_x281:
+        ld a,ixh
+        ld l,a
+        ld h,#3D
+        ld a,(hl)
+        add ix,de
+        add a,a
+        ld l,a
+        ld h,#42
+        rst #08
+        ld a,(hl)
+        inc l
+        ld h,(hl)
+        ld l,a
+        add hl,bc
+        inc c
+        ex (sp),hl
+        ld (hl),#C0
+        set 3,h
+        ld (hl),#C0
+        pop hl
+        inc sp
+        inc sp
+        rst #20
+        ld (hl),#FC
+        set 3,h
+        ld (hl),#FC
+        ld a,c
+        and 7
+        nop
+        nop
+        jp nz,m_x281
+        ld sp,#C000
+        ld a,c
+        cp 24
+        jr nz,m_x282
+        xor a
+m_x282:
+        ld (on_col),a
+        nop
+        nop
+        rst #08
+        push ix
+        pop hl
+        ld a,(m_debj)
+        ld e,a
+        ld a,h
+        sub e
+        ld h,a
+        ld (on_pos),hl
+        ld a,q_j_onde
+        nop
+        push hl
+        pop hl
+        rst #20
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #08
+        nop
+        nop
+        jp d_boucle
+j_texte:
+        ld a,(v_page)
+        or a
+        nop
+        nop
+        rst #08
+        jp z,m_x283
+        ld l,a
+        xor a
+        ld (v_page),a
+        ld h,a
+        add hl,hl
+        ld de,pages-2
+        add hl,de
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ld (tx_p+4),de
+        rst #20
+        ld hl,#C64E
+        ld (tx_p+6),hl
+        ld hl,104
+        ld (tx_p),hl
+        ld hl,6682
+        ld (tx_p+2),hl
+        ex af,af'
+        exx
+        inc e
+        exx
+        ex af,af'
+        nop
+        nop
+        rst #08
+        jr $+2
+m_x283:
+        ld iy,tx_p
+        nop
+        inc hl
+        dec hl
+        rst #38
+        rst #20
+        call v_texte
+        nop
+        nop
+        ex (sp),hl
+        ex (sp),hl
+        rst #08
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #20
+        call v_texte
+        ld a,q_j_texte
+        ex (sp),hl
+        ex (sp),hl
+        rst #08
+        nop
+        nop
+        jp d_boucle
+j_nom:
+        ld a,(jam)
+        or a
+        nop
+        nop
+        rst #08
+        ld a,(son)
+        jr z,m_x284
+        ld a,16
+        jr m_x285
+m_x284:
+        ds 4
+m_x285:
+        ld hl,no_vu
+        cp (hl)
+        jp z,m_x286
+        ld (hl),a
+        ld e,a
+        ld d,0
+        ld hl,noms_ou
+        add hl,de
+        nop
+        rst #20
+        ld e,(hl)
+        ld hl,noms
+        add hl,de
+        ld (tx_m+4),hl
+        ld hl,#C356
+        ld (tx_m+6),hl
+        ld hl,12
+        ld (tx_m),hl
+        nop
+        nop
+        rst #08
+        ld hl,3084
+        ld (tx_m+2),hl
+        ex af,af'
+        exx
+        inc e
+        exx
+        ex af,af'
+        jr $+2
+        jr $+2
+m_x286:
+        ld iy,tx_m
+        nop
+        push hl
+        pop hl
+        rst #20
+        call v_texte
+        ld a,q_j_nom
+        ex (sp),hl
+        ex (sp),hl
+        rst #08
+        nop
+        nop
+        jp d_boucle
+j_traineau:
+        ld a,(v_traineau)
+        or a
+        nop
+        nop
+        rst #08
+        jp z,m_x287
+        xor a
+        ld (v_traineau),a
+        ld (tr_k),a
+        ld hl,#5001
+        ld (tr_oui),hl
+        ex af,af'
+        exx
+        inc e
+        exx
+        ex af,af'
+        jr $+2
+        jr $+2
+        rst #20
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #08
+        jr $+2
+m_x287:
+        ld a,(tr_oui)
+        or a
+        jp z,m_x288
+        ld a,(tr_k)
+        add a,a
+        add a,a
+        add a,a
+        ld e,a
+        ld d,#44
+        ld ixl,6
+m_x289:
+        ld a,(tr_k)
+        ld l,a
+        inc a
+        nop
+        rst #20
+        ld (tr_k),a
+        ld a,(tr_x)
+        add a,l
+        cp 80
+        jp nc,m_x290
+        add a,#F0
+        ld l,a
+        ld a,0
+        adc a,#C0
+        ld h,a
+        ld a,(de)
+        ld (hl),a
+        inc e
+        ld a,h
+        add a,8
+        ld h,a
+        rst #08
+        ld a,(de)
+        ld (hl),a
+        inc e
+        ld a,h
+        add a,8
+        ld h,a
+        ld a,(de)
+        ld (hl),a
+        inc e
+        ld a,h
+        add a,8
+        ld h,a
+        ld a,(de)
+        ld (hl),a
+        inc e
+        ld a,h
+        add a,8
+        ld h,a
+        ld a,(de)
+        ld (hl),a
+        rst #20
+        inc e
+        ld a,h
+        add a,8
+        ld h,a
+        ld a,(de)
+        ld (hl),a
+        inc e
+        ld a,h
+        add a,8
+        ld h,a
+        ld a,(de)
+        ld (hl),a
+        inc e
+        ld a,h
+        add a,8
+        ld h,a
+        ld a,(de)
+        ld (hl),a
+        ld a,e
+        sub 7
+        ld e,a
+        rst #08
+        ex af,af'
+        exx
+        inc e
+        inc e
+        exx
+        ex af,af'
+        jr $+2
+        jr $+2
+        rst #38
+        rst #20
+        nop
+        nop
+        ex (sp),hl
+        ex (sp),hl
+m_x290:
+        ld a,e
+        add a,8
+        ld e,a
+        dec ixl
+        inc hl
+        dec hl
+        push hl
+        pop hl
+        rst #08
+        nop
+        nop
+        rst #38
+        jp nz,m_x289
+        ld a,(tr_k)
+        cp 18
+        nop
+        rst #20
+        jp nz,m_x291
+        xor a
+        ld (tr_k),a
+        ld a,(tr_x)
+        dec a
+        ld (tr_x),a
+        cp 238
+        jr nz,m_x292
+        xor a
+        ld (tr_oui),a
+        jr m_x293
+m_x292:
+        ds 7
+m_x293:
+        nop
+        nop
+        rst #08
+        ex af,af'
+        exx
+        inc e
+        exx
+        ex af,af'
+        push hl
+        pop hl
+        rst #38
+        rst #20
+        jr $+2
+m_x291:
+        ex af,af'
+        exx
+        ld a,e
+        add a,q_83
+        ld e,a
+        exx
+        ex af,af'
+        nop
+        rst #38
+        rst #08
+        inc hl
+        dec hl
+        push hl
+        pop hl
+m_x288:
+        ld a,q_j_traineau
+        jr $+2
+        jr $+2
+        ex (sp),hl
+        ex (sp),hl
+        rst #20
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #08
+        nop
+        nop
+        jp d_boucle
+j_decor:
+        xor a
+        ld (eclat),a
+        nop
+        nop
+        rst #08
+        ld a,(co_n)
+        or a
+        jr z,m_x294
+        dec a
+        ld (co_n),a
+        jr m_x295
+m_x294:
+        ds 7
+m_x295:
+        inc hl
+        dec hl
+        ex (sp),hl
+        ex (sp),hl
+        rst #20
+        call v_lumieres
+        rst #08
+        ld hl,en_k
+        ld a,(hl)
+        inc a
+        and 15
+        cp 10
+        jr nz,m_x296
+        ld a,15
+        jr m_x297
+m_x296:
+        ds 4
+m_x297:
+        ld (hl),a
+        ld c,a
+        or d
+        ld l,a
+        ld h,#43
+        ld a,(hl)
+        out (c),c
+        nop
+        rst #20
+        out (c),a
+        ld bc,#BC0C
+        out (c),c
+        ld bc,#BD30
+        out (c),c
+        ld bc,#BC0D
+        out (c),c
+        inc b
+        ld a,(decal)
+        nop
+        rst #08
+        out (c),a
+        ld bc,#BC01
+        out (c),c
+        ld bc,#BD28
+        out (c),c
+        ld a,(v_rideau)
+        ld hl,rid_n
+        cp (hl)
+        jp z,m_x298
+        nop
+        rst #20
+        jr nc,m_x299
+        dec (hl)
+        jr m_x300
+m_x299:
+        inc (hl)
+        ds 2
+m_x300:
+        ld bc,#BC06
+        out (c),c
+        inc b
+        ld a,(hl)
+        out (c),a
+        ex af,af'
+        exx
+        inc e
+        exx
+        ex af,af'
+        inc hl
+        dec hl
+        rst #08
+        inc hl
+        dec hl
+        push hl
+        pop hl
+        rst #38
+m_x298:
+        nop
+        rst #20
+        ld hl,travaux
+        ld (a_faire),hl
+        ld a,q_j_decor
+        nop
+        nop
+        rst #38
+        rst #08
+        nop
+        nop
+        jp d_boucle
+j_rythme:
+        ld a,(v_choc)
+        ld iyl,a
+        nop
+        rst #08
+        ld a,(frappe)
+        cp 194
+        jp nz,m_x301
+        ld a,4
+        ld (co_n),a
+        ld a,iyl
+        and 1
+        jp z,m_x302
+        ld a,(br_n)
+        or a
+        inc hl
+        dec hl
+        rst #20
+        jr nz,m_x303
+        ld a,8
+        ld (br_n),a
+        ld a,(br_s)
+        xor 32
+        ld (br_s),a
+        jr m_x304
+m_x303:
+        ds 18
+m_x304:
+        ex af,af'
+        exx
+        inc e
+        exx
+        ex af,af'
+        nop
+        inc hl
+        dec hl
+        rst #08
+        jr $+2
+        rst #38
+m_x302:
+        ld a,iyl
+        and 16
+        nop
+        inc hl
+        dec hl
+        rst #20
+        jr z,m_x305
+        ld a,13
+        jr m_x306
+m_x305:
+        ds 4
+m_x306:
+        ld (eclat),a
+        ld a,iyl
+        and 32
+        rlca
+        rlca
+        rlca
+        ld (decal),a
+        ld a,iyl
+        and 2
+        jp z,m_x307
+        nop
+        nop
+        rst #08
+        ld hl,sa_n
+        inc (hl)
+        ld a,(hl)
+        and 3
+        add a,a
+        add a,150
+        ld l,a
+        ld h,#42
+        ld bc,#BC0C
+        out (c),c
+        inc b
+        ld a,(hl)
+        out (c),a
+        inc l
+        rst #20
+        ld bc,#BC0D
+        out (c),c
+        inc b
+        ld a,(hl)
+        out (c),a
+        jp m_x308
+m_x307:
+        nop
+        nop
+        rst #08
+        ld bc,#BC0D
+        out (c),c
+        inc b
+        ld a,(decal)
+        out (c),a
+        jr $+2
+        ex (sp),hl
+        ex (sp),hl
+        rst #20
+        nop
+        inc hl
+        dec hl
+        ex (sp),hl
+        ex (sp),hl
+m_x308:
+        ex af,af'
+        exx
+        inc e
+        exx
+        ex af,af'
+        jp m_x309
+m_x301:
+        cp 196
+        jp nz,m_x310
+        ld a,iyl
+        and 4
+        jp z,m_x311
+        ld bc,#BC01
+        out (c),c
+        ld bc,#BD27
+        rst #20
+        out (c),c
+        ex af,af'
+        exx
+        inc e
+        exx
+        ex af,af'
+        jr $+2
+        rst #38
+        rst #08
+        nop
+        nop
+        rst #38
+m_x311:
+        ex af,af'
+        exx
+        inc e
+        exx
+        ex af,af'
+        nop
+        inc hl
+        dec hl
+        rst #20
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #08
+        nop
+        nop
+        ex (sp),hl
+        ex (sp),hl
+m_x310:
+        xor a
+        ld (decal),a
+        ld a,(lu_s)
+        xor 1
+        ld (lu_s),a
+        nop
+        nop
+        rst #20
+        jr $+2
+        jr $+2
+        rst #38
+m_x309:
+        jr $+2
+        jr $+2
+        rst #08
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #20
+        call v_lumieres
+        rst #08
+        ld a,(br_n)
+        or a
+        jr nz,m_x312
+        ld hl,liste_fin
+        ld (a_faire),hl
+        jr m_x313
+m_x312:
+        ds 10
+m_x313:
+        ld a,q_j_rythme
+        inc hl
+        dec hl
+        push hl
+        pop hl
+        rst #20
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #08
+        nop
+        nop
+        jp d_boucle
+j_bras:
+        ld a,(br_n)
+        or a
+        nop
+        nop
+        rst #08
+        jp z,m_x314
+        dec a
+        ld (br_n),a
+        xor 7
+        add a,a
+        add a,a
+        ld hl,br_s
+        add a,(hl)
+        add a,160
+        ld l,a
+        ld h,#43
+        ld e,(hl)
+        inc l
+        ld d,(hl)
+        inc l
+        ld a,(hl)
+        inc l
+        rst #20
+        ld h,(hl)
+        ld l,a
+        ld bc,#08FF
+m_x315:
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        rst #08
+        ldi
+        ld a,l
+        sub 6
+        ld l,a
+        ld a,h
+        add a,8
+        ld h,a
+        ld a,e
+        sub 6
+        ld e,a
+        ld a,d
+        add a,8
+        ld d,a
+        dec b
+        nop
+        nop
+        push hl
+        pop hl
+        rst #20
+        jr $+2
+        jp nz,m_x315
+        ex af,af'
+        exx
+        ld a,e
+        add a,q_95
+        ld e,a
+        exx
+        ex af,af'
+        nop
+        inc hl
+        dec hl
+        ex (sp),hl
+        ex (sp),hl
+        rst #08
+        jr $+2
+m_x314:
+        ld a,q_j_bras
+        push hl
+        pop hl
+        rst #38
+        rst #20
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #08
+        nop
+        nop
+        jp d_boucle
+j_reprend:
+        ld hl,(a_suite)
+        nop
+        nop
+        rst #08
+        ld (a_faire),hl
+        ld hl,0
+        ld (a_suite),hl
+        ld a,q_j_reprend
+        inc hl
+        dec hl
+        ex (sp),hl
+        ex (sp),hl
+        rst #20
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #08
+        nop
+        nop
+        jp d_boucle
+m_noel_prog:
 
-; --- l'état de la démo -----------------------------------------------------------------
-horloge:  dw 0                  ; le temps, par pas de 128 µs
-prochain: dw 0                  ; l'instant de la prochaine étape
-piste:    dw pistes             ; la piste qui la contient
-pistes:   dw 0,vers_air         ; mélodie, basse, batterie et accords : l'instant, la lecture, un renvoi
-          db 0,0,0, 0,0,0,0,0,0,0, 0,0,0,0,0,0,0
-fin_oui:  db 0                  ; 1 : la note en cours s'arrêtera
-fin_porte: dw 0                 ;   à cet instant
-besoin:   dw 0                  ; ce que durera la prochaine ligne
-quota:    db 0                  ; travaux permis avant elle
-instant:  dw 0                  ; l'heure, pour les voix
-fait:     dw 0                  ; quand s'occuper d'elles à nouveau
-durees:   dw 0
-air:      db 0
-vers_air: db 192,0
-jam:      db 0
-coup_vu:  db 0
-espace:   db 128
-a_faire:  dw travaux
-n_reste:  db 0
-b_per:    dw 0
-b_neuve:  db 0
-b_deb:    dw 0
-b_env:    db 0
-b_vol:    db #FF
-c_oui:    db 0
-c_env:    dw 0
-c_deb:    dw 0
-c_pas:    db 0
-c_mel:    db 0                  ; le mélangeur, tel que la puce l'a reçu
-a_deb:    dw 0
-a_env:    db 0
-a_vol:    db #FF
-a_sorte:  db 0
-a_racine: db 0
-a_rang:   db 0
-a_der:    dw 0
+d_depart:                       ; A = 0 : le synthé ; sinon la démo
+        or a
+        jr nz,d_lance
 
-travaux:  dw j_clavier
+d_retour:                       ; le synthé (on y vient aussi de la démo, par ESC)
+        ld sp,#C000
+        ld a,(noel)
+        or a
+        call nz,d_echange       ; le moteur sans la démo
+        ld a,#1E                ; la puce : la sous-basse sur A, le bruit sur C
+        call d_page
+        ld bc,#7F8D             ; mode 1
+        out (c),c
+        xor a                   ; quatre encres, puis la bordure
+        ld hl,encres_synthe
+dr_1:   out (c),a
+        ld c,(hl)
+        out (c),c
+        inc hl
+        inc a
+        cp 4
+        jr c,dr_1
+        ld a,16
+        jr z,dr_1
+        ld hl,im_panneau
+        call d_image
+        ld hl,aff_note          ; rien d'autre n'est encore affiché
+        ld b,tache-aff_note
+        xor a
+dr_2:   ld (hl),a
+        inc hl
+        djnz dr_2
+        ld hl,taches
+        ld (tache),hl
+        ld (touche),a
+        ld a,#FB                ; ESC est peut-être encore enfoncé : il ne compte pas
+        ld (#B348),a
+        ld hl,ctl_repos
+        ld de,ctl
+        ld bc,8
+        ldir
+        jr d_part
+
+d_lance:                        ; la démo
+        ld sp,#C000
+        call d_echange
+        ld a,#3A                ; la puce : la basse sur A, les accords et la batterie sur C
+        call d_page
+        ld bc,#7F8C             ; mode 0
+        out (c),c
+        ld hl,im_scene
+        call d_image
+        ld hl,etat              ; ses variables à zéro,
+        ld de,etat+1
+        ld bc,etat_fin-etat-1
+        ld (hl),b
+        ldir
+        ld hl,initial           ;   sauf celles-ci
+        ld d,etat>>8
+dl_1:   ld e,(hl)
+        inc hl
+        ld a,(hl)
+        inc hl
+        ld (de),a
+        ld a,(hl)
+        inc a
+        jr nz,dl_1
+        ld a,(coup)
+        ld (coup_vu),a
+        ld hl,#3F70            ; les flocons partent de sous le titre, sur quatre hauteurs
+        ld bc,#4270
+dl_2:   ld a,(bc)
+        ld e,a
+        ld d,#C1
+        ld a,c
+        and 3
+        jr z,dl_4
+        push hl
+        ld hl,80
+dl_3:   ex de,hl
+        add hl,de
+        ex de,hl
+        dec a
+        jr nz,dl_3
+        pop hl
+dl_4:   ld (hl),e
+        inc l
+        ld (hl),d
+        inc l
+        ld a,(de)
+        ld (hl),a
+        inc l
+        ld a,(bc)
+        ld (hl),a
+        inc l
+        inc c
+        ld a,c
+        cp #90
+        jr nz,dl_2
+        ld hl,#3F10            ; les tirets de l'onde, tous en bas
+        ld de,#F4E6
+        ld b,24
+dl_5:   ld (hl),e
+        inc l
+        ld (hl),d
+        inc l
+        inc l
+        inc l
+        inc de
+        djnz dl_5
+        ld bc,#BC06             ; le rideau est fermé
+        out (c),c
+        ld bc,#BD01
+        out (c),c
+
+d_part: xor a                   ; le moteur repart, sans aucune note
+        ld (etape),a
+        ld (premiere),a
+        ld (porte),a
+        ld (neuve),a
+        ld (chemin),a
+        ld (e1_et),a
+        ld (e2_et),a
+        ld (e2),a
+        dec a
+        ld (son),a
+        ld h,a
+        ld l,a
+        ld (e_ay),hl
+        ld (e_ay+2),hl
+        ld a,1
+        ld (muet),a
+        jp moteur
+
+d_echange:                      ; ce qui distingue la démo du synthé dans le moteur : l'un remplace l'autre
+        ld hl,echanges
+        ld b,10
+de_n:   ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld a,(de)
+        ld c,(hl)
+        ld (hl),a
+        inc hl
+        ld a,c
+        ld (de),a
+        djnz de_n
+        ret
+
+d_page: ld (puce_7),a           ; la puce se tait ; tout en noir, l'écran vide et à sa place
+        ld hl,puce_page
+dg_0:   ld a,(hl)
+        inc hl
+        cp #FF
+        jr z,dg_1
+        ld b,#F4
+        out (c),a
+        ld bc,#F6C0
+        out (c),c
+        out (c),0
+        ld b,#F4
+        ld a,(hl)
+        inc hl
+        out (c),a
+        ld bc,#F680
+        out (c),c
+        out (c),0
+        jr dg_0
+dg_1:   ld bc,#7F54
+        ld a,16
+dg_2:   out (c),a
+        out (c),c
+        dec a
+        jp p,dg_2
+        ld d,5
+dg_3:   ld b,#BC
+        ld a,(hl)
+        out (c),a
+        inc hl
+        inc b
+        ld a,(hl)
+        out (c),a
+        inc hl
+        dec d
+        jr nz,dg_3
+        ld hl,#C000
+        ld de,#C001
+        ld bc,#3FFF
+        ld (hl),l
+        ldir
+        ret
+
+; HL = une image serrée (tools/serre.py) : la dessine colonne par colonne, de gauche à droite.
+; DE = où écrire, IX = combien d'octets le sont déjà, BC = combien il en reste, A = des bits en
+; réserve (A' pendant les copies) ; sur la pile, la distance, négative.
+d_image:
+        ld de,#C000
+        ld ix,0
+        ld bc,#FFFF
+        push bc
+        inc bc
+        ld a,#80
+di_brut:
+        call di_nombre          ; des octets tels quels
+        ex af,af'
+di_1:   ld a,(hl)
+        inc hl
+        ld (de),a
+        call di_avance
+        jr nz,di_1
+        ex af,af'
+        add a,a
+        jr c,di_loin
+        call di_nombre          ; une copie, à la même distance
+di_copie:
+        ex (sp),hl
+        push hl
+        ex af,af'
+        push bc
+        push de
+        push ix
+        pop de
+        add hl,de               ; ce qu'il faut relire : son rang
+        ld bc,-200
+        ld a,-1
+di_2:   inc a                   ; A = la colonne
+        add hl,bc
+        jr c,di_2
+        ld c,a
+        ld a,l
+        add a,200               ; la ligne, 0 à 199
+        ld b,a
+        and #F8
+        ld l,a
+        ld h,0
+        ld d,h
+        ld e,l
+        add hl,hl
+        add hl,hl
+        add hl,de
+        add hl,hl               ; sa rangée x 80
+        ld a,b
+        and 7
+        add a,a
+        add a,a
+        add a,a
+        or #C0
+        ld b,a
+        add hl,bc
+        pop de
+        pop bc
+di_3:   ld a,(hl)
+        ld (de),a
+        call di_suivant
+        call di_avance
+        jr nz,di_3
+        ex af,af'
+        pop hl
+        ex (sp),hl
+        add a,a
+        jr nc,di_brut
+di_loin:                        ; une copie, à une nouvelle distance
+        call di_nombre
+        ex af,af'
+        pop af
+        xor a
+        sub c
+        ret z                   ; 256 : c'est fini
+        ld b,a
+        ex af,af'
+        ld c,(hl)
+        inc hl
+        rr b
+        rr c
+        push bc
+        ld bc,1
+        call nc,di_n2
+        inc bc
+        jr di_copie
+
+di_nombre:                      ; BC = 0 -> un nombre
+        inc c
+di_n1:  add a,a
+        jr nz,di_n3
+        ld a,(hl)
+        inc hl
+        rla
+di_n3:  ret c
+di_n2:  add a,a
+        rl c
+        rl b
+        jr di_n1
+
+di_avance:
+        inc ix
+        ex de,hl
+        call di_suivant
+        ex de,hl
+        dec bc
+        ld a,b
+        or c
+        ret
+
+di_suivant:                     ; HL : une ligne plus bas ; après la dernière, la colonne suivante
+        ld a,h
+        add a,8
+        ld h,a
+        ret nc
+        ld a,l
+        add a,#50
+        ld l,a
+        ld a,h
+        adc a,#C0
+        ld h,a
+        ld a,l
+        sub #D0
+        ld a,h
+        sbc a,#C7
+        ret c
+        ld a,l
+        sub #CF
+        ld l,a
+        ld h,#C0
+        ret
+
+
 m_noel_part:
 air_0_0:                      ; DANSE DE LA FEE DRAGEE, mélodie
-        db 15,4,lo(ctl+2),13,lo(n_basse),32,lo(n_accord),160,lo(n_velo),26
+        db 15,8,lo(ctl+2),13,lo(n_basse),32,lo(n_accord),160,lo(n_velo),26,lo(v_traineau),1,lo(v_pal),0,lo(v_choc),0,lo(v_page),1
 p_1:
         db 130,79
         db 130,76
@@ -6089,17 +7635,22 @@ p_1:
         db 130,76
         db 130,72
         db 130,76
+        db 140,71,1,lo(v_page),2
+        db 134,0
+        db 211,lo(p_1),hi(p_1)
         db 132,71
         db 134,0
-        db 213,lo(p_1),hi(p_1)
         db 4
 p_44:
         db 8,2,lo(ctl+2),8,lo(n_porte),0
-        db 9,8,lo(s_abase),46,lo(s_bbase),46,lo(s_penv),0,lo(s_vib),0,lo(s_att),120,lo(s_rel),92,lo(s_legato),0,lo(s_gliss),0
+        db 8,8,lo(s_abase),46,lo(s_bbase),46,lo(s_penv),0,lo(s_vib),0,lo(s_att),120,lo(s_rel),92,lo(s_legato),0,lo(s_gliss),0
+        db 8,1,lo(v_ho),1
         db 140,178,5,lo(ctl),150,lo(n_ou),lo(ctl),lo(n_pas),61,lo(n_pas+1),254,lo(n_fin),100
-        db 130,0
+        db 129,0
+        db 8,1,lo(v_ho),2
         db 140,176,5,lo(ctl),150,lo(n_ou),lo(ctl),lo(n_pas),61,lo(n_pas+1),254,lo(n_fin),100
-        db 130,0
+        db 129,0
+        db 8,1,lo(v_ho),3
         db 142,171,5,lo(ctl),150,lo(n_ou),lo(ctl),lo(n_pas),124,lo(n_pas+1),254,lo(n_fin),70
         db 129,0
         db 192,1
@@ -6108,7 +7659,7 @@ air_0_1:                      ; DANSE DE LA FEE DRAGEE, basse
         db 70,48
         db 70,34
         db 70,48
-p_57:
+p_60:
         db 70,34
         db 70,48
         db 70,40
@@ -6121,7 +7672,7 @@ p_57:
         db 66,64
         db 66,62
         db 68,58
-        db 198,lo(p_57),hi(p_57)
+        db 198,lo(p_60),hi(p_60)
         db 70,58
         db 71,34
         db 3
@@ -6131,7 +7682,7 @@ air_0_2:                      ; DANSE DE LA FEE DRAGEE, batterie et accords
         db 22,41
         db 22,41
         db 22,41
-p_84:
+p_87:
         db 22,41
         db 22,98
         db 22,64
@@ -6140,7 +7691,7 @@ p_84:
         db 22,41
         db 22,41
         db 6
-        db 198,lo(p_84),hi(p_84)
+        db 198,lo(p_87),hi(p_87)
         db 52,202,41
         db 36,202
         db 34,202
@@ -6150,8 +7701,7 @@ p_84:
         db 38,212
         db 2
 air_1_0:                      ; VIVE LE VENT, mélodie
-        db 15,5,lo(ctl+2),7,lo(n_basse),64,lo(n_accord),160,lo(n_velo),24,lo(n_porte),112
-p_108:
+        db 15,8,lo(ctl+2),7,lo(n_basse),64,lo(n_accord),160,lo(n_velo),24,lo(n_porte),112,lo(v_pal),1,lo(v_choc),1,lo(v_page),3
         db 130,62
         db 130,71
         db 130,69
@@ -6159,9 +7709,12 @@ p_108:
         db 134,190
         db 129,62
         db 129,62
-        db 196,lo(p_108),hi(p_108)
+        db 138,62,1,lo(v_traineau),1
+        db 130,71
+        db 130,69
+        db 130,67
         db 135,192
-        db 130,64
+        db 138,64,1,lo(v_page),4
         db 130,72
         db 130,71
         db 130,69
@@ -6173,7 +7726,7 @@ p_108:
         db 132,195
         db 130,199
         db 130,202
-        db 138,71,1,lo(ctl+2),5
+        db 138,71,2,lo(v_pal),2,lo(ctl+2),5
         db 130,71
         db 132,199
         db 130,71
@@ -6185,7 +7738,7 @@ p_108:
         db 129,69
         db 142,199,5,lo(ctl+1),0,lo(n_ou),lo(ctl+1),lo(n_pas),58,lo(n_pas+1),1,lo(n_fin),80
         db 130,0
-        db 138,72,2,lo(ctl+1),0,lo(regles),1
+        db 138,72,3,lo(v_page),5,lo(ctl+1),0,lo(regles),1
         db 130,72
         db 131,200
         db 129,72
@@ -6200,7 +7753,7 @@ p_108:
         db 130,71
         db 132,199
         db 132,204
-        db 138,73,1,lo(ctl+2),4
+        db 138,73,3,lo(v_pal),9,lo(v_choc),3,lo(ctl+2),4
         db 130,73
         db 132,201
         db 130,73
@@ -6234,81 +7787,81 @@ air_1_1:                      ; VIVE LE VENT, basse
         db 65,30
         db 65,30
         db 65,30
-p_192:
+p_195:
         db 66,40
         db 66,54
         db 66,40
         db 66,54
-        db 196,lo(p_192),hi(p_192)
-        db 196,lo(p_192),hi(p_192)
-p_204:
+        db 196,lo(p_195),hi(p_195)
+        db 196,lo(p_195),hi(p_195)
+p_207:
         db 66,50
         db 66,40
         db 66,50
         db 66,40
-p_208:
+p_211:
         db 66,44
         db 66,58
         db 66,44
         db 66,58
-p_212:
+p_215:
         db 66,54
         db 66,44
         db 66,54
         db 66,44
-        db 196,lo(p_212),hi(p_212)
+        db 196,lo(p_215),hi(p_215)
         db 66,40
         db 66,54
-p_222:
+p_225:
         db 65,40
         db 65,40
         db 65,40
         db 65,40
-        db 196,lo(p_192),hi(p_192)
-        db 196,lo(p_192),hi(p_192)
-        db 196,lo(p_192),hi(p_192)
-        db 196,lo(p_192),hi(p_192)
-        db 196,lo(p_204),hi(p_204)
-        db 196,lo(p_192),hi(p_192)
-        db 196,lo(p_208),hi(p_208)
-p_254:
+        db 196,lo(p_195),hi(p_195)
+        db 196,lo(p_195),hi(p_195)
+        db 196,lo(p_195),hi(p_195)
+        db 196,lo(p_195),hi(p_195)
+        db 196,lo(p_207),hi(p_207)
+        db 196,lo(p_195),hi(p_195)
+        db 196,lo(p_211),hi(p_211)
+p_257:
         db 66,34
         db 66,48
         db 66,58
         db 66,48
-        db 196,lo(p_208),hi(p_208)
-        db 196,lo(p_208),hi(p_208)
-        db 196,lo(p_208),hi(p_208)
-        db 200,lo(p_208),hi(p_208)
-        db 196,lo(p_208),hi(p_208)
-        db 196,lo(p_254),hi(p_254)
+        db 196,lo(p_211),hi(p_211)
+        db 196,lo(p_211),hi(p_211)
+        db 196,lo(p_211),hi(p_211)
+        db 200,lo(p_211),hi(p_211)
+        db 196,lo(p_211),hi(p_211)
+        db 196,lo(p_257),hi(p_257)
         db 66,44
         db 66,58
         db 68,44
 air_1_2:                      ; VIVE LE VENT, batterie et accords
         db 32,210
         db 32,202
-p_292:
+p_295:
         db 32,206
         db 32,206
         db 32,208
         db 32,208
         db 32,208
         db 37,208
-p_298:
+p_301:
         db 33,194
-p_299:
+p_302:
         db 49,202,64
         db 33,196
         db 49,202,64
-        db 196,lo(p_298),hi(p_298)
-        db 196,lo(p_298),hi(p_298)
-        db 196,lo(p_298),hi(p_298)
-        db 196,lo(p_298),hi(p_298)
-        db 196,lo(p_298),hi(p_298)
-p_322:
+        db 196,lo(p_301),hi(p_301)
+        db 196,lo(p_301),hi(p_301)
+        db 196,lo(p_301),hi(p_301)
+        db 196,lo(p_301),hi(p_301)
+        db 196,lo(p_301),hi(p_301)
+p_325:
         db 33,194
-p_323:
+p_326:
         db 49,202,8
         db 33,196
         db 49,202,8
@@ -6316,49 +7869,49 @@ p_323:
         db 17,8
         db 33,196
         db 49,196,8
-p_330:
+p_333:
         db 33,194
         db 49,202,81
         db 33,196
         db 49,202,81
-        db 196,lo(p_330),hi(p_330)
-p_338:
+        db 196,lo(p_333),hi(p_333)
+p_341:
         db 33,194
         db 49,202,26
         db 33,196
         db 49,202,26
-        db 196,lo(p_338),hi(p_338)
-        db 196,lo(p_338),hi(p_338)
-        db 196,lo(p_338),hi(p_338)
-        db 196,lo(p_298),hi(p_298)
-        db 196,lo(p_292),hi(p_292)
-p_362:
+        db 196,lo(p_341),hi(p_341)
+        db 196,lo(p_341),hi(p_341)
+        db 196,lo(p_341),hi(p_341)
+        db 196,lo(p_301),hi(p_301)
+        db 196,lo(p_295),hi(p_295)
+p_365:
         db 32,196
         db 32,196
         db 32,196
         db 32,196
         db 33,210
-        db 195,lo(p_299),hi(p_299)
-        db 196,lo(p_298),hi(p_298)
-        db 196,lo(p_298),hi(p_298)
-        db 196,lo(p_298),hi(p_298)
-        db 196,lo(p_298),hi(p_298)
-        db 196,lo(p_298),hi(p_298)
-        db 196,lo(p_298),hi(p_298)
+        db 195,lo(p_302),hi(p_302)
+        db 196,lo(p_301),hi(p_301)
+        db 196,lo(p_301),hi(p_301)
+        db 196,lo(p_301),hi(p_301)
+        db 196,lo(p_301),hi(p_301)
+        db 196,lo(p_301),hi(p_301)
+        db 196,lo(p_301),hi(p_301)
         db 33,194
         db 17,64
         db 33,196
         db 49,196,64
-        db 197,lo(p_322),hi(p_322)
-        db 196,lo(p_323),hi(p_323)
-        db 195,lo(p_299),hi(p_299)
-        db 196,lo(p_298),hi(p_298)
-p_414:
+        db 197,lo(p_325),hi(p_325)
+        db 196,lo(p_326),hi(p_326)
+        db 195,lo(p_302),hi(p_302)
+        db 196,lo(p_301),hi(p_301)
+p_417:
         db 33,194
         db 49,202,82
         db 33,196
         db 49,202,82
-        db 196,lo(p_414),hi(p_414)
+        db 196,lo(p_417),hi(p_417)
         db 33,194
         db 49,202,42
         db 33,196
@@ -6368,89 +7921,92 @@ p_414:
         db 33,208
         db 49,208,42
         db 33,210
-p_431:
+p_434:
         db 49,202,80
         db 33,196
         db 49,202,80
         db 33,194
-        db 196,lo(p_431),hi(p_431)
-        db 196,lo(p_431),hi(p_431)
-        db 196,lo(p_431),hi(p_431)
-        db 196,lo(p_431),hi(p_431)
-        db 196,lo(p_431),hi(p_431)
-        db 196,lo(p_431),hi(p_431)
+        db 196,lo(p_434),hi(p_434)
+        db 196,lo(p_434),hi(p_434)
+        db 196,lo(p_434),hi(p_434)
+        db 196,lo(p_434),hi(p_434)
+        db 196,lo(p_434),hi(p_434)
+        db 196,lo(p_434),hi(p_434)
         db 17,80
         db 33,196
         db 49,196,80
-p_462:
+p_465:
         db 33,194
         db 49,202,24
         db 33,196
         db 49,202,24
-        db 196,lo(p_462),hi(p_462)
+        db 196,lo(p_465),hi(p_465)
         db 33,194
-        db 196,lo(p_431),hi(p_431)
-        db 196,lo(p_431),hi(p_431)
-p_479:
+        db 196,lo(p_434),hi(p_434)
+        db 196,lo(p_434),hi(p_434)
+p_482:
         db 17,42
         db 33,196
         db 17,42
         db 33,194
-        db 196,lo(p_479),hi(p_479)
-        db 195,lo(p_431),hi(p_431)
+        db 196,lo(p_482),hi(p_482)
+        db 195,lo(p_434),hi(p_434)
         db 36,210
 air_2_0:                      ; CAROL OF THE BELLS, mélodie
-        db 139,82,4,lo(ctl+2),13,lo(n_basse),96,lo(n_accord),192,lo(n_velo),26
-p_493:
+        db 139,82,7,lo(ctl+2),13,lo(n_basse),96,lo(n_accord),192,lo(n_velo),26,lo(v_pal),0,lo(v_choc),0,lo(v_page),6
+p_496:
         db 129,81
         db 129,82
         db 131,79
         db 131,82
-        db 196,lo(p_493),hi(p_493)
-        db 196,lo(p_493),hi(p_493)
-        db 196,lo(p_493),hi(p_493)
-        db 196,lo(p_493),hi(p_493)
-        db 196,lo(p_493),hi(p_493)
-        db 196,lo(p_493),hi(p_493)
+        db 196,lo(p_496),hi(p_496)
+        db 196,lo(p_496),hi(p_496)
+        db 196,lo(p_496),hi(p_496)
+        db 196,lo(p_496),hi(p_496)
+        db 196,lo(p_496),hi(p_496)
         db 129,81
         db 129,82
         db 131,79
-        db 139,82,1,lo(n_basse),64
-        db 196,lo(p_493),hi(p_493)
-        db 196,lo(p_493),hi(p_493)
-        db 196,lo(p_493),hi(p_493)
+        db 139,82,1,lo(v_page),7
         db 129,81
         db 129,82
         db 131,79
-        db 141,43,4,lo(ctl+2),2,lo(n_basse),32,lo(n_velo),31,lo(s_lfov),77
+        db 139,82,3,lo(v_pal),2,lo(v_choc),1,lo(n_basse),64
+        db 196,lo(p_496),hi(p_496)
+        db 196,lo(p_496),hi(p_496)
+        db 196,lo(p_496),hi(p_496)
+        db 129,81
+        db 129,82
+        db 131,79
+        db 141,43,7,lo(v_page),8,lo(v_pal),3,lo(v_choc),23,lo(ctl+2),2,lo(n_basse),32,lo(n_velo),31,lo(s_lfov),77
         db 11,1,lo(s_lfov),77
-        db 141,43,1,lo(s_lfov),85
+        db 141,43,3,lo(v_pal),3,lo(v_choc),23,lo(s_lfov),85
         db 11,1,lo(s_lfov),90
-        db 141,51,1,lo(s_lfov),77
+        db 141,51,3,lo(v_pal),4,lo(v_choc),23,lo(s_lfov),77
         db 11,1,lo(s_lfov),82
-        db 141,51,1,lo(s_lfov),85
+        db 141,51,3,lo(v_pal),4,lo(v_choc),23,lo(s_lfov),85
         db 11,1,lo(s_lfov),69
-        db 141,48,1,lo(s_lfov),77
+        db 141,48,3,lo(v_pal),3,lo(v_choc),23,lo(s_lfov),77
         db 11,1,lo(s_lfov),77
-        db 141,48,1,lo(s_lfov),90
+        db 141,48,3,lo(v_pal),3,lo(v_choc),23,lo(s_lfov),90
         db 11,1,lo(s_lfov),85
-        db 141,50,1,lo(s_lfov),82
+        db 141,50,3,lo(v_pal),4,lo(v_choc),23,lo(s_lfov),82
         db 11,1,lo(s_lfov),82
-        db 141,50,1,lo(s_lfov),85
+        db 141,50,3,lo(v_pal),4,lo(v_choc),23,lo(s_lfov),85
         db 11,1,lo(s_lfov),93
-        db 139,62,4,lo(ctl+2),1,lo(n_basse),32,lo(n_accord),160,lo(n_velo),26
-p_557:
+        db 139,62,6,lo(ctl+2),1,lo(n_basse),32,lo(n_accord),160,lo(n_velo),26,lo(v_pal),7,lo(v_choc),3
+p_560:
         db 129,60
         db 129,62
         db 131,58
         db 131,62
-        db 196,lo(p_557),hi(p_557)
-        db 196,lo(p_557),hi(p_557)
+        db 196,lo(p_560),hi(p_560)
+        db 196,lo(p_560),hi(p_560)
         db 129,60
         db 129,62
         db 129,58
         db 129,57
-        db 139,207,2,lo(ctl+2),4,lo(n_porte),66
+        db 139,207,5,lo(ctl+2),4,lo(n_porte),66,lo(v_pal),4,lo(v_choc),1,lo(v_page),9
         db 129,79
         db 129,79
         db 129,77
@@ -6469,8 +8025,8 @@ p_557:
         db 129,67
         db 129,67
         db 131,195
-p_592:
-        db 129,62
+        db 137,62,2,lo(v_pal),3,lo(v_choc),19
+p_596:
         db 129,64
         db 129,66
         db 129,67
@@ -6480,9 +8036,10 @@ p_592:
         db 129,74
         db 131,200
         db 131,198
-        db 202,lo(p_592),hi(p_592)
-        db 139,82,3,lo(ctl+2),13,lo(n_velo),31,lo(n_porte),0
-        db 196,lo(p_493),hi(p_493)
+        db 129,62
+        db 201,lo(p_596),hi(p_596)
+        db 139,82,5,lo(ctl+2),13,lo(n_velo),31,lo(n_porte),0,lo(v_pal),0,lo(v_choc),0
+        db 196,lo(p_496),hi(p_496)
         db 129,81
         db 129,82
         db 131,79
@@ -6507,34 +8064,34 @@ air_2_1:                      ; CAROL OF THE BELLS, basse
         db 65,60
         db 65,60
         db 65,60
-p_640:
+p_643:
         db 65,56
         db 65,56
         db 65,56
         db 65,56
         db 65,56
         db 65,56
-p_646:
+p_649:
         db 65,54
         db 65,54
         db 65,54
         db 65,54
         db 65,54
         db 65,54
-p_652:
+p_655:
         db 67,118
         db 65,116
         db 65,118
         db 67,112
-        db 196,lo(p_652),hi(p_652)
-        db 196,lo(p_652),hi(p_652)
-        db 196,lo(p_652),hi(p_652)
-        db 196,lo(p_652),hi(p_652)
-        db 196,lo(p_652),hi(p_652)
-        db 196,lo(p_652),hi(p_652)
-        db 196,lo(p_652),hi(p_652)
-        db 196,lo(p_222),hi(p_222)
-p_688:
+        db 196,lo(p_655),hi(p_655)
+        db 196,lo(p_655),hi(p_655)
+        db 196,lo(p_655),hi(p_655)
+        db 196,lo(p_655),hi(p_655)
+        db 196,lo(p_655),hi(p_655)
+        db 196,lo(p_655),hi(p_655)
+        db 196,lo(p_655),hi(p_655)
+        db 196,lo(p_225),hi(p_225)
+p_691:
         db 65,40
         db 65,40
         db 65,50
@@ -6543,17 +8100,17 @@ p_688:
         db 65,50
         db 65,50
         db 65,50
-        db 204,lo(p_640),hi(p_640)
-        db 198,lo(p_640),hi(p_640)
-        db 196,lo(p_222),hi(p_222)
-        db 200,lo(p_688),hi(p_688)
-        db 196,lo(p_222),hi(p_222)
+        db 204,lo(p_643),hi(p_643)
+        db 198,lo(p_643),hi(p_643)
+        db 196,lo(p_225),hi(p_225)
+        db 200,lo(p_691),hi(p_691)
+        db 196,lo(p_225),hi(p_225)
         db 65,40
         db 65,40
-        db 198,lo(p_646),hi(p_646)
-        db 198,lo(p_646),hi(p_646)
-        db 198,lo(p_646),hi(p_646)
-        db 198,lo(p_646),hi(p_646)
+        db 198,lo(p_649),hi(p_649)
+        db 198,lo(p_649),hi(p_649)
+        db 198,lo(p_649),hi(p_649)
+        db 198,lo(p_649),hi(p_649)
         db 70,40
         db 70,40
         db 70,40
@@ -6564,20 +8121,20 @@ air_2_2:                      ; CAROL OF THE BELLS, batterie et accords
         db 22,69
         db 22,69
         db 22,69
-p_766:
+p_769:
         db 51,194,69
         db 35,198
         db 35,198
-        db 195,lo(p_766),hi(p_766)
-        db 195,lo(p_766),hi(p_766)
+        db 195,lo(p_769),hi(p_769)
+        db 195,lo(p_769),hi(p_769)
         db 48,196,69
-        db 196,lo(p_362),hi(p_362)
-        db 196,lo(p_362),hi(p_362)
+        db 196,lo(p_365),hi(p_365)
+        db 196,lo(p_365),hi(p_365)
         db 32,196
         db 32,196
         db 32,196
         db 50,194,0
-p_788:
+p_791:
         db 36,198
         db 33,198
         db 33,194
@@ -6588,38 +8145,38 @@ p_788:
         db 32,198
         db 32,198
         db 34,194
-        db 202,lo(p_788),hi(p_788)
-        db 202,lo(p_788),hi(p_788)
-        db 196,lo(p_788),hi(p_788)
+        db 202,lo(p_791),hi(p_791)
+        db 202,lo(p_791),hi(p_791)
+        db 196,lo(p_791),hi(p_791)
         db 32,198
         db 33,196
         db 33,196
-        db 196,lo(p_362),hi(p_362)
-p_829:
+        db 196,lo(p_365),hi(p_365)
+p_832:
         db 33,194
         db 48,198,65
         db 32,198
         db 33,196
         db 48,198,65
         db 32,198
-        db 195,lo(p_829),hi(p_829)
-p_838:
+        db 195,lo(p_832),hi(p_832)
+p_841:
         db 33,194
         db 48,198,9
         db 32,198
         db 33,196
         db 48,198,9
         db 32,198
-        db 195,lo(p_838),hi(p_838)
-p_847:
+        db 195,lo(p_841),hi(p_841)
+p_850:
         db 33,194
         db 48,198,32
         db 32,198
         db 33,196
         db 48,198,32
         db 32,198
-        db 195,lo(p_847),hi(p_847)
-p_856:
+        db 195,lo(p_850),hi(p_850)
+p_859:
         db 33,194
         db 48,196,24
         db 32,196
@@ -6636,7 +8193,7 @@ p_856:
         db 49,198,32
         db 33,196
         db 49,198,32
-p_872:
+p_875:
         db 33,194
         db 49,198,65
         db 33,196
@@ -6649,23 +8206,23 @@ p_872:
         db 49,198,9
         db 33,196
         db 49,198,9
-        db 198,lo(p_872),hi(p_872)
+        db 198,lo(p_875),hi(p_875)
         db 33,210
-p_891:
+p_894:
         db 49,198,26
         db 33,196
         db 49,198,26
         db 33,196
         db 49,198,26
         db 33,194
-        db 198,lo(p_891),hi(p_891)
-        db 197,lo(p_891),hi(p_891)
-p_908:
+        db 198,lo(p_894),hi(p_894)
+        db 197,lo(p_894),hi(p_894)
+p_911:
         db 32,194
         db 32,194
         db 48,196,26
         db 32,196
-        db 196,lo(p_908),hi(p_908)
+        db 196,lo(p_911),hi(p_911)
         db 32,206
         db 32,206
         db 48,208,26
@@ -6673,37 +8230,37 @@ p_908:
         db 55,210,0
         db 38,210
 air_3_0:                      ; DOUCE NUIT, mélodie
-        db 138,67,4,lo(ctl+2),8,lo(n_basse),192,lo(n_accord),224,lo(n_velo),22
+        db 138,67,7,lo(ctl+2),8,lo(n_basse),96,lo(n_accord),224,lo(n_velo),22,lo(v_pal),5,lo(v_choc),0,lo(v_page),10
         db 128,69
         db 129,67
         db 132,64
-p_927:
+p_930:
         db 130,67
         db 128,69
         db 129,67
         db 132,64
-        db 139,74,1,lo(ctl+2),9
+        db 139,74,2,lo(v_traineau),1,lo(ctl+2),9
         db 129,74
         db 132,71
         db 131,72
         db 129,72
         db 132,67
-        db 139,69,1,lo(ctl+2),15
-p_938:
+        db 139,69,2,lo(v_page),11,lo(ctl+2),15
+p_941:
         db 129,69
         db 130,72
         db 128,71
         db 129,69
-        db 196,lo(p_927),hi(p_927)
+        db 196,lo(p_930),hi(p_930)
         db 139,69,1,lo(ctl+2),8
-        db 196,lo(p_938),hi(p_938)
-        db 196,lo(p_927),hi(p_927)
+        db 196,lo(p_941),hi(p_941)
+        db 196,lo(p_930),hi(p_930)
         db 139,74,1,lo(ctl+2),10
         db 129,74
         db 130,77
         db 128,74
         db 129,71
-        db 132,72
+        db 140,72,1,lo(v_pal),8
         db 140,76,5,lo(ctl+1),0,lo(n_ou),lo(ctl+1),lo(n_pas),174,lo(n_pas+1),0,lo(n_fin),60
         db 137,72,3,lo(ctl+2),15,lo(ctl+1),0,lo(regles),1
         db 129,67
@@ -6730,15 +8287,15 @@ air_3_1:                      ; DOUCE NUIT, basse
         db 67,0
 air_3_2:                      ; DOUCE NUIT, batterie et accords
         db 49,214,206
-p_986:
+p_989:
         db 17,238
         db 17,71
         db 17,111
         db 17,71
         db 17,238
         db 17,206
-        db 197,lo(p_986),hi(p_986)
-p_997:
+        db 197,lo(p_989),hi(p_989)
+p_1000:
         db 17,198
         db 17,222
         db 17,246
@@ -6746,19 +8303,19 @@ p_997:
         db 17,246
         db 17,222
         db 17,206
-        db 198,lo(p_986),hi(p_986)
-p_1010:
+        db 198,lo(p_989),hi(p_989)
+p_1013:
         db 17,246
         db 17,87
         db 17,111
         db 17,87
         db 17,246
         db 17,206
-        db 198,lo(p_986),hi(p_986)
-        db 198,lo(p_1010),hi(p_1010)
-        db 197,lo(p_986),hi(p_986)
-        db 199,lo(p_997),hi(p_997)
-        db 198,lo(p_986),hi(p_986)
+        db 198,lo(p_989),hi(p_989)
+        db 198,lo(p_1013),hi(p_1013)
+        db 197,lo(p_989),hi(p_989)
+        db 199,lo(p_1000),hi(p_1000)
+        db 198,lo(p_989),hi(p_989)
         db 17,238
         db 17,71
         db 17,198
@@ -6777,7 +8334,7 @@ p_1010:
         db 19,206
         db 17,0
 air_4_0:                      ; MON BEAU SAPIN, mélodie
-        db 11,7,lo(ctl+2),12,lo(n_basse),32,lo(n_accord),160,lo(n_velo),26,lo(ctl+1),40,lo(regles),1,lo(n_porte),66
+        db 11,10,lo(ctl+2),12,lo(n_basse),32,lo(n_accord),160,lo(n_velo),26,lo(ctl+1),40,lo(regles),1,lo(n_porte),66,lo(v_pal),6,lo(v_choc),33,lo(v_page),12
         db 129,62
         db 130,195
         db 128,67
@@ -6795,7 +8352,7 @@ air_4_0:                      ; MON BEAU SAPIN, mélodie
         db 131,195
         db 129,0
         db 129,62
-p_1082:
+p_1085:
         db 128,67
         db 128,69
         db 128,67
@@ -6821,7 +8378,7 @@ p_1082:
         db 131,195
         db 129,0
         db 137,74,1,lo(ctl+2),10
-        db 129,74
+        db 137,74,2,lo(v_pal),9,lo(v_page),13
         db 129,71
         db 132,204
         db 129,74
@@ -6838,67 +8395,67 @@ p_1082:
         db 131,199
         db 129,0
         db 137,62,1,lo(ctl+2),12
-        db 216,lo(p_1082),hi(p_1082)
+        db 216,lo(p_1085),hi(p_1085)
         db 129,79
         db 192,5
 air_4_1:                      ; MON BEAU SAPIN, basse
         db 4
-p_1151:
+p_1154:
         db 69,40
         db 69,54
         db 69,44
         db 69,44
-        db 196,lo(p_1151),hi(p_1151)
+        db 196,lo(p_1154),hi(p_1154)
         db 69,40
         db 69,44
         db 69,54
         db 69,54
-        db 196,lo(p_1151),hi(p_1151)
+        db 196,lo(p_1154),hi(p_1154)
 air_4_2:                      ; MON BEAU SAPIN, batterie et accords
         db 33,196
         db 33,196
         db 32,196
         db 32,196
-p_1172:
+p_1175:
         db 35,194
         db 51,198,64
         db 51,198,64
-        db 195,lo(p_1172),hi(p_1172)
-p_1178:
+        db 195,lo(p_1175),hi(p_1175)
+p_1181:
         db 35,194
         db 51,198,81
         db 51,198,26
-        db 195,lo(p_1172),hi(p_1172)
-        db 195,lo(p_1172),hi(p_1172)
-        db 195,lo(p_1172),hi(p_1172)
-        db 195,lo(p_1178),hi(p_1178)
+        db 195,lo(p_1175),hi(p_1175)
+        db 195,lo(p_1175),hi(p_1175)
+        db 195,lo(p_1175),hi(p_1175)
+        db 195,lo(p_1181),hi(p_1181)
         db 35,194
-p_1194:
+p_1197:
         db 48,196,64
         db 32,196
         db 32,196
         db 32,196
-        db 196,lo(p_1194),hi(p_1194)
+        db 196,lo(p_1197),hi(p_1197)
         db 35,194
         db 51,198,8
         db 51,198,8
-p_1205:
+p_1208:
         db 35,194
         db 51,198,26
         db 51,198,26
-        db 195,lo(p_1205),hi(p_1205)
-        db 195,lo(p_1172),hi(p_1172)
-        db 195,lo(p_1172),hi(p_1172)
-        db 195,lo(p_1172),hi(p_1172)
-        db 195,lo(p_1178),hi(p_1178)
+        db 195,lo(p_1208),hi(p_1208)
+        db 195,lo(p_1175),hi(p_1175)
+        db 195,lo(p_1175),hi(p_1175)
+        db 195,lo(p_1175),hi(p_1175)
+        db 195,lo(p_1181),hi(p_1181)
         db 35,194
         db 51,196,64
         db 51,210,64
 air_5_0:                      ; DECK THE HALLS, mélodie
-        db 136,169,11,lo(ctl+2),0,lo(n_basse),128,lo(n_accord),160,lo(n_velo),20,lo(ctl+5),100,lo(regles),1,lo(ctl+4),20,lo(n_ou),lo(ctl+4),lo(n_pas),44,lo(n_pas+1),0,lo(n_fin),70
+        db 136,169,15,lo(ctl+2),0,lo(n_basse),128,lo(n_accord),160,lo(n_velo),20,lo(ctl+5),100,lo(regles),1,lo(ctl+4),20,lo(ctl+3),100,lo(v_pal),7,lo(v_choc),1,lo(v_page),14,lo(n_ou),lo(ctl+4),lo(n_pas),44,lo(n_pas+1),0,lo(n_fin),70
         db 8,1,lo(s_gliss),80
         db 0
-p_1230:
+p_1233:
         db 129,41
         db 129,181
         db 129,41
@@ -6915,13 +8472,13 @@ p_1230:
         db 129,41
         db 129,179
         db 129,169
-        db 207,lo(p_1230),hi(p_1230)
-        db 137,169,5,lo(ctl+4),40,lo(n_ou),lo(ctl+4),lo(n_pas),13,lo(n_pas+1),0,lo(n_fin),100
-        db 208,lo(p_1230),hi(p_1230)
-        db 207,lo(p_1230),hi(p_1230)
-p_1293:
+        db 207,lo(p_1233),hi(p_1233)
+        db 137,169,7,lo(v_pal),7,lo(v_choc),3,lo(ctl+4),40,lo(n_ou),lo(ctl+4),lo(n_pas),13,lo(n_pas+1),0,lo(n_fin),100
+        db 208,lo(p_1233),hi(p_1233)
+        db 207,lo(p_1233),hi(p_1233)
+p_1296:
         db 129,164
-p_1294:
+p_1297:
         db 129,36
         db 129,176
         db 129,36
@@ -6938,25 +8495,33 @@ p_1294:
         db 129,36
         db 129,174
         db 129,169
-        db 208,lo(p_1230),hi(p_1230)
-        db 208,lo(p_1230),hi(p_1230)
-        db 207,lo(p_1230),hi(p_1230)
-        db 209,lo(p_1293),hi(p_1293)
-        db 207,lo(p_1230),hi(p_1230)
-        db 137,164,4,lo(n_ou),lo(ctl+4),lo(n_pas),215,lo(n_pas+1),255,lo(n_fin),30
-        db 208,lo(p_1294),hi(p_1294)
-        db 208,lo(p_1230),hi(p_1230)
-        db 207,lo(p_1230),hi(p_1230)
-        db 208,lo(p_1293),hi(p_1293)
-        db 137,169,5,lo(ctl+4),50,lo(n_ou),lo(ctl+4),lo(n_pas),34,lo(n_pas+1),0,lo(n_fin),127
-        db 208,lo(p_1230),hi(p_1230)
-        db 207,lo(p_1230),hi(p_1230)
-        db 209,lo(p_1293),hi(p_1293)
-        db 207,lo(p_1230),hi(p_1230)
+        db 207,lo(p_1233),hi(p_1233)
+        db 137,169,2,lo(v_pal),8,lo(v_page),15
+        db 208,lo(p_1233),hi(p_1233)
+        db 207,lo(p_1233),hi(p_1233)
+        db 209,lo(p_1296),hi(p_1296)
+        db 207,lo(p_1233),hi(p_1233)
+        db 137,164,7,lo(v_pal),4,lo(v_choc),1,lo(ctl+2),3,lo(n_ou),lo(ctl+4),lo(n_pas),215,lo(n_pas+1),255,lo(n_fin),30
+        db 208,lo(p_1297),hi(p_1297)
+        db 207,lo(p_1233),hi(p_1233)
+        db 137,169,1,lo(v_page),16
+        db 207,lo(p_1233),hi(p_1233)
+        db 136,164,1,lo(ctl+2),0
+        db 8,1,lo(s_gliss),80
+        db 0
+        db 207,lo(p_1297),hi(p_1297)
+        db 137,169,7,lo(v_pal),3,lo(v_choc),19,lo(ctl+4),50,lo(n_ou),lo(ctl+4),lo(n_pas),34,lo(n_pas+1),0,lo(n_fin),127
+        db 207,lo(p_1233),hi(p_1233)
+        db 137,169,2,lo(v_pal),7,lo(v_choc),19
+        db 207,lo(p_1233),hi(p_1233)
+        db 137,164,2,lo(v_pal),3,lo(v_choc),19
+        db 207,lo(p_1297),hi(p_1297)
+        db 137,169,2,lo(v_pal),7,lo(v_choc),23
+        db 207,lo(p_1233),hi(p_1233)
         db 192,6
 air_5_1:                      ; DECK THE HALLS, basse
         db 7
-p_1519:
+p_1524:
         db 69,122
         db 66,118
         db 68,116
@@ -6974,7 +8539,7 @@ p_1519:
         db 68,108
         db 68,106
         db 70,108
-        db 209,lo(p_1519),hi(p_1519)
+        db 209,lo(p_1524),hi(p_1524)
         db 69,112
         db 66,116
         db 68,118
@@ -6992,68 +8557,68 @@ p_1519:
         db 68,130
         db 68,126
         db 70,122
-        db 209,lo(p_1519),hi(p_1519)
+        db 209,lo(p_1524),hi(p_1524)
 air_5_2:                      ; DECK THE HALLS, batterie et accords
-p_1588:
+p_1593:
         db 35,194
         db 33,200
         db 35,194
         db 33,200
-        db 196,lo(p_1588),hi(p_1588)
-        db 196,lo(p_1588),hi(p_1588)
-p_1600:
+        db 196,lo(p_1593),hi(p_1593)
+        db 196,lo(p_1593),hi(p_1593)
+p_1605:
         db 33,196
         db 33,196
         db 33,196
         db 33,196
-        db 196,lo(p_1600),hi(p_1600)
-p_1608:
+        db 196,lo(p_1605),hi(p_1605)
+p_1613:
         db 34,194
         db 49,198,48
-p_1610:
+p_1615:
         db 33,200
         db 34,196
         db 33,198
         db 33,200
-        db 198,lo(p_1608),hi(p_1608)
-        db 198,lo(p_1608),hi(p_1608)
-        db 198,lo(p_1608),hi(p_1608)
+        db 198,lo(p_1613),hi(p_1613)
+        db 198,lo(p_1613),hi(p_1613)
+        db 198,lo(p_1613),hi(p_1613)
         db 34,194
         db 49,198,10
-        db 196,lo(p_1610),hi(p_1610)
+        db 196,lo(p_1615),hi(p_1615)
         db 34,194
         db 49,198,10
-        db 196,lo(p_1610),hi(p_1610)
-        db 198,lo(p_1608),hi(p_1608)
-        db 198,lo(p_1608),hi(p_1608)
-        db 198,lo(p_1608),hi(p_1608)
-        db 198,lo(p_1608),hi(p_1608)
-        db 198,lo(p_1608),hi(p_1608)
-        db 198,lo(p_1608),hi(p_1608)
+        db 196,lo(p_1615),hi(p_1615)
+        db 198,lo(p_1613),hi(p_1613)
+        db 198,lo(p_1613),hi(p_1613)
+        db 198,lo(p_1613),hi(p_1613)
+        db 198,lo(p_1613),hi(p_1613)
+        db 198,lo(p_1613),hi(p_1613)
+        db 198,lo(p_1613),hi(p_1613)
         db 34,194
         db 49,198,10
-        db 196,lo(p_1610),hi(p_1610)
+        db 196,lo(p_1615),hi(p_1615)
         db 34,194
         db 49,198,10
-        db 196,lo(p_1610),hi(p_1610)
-        db 198,lo(p_1608),hi(p_1608)
+        db 196,lo(p_1615),hi(p_1615)
+        db 198,lo(p_1613),hi(p_1613)
         db 34,194
         db 49,196,48
-        db 196,lo(p_1600),hi(p_1600)
+        db 196,lo(p_1605),hi(p_1605)
         db 33,196
         db 34,210
         db 49,198,10
-        db 196,lo(p_1610),hi(p_1610)
+        db 196,lo(p_1615),hi(p_1615)
         db 34,194
         db 49,198,10
-        db 196,lo(p_1610),hi(p_1610)
-        db 198,lo(p_1608),hi(p_1608)
-        db 198,lo(p_1608),hi(p_1608)
-        db 198,lo(p_1608),hi(p_1608)
-        db 198,lo(p_1608),hi(p_1608)
+        db 196,lo(p_1615),hi(p_1615)
+        db 198,lo(p_1613),hi(p_1613)
+        db 198,lo(p_1613),hi(p_1613)
+        db 198,lo(p_1613),hi(p_1613)
+        db 198,lo(p_1613),hi(p_1613)
         db 34,194
         db 49,198,10
-        db 196,lo(p_1610),hi(p_1610)
+        db 196,lo(p_1615),hi(p_1615)
         db 33,196
         db 33,196
         db 49,196,10
@@ -7062,16 +8627,16 @@ p_1610:
         db 33,206
         db 33,208
         db 33,208
-        db 198,lo(p_1608),hi(p_1608)
-        db 198,lo(p_1608),hi(p_1608)
-        db 198,lo(p_1608),hi(p_1608)
-        db 198,lo(p_1608),hi(p_1608)
+        db 198,lo(p_1613),hi(p_1613)
+        db 198,lo(p_1613),hi(p_1613)
+        db 198,lo(p_1613),hi(p_1613)
+        db 198,lo(p_1613),hi(p_1613)
         db 34,194
         db 49,198,10
-        db 196,lo(p_1610),hi(p_1610)
+        db 196,lo(p_1615),hi(p_1615)
         db 34,194
         db 49,198,10
-        db 196,lo(p_1610),hi(p_1610)
+        db 196,lo(p_1615),hi(p_1615)
         db 34,194
         db 49,194,48
         db 33,200
@@ -7081,10 +8646,10 @@ p_1610:
         db 33,196
         db 33,196
         db 49,196,48
-        db 196,lo(p_1600),hi(p_1600)
+        db 196,lo(p_1605),hi(p_1605)
         db 33,196
 air_6_0:                      ; WE WISH YOU A MERRY CHRISTMAS, mélodie
-        db 10,5,lo(ctl+2),6,lo(n_basse),64,lo(n_accord),160,lo(n_velo),26,lo(n_porte),117
+        db 10,9,lo(ctl+2),6,lo(n_basse),64,lo(n_accord),160,lo(n_velo),26,lo(n_porte),117,lo(v_traineau),1,lo(v_pal),9,lo(v_choc),1,lo(v_page),17
         db 130,62
         db 130,67
         db 129,67
@@ -7116,8 +8681,8 @@ air_6_0:                      ; WE WISH YOU A MERRY CHRISTMAS, mélodie
         db 130,66
         db 131,195
         db 130,62
-        db 138,67,4,lo(ctl+2),14,lo(n_basse),128,lo(n_accord),160,lo(n_porte),83
-p_1839:
+        db 138,67,5,lo(v_pal),1,lo(ctl+2),14,lo(n_basse),128,lo(n_accord),160,lo(n_porte),83
+p_1844:
         db 130,67
         db 130,67
         db 130,62
@@ -7130,14 +8695,14 @@ p_1839:
         db 130,62
         db 130,62
         db 130,67
-        db 197,lo(p_1839),hi(p_1839)
+        db 197,lo(p_1844),hi(p_1844)
         db 130,60
         db 130,62
         db 130,62
         db 130,67
         db 130,67
         db 138,192,1,lo(ctl+2),4
-        db 138,197,1,lo(n_basse),64
+        db 138,197,5,lo(n_basse),64,lo(v_traineau),1,lo(v_pal),9,lo(v_choc),3,lo(v_page),18
         db 129,69
         db 129,71
         db 129,69
@@ -7172,7 +8737,7 @@ air_6_1:                      ; WE WISH YOU A MERRY CHRISTMAS, basse
         db 66,30
         db 67,26
         db 66,40
-p_1896:
+p_1901:
         db 67,44
         db 66,34
         db 67,30
@@ -7209,7 +8774,7 @@ p_1896:
         db 66,110
         db 67,112
         db 66,0
-        db 200,lo(p_1896),hi(p_1896)
+        db 200,lo(p_1901),hi(p_1901)
         db 67,28
         db 66,42
         db 67,38
@@ -7219,14 +8784,14 @@ p_1896:
         db 66,34
 air_6_2:                      ; WE WISH YOU A MERRY CHRISTMAS, batterie et accords
         db 34,210
-        db 196,lo(p_362),hi(p_362)
+        db 196,lo(p_365),hi(p_365)
         db 33,194
         db 49,198,64
         db 33,196
         db 49,198,64
         db 33,196
         db 48,198,64
-p_1959:
+p_1964:
         db 32,198
         db 33,194
         db 49,198,8
@@ -7243,10 +8808,10 @@ p_1959:
         db 48,198,82
         db 32,198
         db 33,194
-        db 196,lo(p_891),hi(p_891)
-p_1979:
+        db 196,lo(p_894),hi(p_894)
+p_1984:
         db 48,198,26
-p_1980:
+p_1985:
         db 32,198
         db 33,194
         db 49,198,98
@@ -7261,8 +8826,8 @@ p_1980:
         db 49,198,41
         db 33,196
         db 48,198,41
-        db 198,lo(p_1959),hi(p_1959)
-        db 195,lo(p_1979),hi(p_1979)
+        db 198,lo(p_1964),hi(p_1964)
+        db 195,lo(p_1984),hi(p_1984)
         db 49,198,64
         db 33,196
         db 48,196,64
@@ -7271,23 +8836,23 @@ p_1980:
         db 32,206
         db 48,208,64
         db 32,208
-p_2011:
+p_2016:
         db 33,194
         db 33,202
         db 33,196
         db 33,202
         db 33,196
         db 33,202
-        db 198,lo(p_2011),hi(p_2011)
-        db 198,lo(p_2011),hi(p_2011)
-        db 198,lo(p_2011),hi(p_2011)
-        db 198,lo(p_2011),hi(p_2011)
-        db 198,lo(p_2011),hi(p_2011)
-        db 198,lo(p_2011),hi(p_2011)
+        db 198,lo(p_2016),hi(p_2016)
+        db 198,lo(p_2016),hi(p_2016)
+        db 198,lo(p_2016),hi(p_2016)
+        db 198,lo(p_2016),hi(p_2016)
+        db 198,lo(p_2016),hi(p_2016)
+        db 198,lo(p_2016),hi(p_2016)
         db 33,194
         db 33,196
-        db 196,lo(p_362),hi(p_362)
-        db 196,lo(p_292),hi(p_292)
+        db 196,lo(p_365),hi(p_365)
+        db 196,lo(p_295),hi(p_295)
         db 33,210
         db 49,198,80
         db 33,196
@@ -7301,7 +8866,7 @@ p_2011:
         db 49,198,24
         db 33,196
         db 48,198,24
-        db 201,lo(p_1980),hi(p_1980)
+        db 201,lo(p_1985),hi(p_1985)
         db 49,198,42
         db 33,196
         db 49,198,42
@@ -7322,27 +8887,30 @@ p_2011:
         db 33,196
         db 48,198,57
         db 32,198
-        db 200,lo(p_856),hi(p_856)
+        db 200,lo(p_859),hi(p_859)
         db 48,196,42
         db 32,196
 air_7_0:                      ; JOYEUX NOEL !, mélodie
-        db 142,69,5,lo(ctl+2),14,lo(n_basse),96,lo(n_accord),192,lo(n_velo),31,lo(n_porte),0
+        db 142,69,8,lo(ctl+2),14,lo(n_basse),96,lo(n_accord),192,lo(n_velo),31,lo(n_porte),0,lo(v_pal),2,lo(v_choc),1,lo(v_page),19
         db 133,0
         db 130,69
         db 130,0
         db 130,69
         db 131,0
         db 1
-        db 194,lo(p_44),hi(p_44)
+        db 195,lo(p_44),hi(p_44)
         db 139,178,5,lo(ctl),150,lo(n_ou),lo(ctl),lo(n_pas),10,lo(n_pas+1),254,lo(n_fin),100
-        db 130,0
+        db 129,0
+        db 8,1,lo(v_ho),2
         db 139,176,5,lo(ctl),150,lo(n_ou),lo(ctl),lo(n_pas),10,lo(n_pas+1),254,lo(n_fin),100
-        db 130,0
+        db 129,0
+        db 8,1,lo(v_ho),3
         db 141,171,5,lo(ctl),150,lo(n_ou),lo(ctl),lo(n_pas),53,lo(n_pas+1),254,lo(n_fin),70
         db 0
         db 129,0
-        db 9,2,lo(ctl),128,lo(ctl+2),13
-        db 130,69
+        db 9,3,lo(ctl),128,lo(v_ho),0,lo(ctl+2),13
+        db 129,69
+        db 8,1,lo(v_rideau),1
         db 130,73
         db 130,76
         db 130,81
@@ -7386,7 +8954,220 @@ durees_5: dw 270,809,1617,2426,3234,4852,6469,25875
 durees_6: dw 570,1141,2281,4562
 durees_7: dw 286,573,859,2005,2865,3438,10312,20339
 airs:     dw durees_0,air_0_0,air_0_1,air_0_2,durees_1,air_1_0,air_1_1,air_1_2,durees_2,air_2_0,air_2_1,air_2_2,durees_3,air_3_0,air_3_1,air_3_2,durees_4,air_4_0,air_4_1,air_4_2,durees_5,air_5_0,air_5_1,air_5_2,durees_6,air_6_0,air_6_1,air_6_2,durees_7,air_7_0,air_7_1,air_7_2
-d_defauts: db lo(ctl),128,lo(ctl+1),0,lo(ctl+4),64,lo(ctl+5),64,lo(regles),1,lo(n_velo),22,lo(n_basse),96,lo(n_accord),160,lo(n_pas),0,lo(n_pas+1),0,lo(n_porte),0
+d_defauts: db lo(ctl),128,lo(ctl+1),0,lo(ctl+3),127,lo(ctl+4),64,lo(ctl+5),64,lo(regles),1,lo(n_velo),22,lo(n_basse),96,lo(n_accord),160,lo(n_pas),0,lo(n_pas+1),0,lo(n_porte),0,lo(v_choc),0,lo(v_ho),0,lo(v_rideau),25
+m_noel_donnees:
+noms:
+        db 66,1,3,9,4,5,102
+        db 66,2,1,19,19,5,0,6,13,99
+        db 66,23,15,2,2,12,5,101
+        db 66,2,1,19,19,5,0,19,21,2,98
+        db 66,19,15,12,15,0,19,3,9,5,98
+        db 66,19,15,12,15,0,3,1,18,18,5,97
+        db 66,17,21,9,14,20,5,101
+        db 66,16,9,14,3,5,102
+        db 66,22,15,9,24,103
+        db 66,3,8,15,5,21,18,101
+        db 66,3,15,18,4,5,19,101
+        db 66,14,1,16,16,5,102
+        db 66,15,18,7,21,5,102
+        db 66,3,12,15,3,8,5,101
+        db 66,1,3,3,15,18,4,101
+        db 66,6,12,21,20,5,102
+        db 64,1,0,20,15,9,0,38,100
+pages:    dw page_0,page_1,page_2,page_3,page_4,page_5,page_6,page_7,page_8,page_9,page_10,page_11,page_12,page_13,page_14,page_15,page_16,page_17,page_18
+page_0:   ; ^CPC-SERUM|_UN SYNTHE A TABLES D'ONDES|POUR L'AMSTRAD CPC 6128|~DEMO DE NOEL
+        db 103,64,3,16,3,37,19,5,18,21,13,104,66,21,14,0,19,25,14,20,8,5,0,1,0,20,1,2,12,5,19,0,4,39,15,14,4,5,19,0,16,15,21,18,0,12,39,1,13,19,20,18,1,4,0,3,16,3,0,33,28,29,35,104,65,4,5,13,15,0,4,5,0,14,15,5,12,102
+page_1:   ; ^DANSE DE LA FEE DRAGEE|~P. TCHAIKOVSKI, 1892|_ESPACE : AIR SUIVANT|ESC : LE SYNTHE
+        db 97,64,4,1,14,19,5,0,4,5,0,12,1,0,6,5,5,0,4,18,1,7,5,5,100,65,16,41,0,20,3,8,1,9,11,15,22,19,11,9,40,0,28,35,36,29,101,66,5,19,16,1,3,5,0,43,0,1,9,18,0,19,21,9,22,1,14,20,103,5,19,3,0,43,0,12,5,0,19,25,14,20,8,5,101
+page_2:   ; ^VIVE LE VENT|~J. PIERPONT, 1857||_LE PERE NOEL AUX PLATINES
+        db 102,64,22,9,22,5,0,12,5,0,22,5,14,20,106,65,10,41,0,16,9,5,18,16,15,14,20,40,0,28,35,32,34,126,66,12,5,0,16,5,18,5,0,14,15,5,12,0,1,21,24,0,16,12,1,20,9,14,5,19,0
+page_3:   ; ^UNE PUCE, TROIS CANAUX|_MELODIE, BASSE, BATTERIE|ET ACCORDS EN ARPEGES :|~ON ENTEND QUATRE VOIX
+        db 97,64,21,14,5,0,16,21,3,5,40,0,20,18,15,9,19,0,3,1,14,1,21,24,98,66,13,5,12,15,4,9,5,40,0,2,1,19,19,5,40,0,2,1,20,20,5,18,9,5,97,5,20,0,1,3,3,15,18,4,19,0,5,14,0,1,18,16,5,7,5,19,0,43,99,65,15,14,0,5,14,20,5,14,4,0,17,21,1,20,18,5,0,22,15,9,24,98
+page_4:   ; ^15625 POINTS PAR SECONDE|_SORTENT DU Z80, UN PAR UN,|SANS JAMAIS UN RETARD|~MEME PENDANT LA NEIGE
+        db 0,64,28,32,33,29,32,0,16,15,9,14,20,19,0,16,1,18,0,19,5,3,15,14,4,5,0,66,19,15,18,20,5,14,20,0,4,21,0,26,35,27,40,0,21,14,0,16,1,18,0,21,14,40,97,19,1,14,19,0,10,1,13,1,9,19,0,21,14,0,18,5,20,1,18,4,100,65,13,5,13,5,0,16,5,14,4,1,14,20,0,12,1,0,14,5,9,7,5,98
+page_5:   ; ^CAROL OF THE BELLS|~M. LEONTOVYTCH, 1916
+        db 99,64,3,1,18,15,12,0,15,6,0,20,8,5,0,2,5,12,12,19,102,65,13,41,0,12,5,15,14,20,15,22,25,20,3,8,40,0,28,36,28,33,127,118
+page_6:   ; ||_ATTENTION AUX VOISINS...
+        db 127,116,66,1,20,20,5,14,20,9,15,14,0,1,21,24,0,22,15,9,19,9,14,19,41,41,41,122
+page_7:   ; ^WOBBLE !|_UN LFO OUVRE ET FERME|LE FILTRE RESONANT|~EN MESURE
+        db 104,64,23,15,2,2,12,5,0,38,106,66,21,14,0,12,6,15,0,15,21,22,18,5,0,5,20,0,6,5,18,13,5,102,12,5,0,6,9,12,20,18,5,0,18,5,19,15,14,1,14,20,107,65,5,14,0,13,5,19,21,18,5,104
+page_8:   ; ^DEUX OSCILLATEURS|_ET UN FILTRE, RECALCULES|30 FOIS PAR SECONDE|~PAR UN Z80 A 4 MHZ
+        db 99,64,4,5,21,24,0,15,19,3,9,12,12,1,20,5,21,18,19,101,66,5,20,0,21,14,0,6,9,12,20,18,5,40,0,18,5,3,1,12,3,21,12,5,19,99,30,27,0,6,15,9,19,0,16,1,18,0,19,5,3,15,14,4,5,103,65,16,1,18,0,21,14,0,26,35,27,0,1,0,31,0,13,8,26,99
+page_9:   ; ^DOUCE NUIT|~F. X. GRUBER, 1818
+        db 103,64,4,15,21,3,5,0,14,21,9,20,107,65,6,41,0,24,41,0,7,18,21,2,5,18,40,0,28,35,28,35,127,119
+page_10:   ; ^LA VOIX, LE CHOEUR,|LA FLUTE, LES CORDES :|_AUCUN ENREGISTREMENT,|~SEULEMENT DES FORMULES
+        db 98,64,12,1,0,22,15,9,24,40,0,12,5,0,3,8,15,5,21,18,40,101,12,1,0,6,12,21,20,5,40,0,12,5,19,0,3,15,18,4,5,19,0,43,99,66,1,21,3,21,14,0,5,14,18,5,7,9,19,20,18,5,13,5,14,20,40,100,65,19,5,21,12,5,13,5,14,20,0,4,5,19,0,6,15,18,13,21,12,5,19,97
+page_11:   ; ^MON BEAU SAPIN|~AIR TRADITIONNEL||_AU BAL MUSETTE
+        db 101,64,13,15,14,0,2,5,1,21,0,19,1,16,9,14,106,65,1,9,18,0,20,18,1,4,9,20,9,15,14,14,5,12,127,100,66,1,21,0,2,1,12,0,13,21,19,5,20,20,5,101
+page_12:   ; ^UN CLAVIER MIDI ?|_JOUE : LA MELODIE|T'APPARTIENT,|~LE GROUPE ACCOMPAGNE
+        db 99,64,21,14,0,3,12,1,22,9,5,18,0,13,9,4,9,0,44,104,66,10,15,21,5,0,43,0,12,1,0,13,5,12,15,4,9,5,106,20,39,1,16,16,1,18,20,9,5,14,20,40,105,65,12,5,0,7,18,15,21,16,5,0,1,3,3,15,13,16,1,7,14,5,98
+page_13:   ; ^DECK THE HALLS|~TRADITIONNEL GALLOIS||_A LA RAVE DU POLE NORD
+        db 101,64,4,5,3,11,0,20,8,5,0,8,1,12,12,19,104,65,20,18,1,4,9,20,9,15,14,14,5,12,0,7,1,12,12,15,9,19,126,66,1,0,12,1,0,18,1,22,5,0,4,21,0,16,15,12,5,0,14,15,18,4,97
+page_14:   ; ^16 SONS|_2 OSCILLATEURS, 1 FILTRE|2 ENVELOPPES, 1 LFO|~ET 0 CARTE SON
+        db 104,64,28,33,0,19,15,14,19,106,66,29,0,15,19,3,9,12,12,1,20,5,21,18,19,40,0,28,0,6,9,12,20,18,5,99,29,0,5,14,22,5,12,15,16,16,5,19,40,0,28,0,12,6,15,105,65,5,20,0,27,0,3,1,18,20,5,0,19,15,14,101
+page_15:   ; _TOUT TIENT EN 128 KO :|LE SYNTHE, LES ONDES,|LA DEMO ET LE PERE NOEL
+        db 97,66,20,15,21,20,0,20,9,5,14,20,0,5,14,0,28,29,35,0,11,15,0,43,99,12,5,0,19,25,14,20,8,5,40,0,12,5,19,0,15,14,4,5,19,40,99,12,1,0,4,5,13,15,0,5,20,0,12,5,0,16,5,18,5,0,14,15,5,12,123
+page_16:   ; ^WE WISH YOU|A MERRY CHRISTMAS|~TRADITIONNEL ANGLAIS|_TOUT LE MONDE ENSEMBLE !
+        db 102,64,23,5,0,23,9,19,8,0,25,15,21,107,1,0,13,5,18,18,25,0,3,8,18,9,19,20,13,1,19,103,65,20,18,1,4,9,20,9,15,14,14,5,12,0,1,14,7,12,1,9,19,99,66,20,15,21,20,0,12,5,0,13,15,14,4,5,0,5,14,19,5,13,2,12,5,0,38,0
+page_17:   ; ^GOOD TIDINGS WE BRING|_TO YOU AND YOUR KIN
+        db 97,64,7,15,15,4,0,20,9,4,9,14,7,19,0,23,5,0,2,18,9,14,7,101,66,20,15,0,25,15,21,0,1,14,4,0,25,15,21,18,0,11,9,14,127,119
+page_18:   ; ^JOYEUX NOEL !|~MERRY CHRISTMAS !|_FELIZ NAVIDAD !|^ET BONNE ANNEE 2027 !
+        db 101,64,10,15,25,5,21,24,0,14,15,5,12,0,38,106,65,13,5,18,18,25,0,3,8,18,9,19,20,13,1,19,0,38,105,66,6,5,12,9,26,0,14,1,22,9,4,1,4,0,38,103,64,5,20,0,2,15,14,14,5,0,1,14,14,5,5,0,29,27,29,34,0,38,98
+im_scene:
+        db #91,#00,#42,#8E,#04,#E4,#58,#7E,#0C,#86,#49,#86,#0C,#FC,#79,#48,#48,#D4,#FF,#90,#5C,#48,#0C,#89,#C2,#85,#A2,#C0,#81,#D5,#0F,#B3
+        db #20,#72,#0A,#82,#04,#4C,#8C,#C0,#82,#74,#92,#49,#CA,#C2,#78,#3A,#7C,#FC,#FC,#CC,#D4,#65,#C2,#70,#EA,#4A,#FE,#C0,#89,#FF,#C0,#A1
+        db #FF,#68,#EA,#79,#DE,#3F,#BE,#D9,#F7,#18,#54,#F6,#FE,#8D,#40,#A2,#1B,#FC,#F6,#08,#DE,#CC,#41,#75,#C9,#78,#DF,#BC,#68,#E8,#0F,#F9
+        db #9C,#F1,#7C,#AC,#84,#97,#70,#20,#81,#90,#C5,#C5,#C5,#C0,#EE,#DD,#91,#FE,#4F,#E5,#21,#60,#CD,#70,#D9,#18,#00,#CD,#7A,#77,#21,#22
+        db #A5,#91,#91,#9C,#C0,#D4,#04,#98,#30,#CA,#C3,#48,#78,#8E,#94,#FC,#82,#C0,#0F,#0F,#0D,#EC,#FF,#C0,#33,#DD,#87,#31,#70,#99,#CA,#CA
+        db #CA,#32,#7A,#6E,#33,#FF,#85,#62,#EC,#E2,#9C,#66,#80,#70,#9E,#40,#84,#85,#FF,#8A,#40,#00,#44,#77,#1A,#8B,#94,#D4,#27,#75,#48,#48
+        db #04,#25,#7A,#B3,#BC,#79,#39,#A4,#2C,#33,#33,#19,#33,#33,#33,#FA,#BA,#D5,#94,#78,#FC,#3C,#BB,#7C,#7F,#F9,#28,#E0,#90,#FC,#48,#D9
+        db #18,#CF,#74,#C9,#F5,#78,#D6,#A6,#36,#00,#75,#8C,#D8,#8C,#68,#F3,#6A,#70,#18,#38,#80,#48,#0C,#0F,#FE,#CB,#66,#25,#7E,#4C,#F3,#81
+        db #FD,#A4,#F6,#F9,#14,#8E,#26,#33,#F9,#C8,#48,#54,#B2,#7C,#A4,#59,#EC,#94,#62,#62,#DC,#8E,#37,#1C,#5C,#D4,#4C,#7E,#54,#B8,#0A,#94
+        db #B2,#48,#70,#4D,#F3,#18,#70,#CA,#75,#C0,#0F,#F5,#3B,#7A,#BB,#A7,#FF,#33,#B3,#F2,#66,#E9,#CB,#62,#D7,#C0,#4C,#E2,#6C,#80,#4A,#4E
+        db #D2,#4B,#04,#22,#7E,#08,#40,#81,#81,#40,#13,#AA,#FF,#C0,#85,#C7,#9D,#24,#A0,#B3,#D4,#A5,#7B,#15,#F9,#94,#AF,#E8,#3C,#F8,#1E,#FC
+        db #60,#B8,#94,#84,#AC,#2C,#D8,#2D,#E8,#63,#FD,#8E,#CF,#BD,#F9,#68,#C0,#B5,#AC,#80,#C0,#CC,#72,#7A,#EC,#E8,#0C,#FF,#33,#72,#6E,#5E
+        db #FF,#AA,#40,#84,#85,#85,#CD,#70,#F4,#FE,#88,#C0,#03,#AA,#81,#40,#29,#81,#A0,#40,#A8,#C0,#68,#94,#BC,#3C,#C0,#0F,#88,#0D,#0F,#DC
+        db #C0,#BC,#0C,#71,#EF,#86,#2C,#C5,#30,#74,#C0,#DF,#60,#C8,#A0,#0C,#2D,#94,#63,#FD,#CF,#CF,#B3,#F9,#94,#34,#7E,#CD,#FF,#27,#18,#90
+        db #58,#C0,#36,#16,#5E,#FF,#20,#77,#33,#6F,#77,#E5,#24,#38,#B2,#C0,#45,#F4,#0F,#FE,#A2,#4A,#24,#80,#00,#22,#40,#81,#62,#03,#13,#AA
+        db #33,#13,#AA,#03,#42,#A9,#94,#A6,#3C,#E8,#85,#0E,#0F,#85,#9A,#68,#BC,#94,#BD,#4A,#F9,#D2,#08,#D7,#E8,#B8,#CF,#98,#C3,#D0,#03,#60
+        db #6F,#1C,#FF,#25,#3C,#C7,#29,#86,#E8,#C8,#68,#7F,#E3,#18,#30,#FE,#46,#80,#0D,#83,#16,#03,#5A,#3A,#FF,#77,#70,#20,#06,#C3,#AA,#6C
+        db #C0,#67,#6B,#48,#48,#4A,#86,#FE,#8A,#80,#00,#00,#89,#80,#42,#8A,#03,#23,#BC,#33,#F9,#3C,#D4,#B2,#C1,#3C,#84,#CC,#1D,#B3,#7C,#C1
+        db #83,#FC,#E0,#D5,#E8,#C3,#E1,#37,#98,#93,#C0,#AC,#D1,#94,#0F,#61,#F9,#1F,#50,#F5,#E9,#FC,#C4,#88,#64,#73,#E8,#94,#60,#60,#24,#70
+        db #74,#77,#80,#19,#82,#C4,#DE,#C2,#FF,#87,#EA,#BC,#EE,#E5,#0D,#06,#C5,#D2,#10,#91,#40,#71,#F2,#50,#67,#E9,#80,#FF,#42,#A0,#80,#C6
+        db #51,#8F,#68,#FF,#98,#F8,#63,#68,#C5,#C5,#8E,#CF,#C2,#DD,#E1,#86,#3C,#33,#84,#84,#98,#FF,#C8,#FC,#5D,#39,#08,#B3,#48,#68,#C5,#95
+        db #93,#D4,#12,#64,#58,#ED,#24,#60,#FE,#1D,#80,#71,#23,#C2,#A1,#FF,#33,#6C,#62,#49,#7E,#D1,#87,#80,#5E,#BA,#E8,#C5,#FE,#87,#4D,#C5
+        db #16,#10,#43,#2C,#80,#21,#AE,#3A,#FF,#68,#68,#3C,#8A,#94,#CA,#BC,#CF,#F9,#23,#C0,#75,#1D,#FC,#C4,#D5,#CC,#34,#DC,#A1,#10,#6E,#1C
+        db #FF,#28,#C0,#CF,#8B,#4D,#CF,#C0,#0C,#A8,#33,#B7,#8D,#F9,#3C,#1C,#18,#80,#1D,#F3,#04,#66,#7E,#FE,#87,#C0,#8C,#EA,#02,#3E,#1C,#B2
+        db #70,#77,#7C,#0C,#4D,#CF,#FE,#6C,#C5,#59,#12,#17,#37,#62,#03,#13,#0D,#C8,#D5,#9E,#EA,#D6,#B0,#E8,#82,#B0,#F3,#3C,#C8,#1A,#52,#AC
+        db #84,#2C,#B3,#94,#BD,#CD,#F9,#2C,#C8,#1C,#7D,#C7,#1D,#80,#6B,#D5,#23,#9E,#C4,#FE,#E6,#BE,#CC,#C0,#74,#8E,#CA,#80,#FE,#6C,#CA,#C3
+        db #6C,#30,#62,#1B,#80,#0E,#E6,#38,#04,#08,#DA,#30,#CB,#B0,#3C,#C8,#FE,#83,#BC,#0C,#F8,#AE,#E2,#D6,#D4,#7C,#F1,#72,#18,#8D,#94,#1D
+        db #80,#2B,#FF,#85,#FE,#2D,#FF,#4B,#09,#8E,#24,#8E,#8F,#40,#C5,#EB,#27,#52,#04,#84,#D0,#0C,#C8,#97,#92,#2C,#E8,#AE,#30,#08,#FE,#F2
+        db #D2,#D7,#68,#D4,#70,#DC,#D8,#93,#74,#5C,#C0,#C9,#70,#07,#13,#E5,#37,#6C,#B3,#FE,#74,#55,#FA,#FE,#08,#30,#94,#A6,#B4,#80,#0F,#90
+        db #D3,#D4,#58,#D4,#F2,#FE,#2C,#68,#48,#17,#40,#5C,#91,#70,#3C,#FF,#AA,#6D,#48,#8E,#73,#76,#32,#74,#10,#C3,#A8,#55,#AF,#82,#FE,#70
+        db #CC,#A4,#C2,#35,#AA,#34,#1D,#00,#32,#70,#45,#B3,#40,#6A,#E1,#FE,#C1,#65,#7E,#30,#38,#75,#FE,#8A,#94,#40,#8F,#84,#F7,#E0,#D9,#FE
+        db #5A,#C4,#05,#E0,#C6,#C3,#A4,#5C,#20,#A6,#CF,#60,#47,#80,#32,#70,#41,#C5,#8F,#1B,#19,#91,#FF,#14,#C1,#38,#CA,#7C,#A2,#94,#D4,#7C
+        db #E6,#FE,#66,#68,#C0,#0C,#18,#86,#49,#86,#C0,#CC,#00,#72,#54,#0C,#35,#A6,#FD,#FE,#70,#C0,#0D,#6D,#C5,#26,#18,#54,#C9,#68,#5C,#BC
+        db #89,#FC,#FE,#A3,#94,#C8,#E7,#70,#78,#FE,#41,#CC,#62,#C1,#F8,#FE,#FE,#35,#C0,#C0,#70,#4E,#CE,#72,#62,#26,#26,#68,#38,#FE,#62,#40
+        db #00,#5A,#3C,#0A,#BC,#A1,#3C,#CC,#70,#4B,#64,#D5,#F8,#72,#62,#73,#70,#74,#73,#80,#24,#70,#4E,#FF,#AA,#40,#84,#A9,#19,#33,#0B,#62
+        db #58,#B2,#2C,#80,#02,#9E,#71,#D4,#50,#E9,#FD,#64,#45,#89,#60,#C8,#6E,#C4,#FE,#0D,#1C,#80,#03,#20,#78,#C1,#30,#A5,#30,#26,#39,#D0
+        db #79,#EF,#9B,#48,#48,#48,#C8,#D2,#FE,#E0,#60,#FC,#0C,#AF,#9C,#98,#F8,#4E,#D4,#CF,#96,#20,#58,#30,#0D,#7D,#71,#C0,#1C,#F1,#78,#75
+        db #54,#1A,#41,#F6,#FE,#92,#40,#87,#D5,#12,#CA,#5B,#80,#DD,#FE,#9A,#08,#C8,#73,#84,#4F,#FE,#A6,#FF,#8D,#AE,#70,#C0,#5C,#D4,#78,#72
+        db #92,#5B,#C0,#A3,#F8,#FF,#EA,#A2,#FF,#C0,#87,#91,#BA,#EE,#E2,#CF,#FF,#5C,#01,#71,#84,#B5,#C4,#92,#C8,#32,#C8,#84,#84,#CC,#80,#B4
+        db #FF,#6A,#80,#FF,#29,#5D,#01,#B5,#40,#1D,#DE,#70,#06,#2A,#15,#CD,#84,#B8,#FF,#FE,#26,#EA,#D5,#FF,#69,#C0,#A1,#33,#7F,#E0,#F2,#D0
+        db #6D,#97,#41,#31,#77,#31,#A0,#D0,#3B,#A5,#C2,#99,#EF,#DD,#FF,#0C,#CA,#71,#AE,#0D,#1C,#80,#03,#51,#80,#E0,#D5,#33,#4E,#35,#7A,#32
+        db #80,#4B,#EA,#AB,#FE,#84,#B7,#F6,#0B,#8C,#E0,#3E,#D0,#FF,#87,#62,#B3,#EE,#2A,#7B,#C3,#40,#CA,#FE,#84,#BF,#C1,#FB,#F9,#EB,#FD,#FF
+        db #C8,#37,#70,#3B,#80,#5D,#C2,#FF,#D8,#2F,#C3,#FF,#5C,#C0,#C9,#70,#56,#08,#4A,#4A,#0E,#0E,#62,#4A,#4A,#55,#C9,#7A,#68,#EA,#6E,#0C
+        db #FE,#71,#23,#79,#49,#84,#18,#76,#E1,#FE,#33,#36,#C1,#62,#86,#F6,#86,#FC,#92,#49,#B3,#C3,#6B,#3C,#70,#76,#58,#A3,#5D,#49,#49,#3D
+        db #58,#77,#C0,#25,#70,#5E,#EF,#A9,#0C,#0F,#33,#70,#17,#32,#78,#E8,#EA,#FF,#C4,#29,#CC,#D0,#C8,#EF,#70,#6B,#86,#1B,#52,#CA,#FE,#EA
+        db #1A,#84,#0B,#C0,#BE,#F8,#BC,#33,#84,#C2,#6C,#68,#49,#5C,#33,#D1,#70,#C6,#58,#0B,#D7,#CF,#FF,#58,#47,#80,#33,#70,#00,#B3,#00,#6E
+        db #FC,#F0,#C0,#70,#CF,#76,#33,#7C,#47,#98,#73,#70,#16,#EB,#85,#FF,#0F,#EC,#C6,#48,#33,#9E,#3A,#6E,#48,#C3,#D8,#4B,#C3,#F3,#FC,#70
+        db #C6,#58,#2F,#EB,#FF,#08,#D8,#D0,#69,#01,#FF,#04,#B1,#48,#C0,#5D,#58,#BE,#D1,#DC,#C0,#7F,#4C,#DE,#CD,#74,#72,#76,#CD,#7C,#CC,#70
+        db #5C,#9B,#7E,#4A,#AA,#FF,#C0,#C5,#EF,#C6,#FB,#92,#FE,#C7,#C0,#4C,#A0,#0C,#2A,#86,#9F,#C3,#F1,#0C,#E0,#AF,#5D,#DF,#09,#D8,#D0,#71
+        db #00,#0C,#CD,#8D,#98,#74,#20,#F0,#6A,#82,#CD,#C0,#76,#CD,#70,#5C,#EE,#7C,#C5,#FE,#89,#CF,#CA,#B3,#C0,#72,#5C,#31,#E0,#A1,#C3,#70
+        db #2C,#4B,#EB,#08,#30,#34,#1C,#00,#17,#00,#7E,#38,#FE,#5C,#59,#18,#0B,#40,#24,#76,#6C,#64,#84,#70,#CA,#7F,#CF,#0F,#FE,#62,#48,#D0
+        db #A3,#48,#32,#72,#FE,#90,#FE,#E4,#B5,#86,#C7,#B0,#03,#30,#0D,#7D,#B0,#07,#00,#05,#D4,#7F,#E4,#FE,#4C,#F2,#64,#74,#59,#90,#00,#C0
+        db #CC,#2D,#64,#64,#C0,#7D,#FE,#89,#D0,#F0,#33,#69,#2A,#75,#48,#EA,#30,#FE,#64,#73,#6B,#13,#90,#1C,#0C,#30,#31,#2D,#A1,#5D,#1A,#80
+        db #90,#0C,#1C,#17,#86,#70,#07,#30,#1B,#C0,#0C,#E6,#31,#4C,#48,#0C,#94,#70,#CF,#8A,#1B,#5A,#3A,#78,#58,#E6,#FE,#A8,#C0,#30,#75,#3A
+        db #0E,#30,#C2,#E0,#28,#0C,#73,#70,#5C,#6D,#41,#D7,#71,#C0,#4B,#40,#96,#FE,#CC,#C0,#70,#CC,#72,#1C,#DF,#7C,#FC,#C2,#E1,#91,#98,#66
+        db #85,#85,#E0,#58,#88,#E0,#84,#BA,#84,#60,#FE,#98,#98,#C0,#60,#84,#9A,#2C,#86,#1F,#FD,#13,#A0,#70,#A8,#E8,#EB,#35,#C4,#C0,#2A,#84
+        db #C1,#4D,#4C,#82,#70,#07,#2E,#5B,#C0,#5D,#E0,#3C,#E1,#CE,#7C,#F8,#72,#70,#16,#C4,#85,#E8,#98,#4A,#63,#84,#E0,#3A,#79,#FF,#0C,#18
+        db #83,#C0,#60,#D7,#E5,#C0,#1C,#49,#A0,#1D,#1C,#80,#03,#00,#70,#38,#E8,#FF,#CA,#A3,#80,#58,#C6,#5C,#76,#6C,#B2,#C0,#74,#0F,#FC,#CD
+        db #70,#71,#61,#16,#C0,#B1,#1C,#24,#A0,#2C,#0C,#86,#74,#E3,#C3,#FC,#12,#A0,#5C,#DD,#70,#1C,#80,#03,#17,#32,#C0,#1D,#34,#0B,#C0,#5C
+        db #E0,#30,#82,#E9,#90,#C4,#C0,#60,#1C,#91,#70,#CB,#7E,#12,#9A,#1D,#1D,#80,#1C,#5F,#1D,#F8,#C4,#81,#A0,#CF,#58,#59,#C0,#57,#17,#10
+        db #C0,#0C,#CA,#3D,#EB,#53,#52,#0C,#F5,#6E,#C3,#E0,#EC,#F8,#C4,#B2,#BF,#C8,#70,#68,#30,#07,#3E,#7C,#FE,#1C,#02,#76,#70,#0D,#60,#88
+        db #48,#84,#03,#0E,#E0,#87,#C3,#C2,#D1,#D9,#61,#FC,#FC,#FE,#C1,#2D,#CA,#73,#C0,#00,#70,#30,#0A,#91,#0C,#F5,#59,#F5,#4D,#50,#75,#78
+        db #D0,#CC,#60,#C8,#7C,#C2,#F0,#1A,#90,#D4,#32,#09,#74,#C0,#C1,#30,#B8,#D5,#FE,#A0,#48,#BB,#C0,#F8,#33,#72,#05,#E9,#40,#0C,#48,#86
+        db #48,#C2,#F0,#C3,#FF,#48,#D0,#EF,#FA,#FE,#D1,#CC,#80,#01,#95,#30,#2A,#26,#F7,#33,#FE,#51,#91,#C6,#B2,#80,#6C,#38,#FC,#6F,#30,#F8
+        db #C9,#71,#A8,#C8,#60,#C8,#48,#18,#C4,#48,#C2,#77,#BE,#14,#D6,#20,#68,#D5,#D5,#D5,#84,#84,#84,#67,#C2,#C4,#64,#37,#70,#92,#F8,#D1
+        db #EB,#C0,#80,#70,#07,#32,#5C,#77,#34,#35,#6C,#C3,#D4,#CF,#84,#DF,#F8,#FC,#6F,#90,#FE,#DB,#16,#35,#AF,#86,#F0,#D4,#84,#74,#E0,#F9
+        db #FE,#97,#D5,#C0,#80,#38,#21,#FC,#30,#03,#C8,#C8,#70,#0D,#07,#00,#10,#CF,#78,#0D,#F2,#8C,#62,#48,#86,#68,#84,#00,#6B,#80,#33,#65
+        db #84,#E0,#F8,#A7,#30,#E6,#FE,#60,#84,#0C,#5A,#49,#72,#6C,#B5,#62,#1D,#E0,#66,#EA,#80,#00,#58,#C0,#80,#60,#1C,#24,#33,#70,#E6,#FE
+        db #8C,#D7,#A8,#70,#D7,#35,#C0,#C0,#31,#F0,#56,#16,#AA,#33,#AC,#7D,#E7,#68,#C1,#62,#0C,#94,#64,#CF,#60,#F3,#FF,#F9,#74,#7C,#FF,#33
+        db #DD,#74,#2E,#C3,#FE,#2C,#49,#35,#C1,#19,#E0,#70,#CC,#DB,#74,#CD,#6C,#88,#80,#C8,#58,#C3,#C4,#48,#9D,#C3,#FE,#2D,#62,#1C,#80,#C5
+        db #21,#20,#43,#35,#5A,#3D,#FE,#C9,#6C,#89,#86,#C3,#BB,#C2,#E5,#EA,#8A,#FE,#80,#4A,#00,#0A,#40,#02,#93,#C4,#01,#6C,#BC,#F2,#79,#FC
+        db #26,#C4,#90,#FA,#EA,#FE,#FF,#4D,#1C,#80,#07,#91,#FE,#28,#40,#1F,#E9,#15,#36,#A0,#E4,#C4,#FE,#0A,#CC,#04,#C9,#64,#89,#C8,#30,#F6
+        db #F8,#CA,#90,#5C,#8D,#90,#73,#C0,#21,#70,#53,#15,#36,#A0,#80,#7C,#A0,#94,#0C,#45,#D5,#DC,#3C,#FC,#88,#C8,#60,#0D,#73,#C0,#35,#70
+        db #1C,#54,#D1,#A0,#C5,#09,#30,#1B,#64,#80,#FC,#0C,#B5,#84,#D7,#91,#7C,#70,#52,#80,#45,#71,#53,#A0,#6E,#68,#FE,#32,#70,#46,#F1,#98
+        db #F8,#4C,#AE,#81,#C8,#FE,#A4,#00,#30,#52,#80,#50,#2C,#80,#E3,#82,#68,#94,#1C,#50,#0C,#E5,#C5,#FC,#5C,#63,#80,#34,#7E,#D0,#4D,#00
+        db #07,#00,#F0,#62,#53,#88,#3A,#FF,#4A,#5F,#D7,#12,#C2,#57,#2E,#66,#FE,#2C,#68,#54,#DF,#A0,#FB,#A6,#FC,#C0,#84,#84,#A0,#C1,#BC,#C0
+        db #FE,#71,#52,#A0,#16,#F6,#C0,#FE,#95,#40,#A1,#00,#2B,#04,#5C,#C0,#43,#24,#68,#C6,#57,#9E,#85,#FE,#54,#B0,#C0,#5D,#40,#C1,#7F,#3C
+        db #FE,#40,#A2,#D5,#65,#40,#04,#0C,#D1,#C0,#80,#35,#FC,#C4,#FE,#AA,#0D,#0F,#4F,#EB,#25,#6A,#BC,#F3,#FE,#73,#70,#53,#95,#FE,#6A,#EA
+        db #85,#FF,#89,#C0,#48,#70,#53,#80,#01,#AD,#0C,#61,#C2,#22,#4A,#80,#57,#21,#7C,#CC,#70,#49,#F0,#C2,#48,#C0,#FE,#5C,#97,#70,#DD,#FE
+        db #70,#C0,#0A,#00,#E1,#FE,#68,#00,#5A,#51,#0A,#F3,#68,#51,#73,#70,#02,#09,#C0,#D5,#FF,#C0,#40,#D5,#F3,#D6,#70,#0D,#71,#C0,#0B,#40
+        db #05,#25,#76,#D7,#C2,#4E,#FF,#94,#A2,#CC,#70,#09,#94,#84,#C1,#EA,#1B,#DD,#B3,#FE,#70,#0C,#14,#C0,#80,#24,#94,#00,#00,#40,#84,#0C
+        db #4D,#CD,#6C,#6E,#51,#FE,#0A,#00,#0A,#15,#53,#59,#C0,#33,#70,#40,#BB,#FC,#FE,#30,#70,#D1,#C0,#80,#33,#74,#6C,#CA,#14,#9C,#82,#84
+        db #6C,#C6,#58,#B0,#A2,#CC,#CC,#7E,#46,#F3,#FA,#2A,#FE,#3F,#68,#2A,#73,#70,#66,#C2,#48,#D5,#50,#6E,#FD,#FE,#D7,#C0,#51,#D5,#C8,#F1
+        db #8C,#D4,#DB,#10,#C0,#E4,#EB,#E0,#CD,#84,#B3,#51,#5C,#73,#5A,#7A,#FF,#3F,#63,#00,#08,#5C,#C0,#29,#FF,#44,#BB,#03,#FE,#5D,#C0,#46
+        db #C4,#80,#5C,#CE,#D7,#C4,#30,#53,#80,#75,#91,#BC,#B2,#E3,#7A,#7C,#FE,#72,#70,#01,#6E,#57,#FE,#CC,#70,#34,#1C,#00,#17,#14,#34,#3A
+        db #CD,#74,#75,#97,#C6,#C5,#F7,#C1,#10,#82,#C0,#EA,#EA,#C0,#04,#1D,#07,#00,#10,#C5,#99,#16,#94,#48,#48,#CA,#C3,#E4,#5E,#E8,#30,#23
+        db #2E,#5D,#CA,#F0,#F1,#34,#33,#64,#80,#89,#86,#C1,#51,#6E,#40,#FE,#16,#94,#00,#31,#F5,#68,#93,#B4,#24,#70,#A0,#49,#41,#C1,#4C,#80
+        db #02,#AB,#84,#19,#81,#FE,#B3,#91,#6C,#43,#0F,#F0,#F0,#FE,#8C,#D0,#25,#E0,#A5,#48,#02,#ED,#D5,#FE,#1D,#80,#47,#13,#A1,#01,#67,#A6
+        db #05,#33,#7A,#C8,#EF,#70,#89,#33,#C0,#07,#00,#C4,#60,#A5,#D5,#06,#ED,#EA,#FE,#1D,#80,#17,#37,#70,#AA,#EF,#0C,#33,#4C,#95,#70,#A0
+        db #04,#C4,#C7,#A0,#8C,#E8,#5C,#10,#35,#D4,#C0,#0C,#D8,#70,#A9,#80,#48,#26,#8B,#62,#80,#0D,#E0,#06,#2C,#EA,#FF,#61,#50,#17,#5E,#C0
+        db #30,#CA,#EA,#9F,#AA,#FE,#13,#9B,#BE,#C0,#22,#80,#D5,#62,#08,#A0,#A1,#48,#C7,#4E,#FF,#DE,#FE,#5A,#04,#68,#0C,#5F,#E0,#C5,#34,#20
+        db #B1,#C0,#85,#50,#0D,#1F,#80,#C8,#EF,#3A,#3C,#B4,#B9,#EA,#C0,#F3,#F1,#42,#79,#BE,#DC,#11,#58,#2C,#0C,#58,#0A,#4C,#F5,#7F,#FE,#A7
+        db #09,#A7,#F2,#06,#03,#01,#25,#70,#D1,#90,#80,#0E,#C6,#0C,#F2,#80,#50,#C4,#97,#E4,#23,#32,#36,#66,#C5,#C0,#80,#10,#6C,#04,#D8,#8C
+        db #CB,#03,#03,#88,#CA,#FE,#06,#69,#0C,#A6,#03,#C7,#01,#50,#28,#D5,#40,#2F,#C5,#FF,#23,#70,#3C,#78,#F2,#7A,#50,#E8,#FF,#D5,#7B,#EE
+        db #12,#DA,#32,#68,#33,#70,#C5,#B4,#11,#0D,#58,#70,#4D,#47,#DF,#35,#72,#DE,#0D,#FE,#22,#06,#0C,#53,#8C,#D6,#09,#30,#14,#D7,#C0,#B2
+        db #C0,#74,#73,#76,#CF,#7A,#E9,#E5,#FF,#BB,#FC,#F0,#F3,#66,#6A,#C8,#6C,#C0,#A3,#3E,#48,#4A,#C3,#FE,#01,#75,#A0,#C8,#98,#70,#C6,#FD
+        db #50,#5C,#E2,#70,#09,#03,#14,#5D,#1F,#80,#CD,#EF,#72,#E6,#B0,#ED,#BB,#EF,#26,#1C,#BC,#CF,#68,#29,#6F,#C0,#71,#20,#D0,#2C,#C0,#D6
+        db #70,#97,#08,#0D,#F4,#7A,#FB,#09,#32,#70,#59,#81,#84,#C1,#84,#47,#47,#80,#F2,#EF,#A8,#4E,#C0,#EB,#EC,#19,#A1,#FF,#33,#F2,#E5,#38
+        db #4C,#D4,#70,#F8,#FE,#8A,#02,#09,#0C,#56,#21,#09,#03,#6C,#02,#12,#D0,#44,#35,#DC,#C0,#C6,#6E,#E9,#77,#FF,#33,#EC,#F2,#C3,#72,#CD
+        db #B7,#70,#63,#80,#4A,#00,#61,#30,#2C,#02,#33,#FE,#A9,#FE,#03,#5B,#02,#B3,#C2,#70,#55,#E9,#FF,#BB,#D6,#C0,#56,#D7,#FF,#F0,#73,#6A
+        db #C4,#DF,#C0,#F1,#3D,#76,#76,#90,#CC,#FF,#70,#C5,#D5,#10,#FA,#FE,#02,#68,#03,#5F,#E0,#D1,#C6,#80,#25,#48,#C2,#06,#08,#33,#33,#33
+        db #33,#57,#02,#5A,#0C,#9F,#68,#FE,#72,#78,#70,#33,#06,#3F,#70,#FE,#55,#D0,#30,#90,#D1,#94,#80,#0C,#A4,#67,#D5,#F7,#FE,#23,#7A,#27
+        db #78,#31,#70,#1C,#40,#85,#F0,#48,#91,#D5,#D5,#BC,#84,#FE,#D6,#C0,#1C,#C7,#2C,#A1,#FF,#D5,#E4,#DE,#FC,#BE,#85,#70,#5B,#C2,#57,#E9
+        db #D0,#FE,#28,#EA,#88,#84,#0C,#1D,#77,#C0,#5E,#DB,#FE,#05,#F0,#B3,#00,#08
+im_panneau:
+        db #62,#30,#60,#C0,#62,#60,#30,#00,#A9,#F0,#00,#A5,#F0,#A5,#00,#56,#66,#01,#03,#01,#E5,#07,#F0,#5F,#30,#04,#9E,#07,#0F,#03,#FE,#CE
+        db #79,#E6,#CC,#69,#90,#70,#0B,#08,#8B,#FE,#0E,#95,#F0,#7C,#2E,#12,#2E,#0C,#0E,#FE,#88,#F0,#C0,#F2,#F9,#70,#19,#68,#E0,#C0,#E0,#E0
+        db #E0,#E0,#80,#A0,#07,#0C,#B7,#03,#07,#0E,#0F,#AC,#8F,#00,#0C,#F4,#AA,#06,#0F,#99,#00,#00,#0F,#FF,#E0,#E2,#BB,#0C,#F0,#EF,#F7,#CA
+        db #FF,#E2,#B1,#63,#07,#09,#BF,#07,#F1,#D6,#FA,#F5,#C1,#04,#EF,#FF,#06,#D1,#77,#30,#85,#60,#79,#FE,#57,#EB,#0B,#07,#0F,#C3,#37,#E1
+        db #CF,#FF,#74,#36,#70,#E2,#70,#FE,#32,#10,#F0,#F9,#0D,#0E,#0C,#08,#00,#EF,#C1,#F4,#EB,#FB,#39,#2B,#FE,#FF,#E9,#F1,#FD,#E3,#8F,#E0
+        db #AB,#FF,#D0,#C1,#F9,#DE,#B3,#D2,#2E,#04,#04,#E8,#FF,#D6,#DA,#FF,#E1,#B2,#D8,#DB,#30,#38,#60,#53,#0C,#10,#43,#F5,#4C,#C0,#C0,#F5
+        db #FE,#52,#81,#FF,#5F,#A0,#75,#D3,#C0,#9B,#E1,#90,#30,#30,#82,#FB,#F0,#FF,#CC,#CC,#7B,#B3,#DD,#A0,#FE,#F6,#FF,#EE,#44,#00,#E0,#E2
+        db #77,#F1,#77,#00,#A4,#77,#22,#CC,#DD,#7E,#C7,#BE,#3E,#DB,#E1,#0A,#EE,#77,#33,#11,#22,#33,#66,#7D,#CC,#66,#33,#F0,#E6,#AB,#EE,#FF
+        db #DD,#78,#A0,#EE,#8A,#C0,#5F,#90,#F3,#40,#F6,#F1,#FE,#85,#88,#69,#EE,#5C,#92,#04,#B1,#70,#96,#50,#4B,#30,#90,#90,#10,#90,#90,#BE
+        db #39,#66,#FA,#BB,#00,#FE,#AF,#A5,#44,#E0,#7A,#F1,#00,#53,#E2,#C0,#CC,#AA,#7F,#E4,#E2,#FF,#E2,#BF,#88,#C0,#F8,#FF,#DD,#F0,#38,#72
+        db #FF,#F9,#B0,#E4,#FF,#D0,#BB,#88,#DE,#F2,#D0,#DE,#F9,#E7,#FE,#28,#33,#57,#08,#E0,#4B,#77,#7C,#72,#A9,#70,#E0,#0E,#F5,#1B,#80,#30
+        db #30,#30,#80,#BF,#C2,#BE,#F6,#B2,#80,#3C,#E0,#3C,#F0,#28,#CC,#6B,#11,#0F,#F7,#FF,#87,#D0,#0F,#C4,#B8,#FE,#80,#48,#CB,#66,#77,#6E
+        db #F9,#A4,#A0,#7D,#E0,#C3,#E0,#05,#DE,#D6,#1B,#CC,#70,#C0,#C0,#70,#D6,#FB,#C0,#4A,#10,#69,#10,#F7,#C7,#B1,#B7,#B2,#2C,#7D,#E0,#70
+        db #97,#FC,#F8,#D1,#11,#0C,#F5,#C0,#B8,#66,#80,#4B,#EE,#24,#B0,#F6,#E0,#80,#EE,#C3,#E0,#10,#DF,#EE,#5B,#C0,#12,#9A,#C5,#92,#10,#21
+        db #F0,#C0,#C3,#A2,#37,#50,#3F,#ED,#E0,#37,#90,#7C,#F0,#C2,#F0,#5D,#9C,#00,#35,#D0,#DD,#00,#B5,#00,#CA,#3C,#00,#4B,#77,#0D,#50,#66
+        db #33,#66,#00,#1F,#FE,#68,#EE,#15,#DD,#AE,#D1,#BF,#88,#FA,#16,#10,#1A,#F0,#4C,#33,#A2,#65,#60,#FD,#E0,#DF,#90,#F0,#30,#D6,#F0,#C2
+        db #66,#D0,#13,#77,#38,#58,#42,#FD,#E0,#7B,#DE,#CC,#C7,#C0,#B5,#70,#9C,#7A,#4C,#A0,#03,#76,#7E,#D6,#E0,#C1,#8A,#C0,#E0,#57,#0C,#E0
+        db #0D,#61,#C0,#35,#D7,#F0,#29,#C1,#33,#FA,#B0,#FF,#57,#FA,#6A,#81,#CC,#47,#5D,#C0,#AA,#11,#77,#69,#11,#11,#DF,#7E,#00,#8A,#60,#D0
+        db #13,#13,#A4,#F0,#FF,#C1,#E0,#F7,#E0,#5D,#F0,#77,#50,#71,#3A,#B6,#88,#35,#9E,#E0,#98,#DF,#06,#B0,#F8,#93,#E0,#F5,#A2,#87,#D0,#DD
+        db #70,#69,#C1,#EE,#A4,#88,#43,#F5,#FE,#F5,#C6,#B0,#E5,#C0,#C6,#E0,#97,#00,#75,#83,#87,#F0,#DF,#E0,#FE,#5D,#DF,#70,#EF,#C7,#C0,#65
+        db #10,#BD,#FF,#F0,#71,#21,#60,#D7,#80,#7D,#D0,#D1,#D0,#80,#2F,#C0,#FE,#C4,#C2,#A0,#6A,#30,#90,#10,#30,#4B,#00,#58,#E0,#7D,#E0,#F5
+        db #FE,#DD,#70,#BD,#88,#C0,#77,#10,#79,#D0,#F4,#F0,#C3,#70,#5B,#00,#DC,#D0,#34,#E0,#0B,#60,#F1,#FE,#4C,#20,#1D,#D7,#B0,#5D,#B0,#30
+        db #C1,#B0,#DD,#30,#F7,#A0,#D7,#FE,#5D,#80,#7C,#FE,#C3,#E0,#41,#82,#E0,#F0,#D0,#D0,#CC,#70,#5D,#D7,#30,#5D,#B0,#FC,#7A,#30,#B0,#7A
+        db #A1,#EE,#47,#D7,#FE,#5D,#80,#7C,#FE,#C3,#E0,#41,#89,#E0,#E0,#A0,#60,#1B,#FF,#49,#7E,#C3,#F0,#17,#8E,#DC,#FE,#45,#68,#EE,#15,#F5
+        db #90,#CD,#70,#7A,#BE,#9C,#CC,#34,#F0,#7C,#FD,#52,#20,#00,#0C,#D5,#70,#87,#CC,#EE,#FF,#DD,#DD,#09,#E0,#30,#5D,#70,#74,#DE,#00,#FE
+        db #05,#35,#D0,#C0,#33,#70,#56,#B7,#66,#25,#31,#B0,#C1,#75,#70,#C2,#E8,#14,#35,#D0,#C0,#6E,#06,#FE,#2C,#07,#95,#70,#F4,#52,#C0,#30
+        db #50,#F0,#ED,#84,#E0,#02,#C8,#0E,#70,#53,#14,#C7,#10,#C2,#F9,#E0,#04,#19,#FC,#0F,#0C,#0C,#FA,#C0,#70,#F5,#FE,#70,#0F,#80,#12,#A0
+        db #00,#5A,#0E,#2B,#0C,#CC,#F5,#70,#53,#00,#DC,#80,#48,#A0,#00,#63,#07,#01,#8C,#FE,#C5,#70,#3D,#FE,#D6,#C0,#00,#18,#E3,#0E,#08,#FE
+        db #30,#70,#E0,#FE,#44,#A1,#33,#5C,#21,#E0,#5F,#FE,#70,#C0,#E0,#56,#F4,#01,#FE,#38,#B0,#55,#F7,#FE,#13,#A0,#11,#82,#0C,#0F,#0D,#0C
+        db #53,#47,#C4,#C0,#26,#90,#BC,#0F,#FE,#4B,#0F,#46,#5F,#93,#FF,#D5,#B0,#FF,#61,#66,#F4,#60,#60,#80,#5A,#0F,#41,#64,#95,#0C,#06,#06
+        db #0E,#08,#0C,#D1,#FF,#C4,#FE,#20,#C0,#1F,#7F,#12,#A6,#7D,#B0,#5F,#61,#51,#8C,#EE,#C0,#70,#34,#75,#80,#5C,#53,#50,#73,#C0,#57,#05
+        db #DF,#30,#B0,#57,#08,#DC,#C3,#E0,#01,#D1,#D5,#80,#71,#4D,#50,#CD,#C0,#5C,#17,#30,#72,#70,#04,#F0,#65,#90,#E0,#74,#70,#80,#5C,#22
+        db #E1,#07,#00,#A0,#07,#5D,#60,#C0,#5C,#3C,#E4,#20,#E0,#5D,#47,#D0,#75,#94,#C0,#5D,#7C,#BA,#08,#30,#0E,#F9,#83,#EE,#08,#E0,#06,#84
+        db #88,#0B,#EE,#F5,#F6,#94,#C0,#1F,#FE,#31,#65,#10,#73,#C0,#57,#01,#77,#B0,#D5,#B0,#70,#D5,#E0,#73,#70,#55,#C0,#5D,#B0,#F5,#B0,#5C
+        db #35,#E0,#5C,#41,#DC,#60,#5D,#10,#6B,#33,#41,#8D,#2C,#20,#10,#47,#0E,#E0,#27,#00,#33,#12,#A0,#50,#74,#77,#AA,#35,#70,#B4,#88,#6A
+        db #7E,#EE,#34,#81,#10,#1D,#7A,#70,#00,#1C,#49,#A0,#40,#C4,#DC,#CE,#71,#50,#4D,#47,#D0,#7D,#B0,#57,#5D,#C0,#57,#0D,#E0,#B3,#CC,#70
+        db #40,#D0,#73,#00,#D5,#B0,#75,#D5,#C0,#70,#77,#1E,#31,#70,#1F,#B0,#00,#C2,#E0,#50,#30,#77,#1E,#35,#70,#57,#0D,#E0,#57,#4D,#8E,#C2
+        db #E0,#55,#5D,#37,#8E,#0C,#E0,#04,#26,#77,#00,#FF,#41,#5D,#19,#80,#50,#C2,#DC,#C2,#E0,#05,#4C,#50,#D0,#40,#75,#C0,#C0,#03,#CD,#FE
+        db #64,#C0,#55,#C3,#E0,#51,#03,#13,#A0,#55,#7C,#FE,#C4,#C5,#A0,#56,#F4,#08,#FE,#38,#B0,#57,#5C,#C0,#41,#C4,#1C,#60,#14,#C1,#4C,#80
+        db #00,#C4,#1C,#60,#56,#E0,#C0,#FF,#C4,#E0,#70,#30,#10,#D5,#A0,#5C,#14,#DC,#80,#41,#D0,#60,#2E,#60,#FF,#71,#E0,#C0,#80,#35,#A0,#07
+        db #05,#35,#80,#C4,#1C,#60,#57,#0A,#DD,#70,#2B,#C0,#0D,#E0,#40,#C1,#4D,#80,#71,#07,#60,#15,#C2,#DD,#8A,#C0,#60,#C2,#E0,#00,#18,#B8
+        db #03,#06,#FF,#C4,#06,#03,#1C,#60,#57,#5F,#CB,#FE,#B4,#70,#75,#80,#43,#10,#76,#60,#25,#00,#00,#12,#E2,#80,#FE,#C5,#E0,#20,#20,#10
+        db #4C,#05,#91,#A0,#C4,#1B,#68,#F3,#FA,#C0,#57,#88,#FB,#0C,#0C,#30,#16,#A0,#00,#1A,#EE,#11,#D1,#E8,#80,#CC,#10,#BA,#0E,#F5,#0C,#70
+        db #80,#E0,#06,#67,#11,#00,#33,#01,#74,#A0,#4C,#3B,#E3,#FE,#14,#80,#20,#06,#B0,#88,#8C,#B2,#D0,#70,#63,#0C,#06,#B1,#FE,#20,#A0,#05
+        db #D7,#F1,#B3,#FE,#70,#41,#A2,#06,#30,#03,#01,#52,#80,#01,#1E,#FE,#82,#CC,#EE,#FF,#DD,#AC,#CC,#C4,#70,#63,#0C,#08,#51,#81,#E0,#02
+        db #CC,#66,#5B,#F4,#62,#70,#80,#00,#C5,#B0,#06,#3C,#22,#00,#C0,#C0,#02,#C9,#EE,#34,#CC,#70,#02,#E2,#66,#FE,#C2,#77,#E0,#01,#5D,#4E
+        db #10,#9C,#CC,#31,#E0,#4A,#EE,#01,#06,#30,#88,#CC,#3B,#26,#88,#25,#70,#5C,#F7,#00,#FA,#D1,#D5,#80,#5D,#75,#C0,#5F,#31,#01,#69,#A1
+        db #CC,#44,#35,#85,#C0,#5B,#77,#0A,#E1,#CC,#28,#77,#04,#0E,#FF,#87,#01,#03,#30,#00,#A1,#CC,#A1,#CC,#10,#F1,#F6,#1A,#0F,#1C,#5C,#10
+        db #57,#24,#70,#40,#6E,#08,#FE,#31,#07,#60,#00,#2E,#08,#FE,#10,#A5,#00,#07,#00,#00,#80
 m_noel_fin:
         assert $ <= #8000
         org #9500
@@ -7691,9 +9472,8 @@ m_h11:
         call m_reglages
         ex af,af'
         exx
-        ld a,e
-        add a,q_0
-        ld e,a
+        inc e
+        inc e
         exx
         ex af,af'
         jp m_x8
@@ -7733,12 +9513,10 @@ m_x7:
         ld (neuve),a
         ex af,af'
         exx
-        ld a,e
-        add a,q_1
-        ld e,a
+        inc e
         exx
         ex af,af'
-        ds 8
+        ds 11
         ex af,af'
         exx
 m_h12:
@@ -7771,12 +9549,10 @@ m_h12:
 m_x10:
         ex af,af'
         exx
-        ld a,e
-        add a,q_2
-        ld e,a
+        inc e
         exx
         ex af,af'
-        ds 26
+        ds 29
         ex af,af'
         exx
 m_h13:
@@ -7806,14 +9582,7 @@ m_x9:
         out (c),0
         exx
         ex af,af'
-        ex af,af'
-        exx
-        ld a,e
-        add a,q_3
-        ld e,a
-        exx
-        ex af,af'
-        ds 30
+        ds 38
         ex af,af'
         exx
 m_h14:
@@ -7828,9 +9597,9 @@ m_h14:
         out (c),0
         exx
         ex af,af'
-        ds 33
+        ds 31
 m_x8:
-        ds 5
+        ds 7
         ex af,af'
         exx
         ld l,(hl)
@@ -7914,12 +9683,10 @@ m_x13:
         ex af,af'
         ex af,af'
         exx
-        ld a,e
-        add a,q_4
-        ld e,a
+        inc e
         exx
         ex af,af'
-        ds 30
+        ds 33
         ex af,af'
         exx
 m_h17:
@@ -8025,12 +9792,12 @@ m_h19:
         call m_reglages
         ex af,af'
         exx
-        ld a,e
-        add a,q_7
-        ld e,a
+        inc e
+        inc e
+        inc e
         exx
         ex af,af'
-        ds 8
+        ds 9
         ex af,af'
         exx
         ld l,(hl)
@@ -8802,12 +10569,12 @@ m_x35:
 m_x36:
         ex af,af'
         exx
-        ld a,e
-        add a,q_9
-        ld e,a
+        inc e
+        inc e
+        inc e
         exx
         ex af,af'
-        ds 20
+        ds 21
         ex af,af'
         exx
         ld l,(hl)
@@ -8947,12 +10714,11 @@ m_h37:
         ld (e2_vit),a
         ex af,af'
         exx
-        ld a,e
-        add a,q_11
-        ld e,a
+        inc e
+        inc e
         exx
         ex af,af'
-        ds 5
+        ds 7
         ex af,af'
         exx
         ld l,(hl)
@@ -8985,12 +10751,10 @@ m_h38:
 m_x38:
         ex af,af'
         exx
-        ld a,e
-        add a,q_12
-        ld e,a
+        inc e
         exx
         ex af,af'
-        ds 21
+        ds 24
         ex af,af'
         exx
         ld l,(hl)
@@ -9057,12 +10821,11 @@ m_h40:
         jp nz,m_ecran
         ex af,af'
         exx
-        ld a,e
-        add a,q_13
-        ld e,a
+        inc e
+        inc e
         exx
         ex af,af'
-        ds 19
+        ds 21
         ex af,af'
         exx
         ld l,(hl)
@@ -10619,5 +12382,51 @@ m_h110:
         ex af,af'
         ds 7
         jp m_trace
+police:                         ; celle de la démo : quatre octets par lettre
+        db #00,#00,#00,#00     ;  
+        db #A4,#EA,#AA,#0A     ; A
+        db #AC,#CA,#AA,#0C     ; B
+        db #86,#88,#88,#06     ; C
+        db #AC,#AA,#AA,#0C     ; D
+        db #8E,#C8,#88,#0E     ; E
+        db #8E,#C8,#88,#08     ; F
+        db #86,#A8,#AA,#06     ; G
+        db #AA,#EA,#AA,#0A     ; H
+        db #4E,#44,#44,#0E     ; I
+        db #22,#22,#A2,#04     ; J
+        db #AA,#CA,#AA,#0A     ; K
+        db #88,#88,#88,#0E     ; L
+        db #EA,#AE,#AA,#0A     ; M
+        db #AC,#AA,#AA,#0A     ; N
+        db #A4,#AA,#AA,#04     ; O
+        db #AC,#CA,#88,#08     ; P
+        db #A4,#AA,#CA,#06     ; Q
+        db #AC,#CA,#AA,#0A     ; R
+        db #86,#48,#22,#0C     ; S
+        db #4E,#44,#44,#04     ; T
+        db #AA,#AA,#AA,#06     ; U
+        db #AA,#AA,#AA,#04     ; V
+        db #AA,#AA,#EE,#0A     ; W
+        db #AA,#4A,#AA,#0A     ; X
+        db #AA,#4A,#44,#04     ; Y
+        db #2E,#42,#88,#0E     ; Z
+        db #A4,#AA,#AA,#04     ; 0
+        db #C4,#44,#44,#0E     ; 1
+        db #2C,#42,#88,#0E     ; 2
+        db #2C,#42,#22,#0C     ; 3
+        db #AA,#EA,#22,#02     ; 4
+        db #8E,#C8,#22,#0C     ; 5
+        db #86,#C8,#AA,#04     ; 6
+        db #2E,#42,#44,#04     ; 7
+        db #A4,#4A,#AA,#04     ; 8
+        db #A4,#6A,#22,#0C     ; 9
+        db #00,#E0,#00,#00     ; -
+        db #44,#44,#04,#04     ; !
+        db #44,#04,#00,#00     ; '
+        db #00,#00,#40,#08     ; ,
+        db #00,#00,#00,#04     ; .
+        db #22,#42,#88,#08     ; /
+        db #00,#04,#04,#00     ; :
+        db #2C,#42,#04,#04     ; ?
 m_fin_courbes:
-        assert $ <= #BF00
+        assert $ <= #BFA0
