@@ -4267,12 +4267,12 @@ m_j_suite:
         inc hl
         ld a,(tache_f)
         cp l
-        jr nz,m_x448
+        jr nz,m_x450
         ld hl,(tache_d)
-        jr m_x449
-m_x448:
+        jr m_x451
+m_x450:
         ds 7
-m_x449:
+m_x451:
         ds 3
         ex af,af'
         exx
@@ -7175,12 +7175,30 @@ m_f_nom:
         rst #38
         rst #20
         nop
-        nop
-        push hl
-        pop hl
+        jp m_t_pret
 m_x445:
         jr $+2
         rst #38
+        rst #08
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #20
+        nop
+        jp m_f_blanc
+m_f_blanc:
+        ld a,(style)
+        cp #20
+        jr z,m_x446
+        ld a,#10+13
+        ld (style),a
+        jr m_x447
+m_x446:
+        ds 8
+m_x447:
+        jr $+2
+        push hl
+        pop hl
         rst #08
         ex (sp),hl
         ex (sp),hl
@@ -7225,13 +7243,13 @@ m_f_contenu:
         ld a,(sel)
         ld hl,pa_seg
         cp (hl)
-        jr z,m_x446
+        jr z,m_x448
         ld a,2
         ld (style),a
-        jr m_x447
-m_x446:
+        jr m_x449
+m_x448:
         ds 8
-m_x447:
+m_x449:
         inc hl
         dec hl
         push hl
@@ -7274,13 +7292,13 @@ m_f_action:
         rst #38
         rst #20
         nop
-        jp m_t_pret
+        jp m_f_blanc
 m_actions:
         dw m_c_son,m_c_son,m_c_octave,m_c_octave,m_c_rien,m_c_regler,m_c_finir,m_c_silence,m_c_suivante,m_c_banque,m_c_rien,m_c_rien,m_c_rien,m_c_rien,m_c_rien,m_c_rien
         dw m_e_ligne,m_e_ligne,m_e_valeur,m_e_valeur,m_c_rien,m_e_action,m_e_fermer,m_c_silence,m_e_suivante,m_e_page,m_c_rien,m_c_rien,m_c_rien,m_c_rien,m_c_rien,m_c_rien
         dw m_n_finir,m_n_finir,m_n_curseur,m_n_curseur,m_n_effacer,m_n_finir,m_n_finir,m_n_espace,m_n_finir,m_n_chiffre,m_c_rien,m_c_rien,m_c_rien,m_c_rien,m_c_rien,m_c_rien
         dw m_c_rester,m_c_rester,m_c_rester,m_c_rester,m_c_rester,m_c_rester,m_c_quitter,m_c_rester,m_c_rester,m_c_rester,m_c_rien,m_c_rien,m_c_rien,m_c_rien,m_c_rien,m_c_rien
-m_formats: dw m_v_nombre,m_v_nombre,m_v_baisse,m_v_phase,m_v_temps,m_v_temps,m_v_mot,m_v_famille,m_v_image,m_c_rien,m_v_place,m_c_rien,m_c_rien
+m_formats: dw m_v_nombre,m_v_nombre,m_v_baisse,m_v_phase,m_v_temps,m_v_temps,m_v_mot,m_v_famille,m_v_image,m_c_rien,m_v_place,m_v_place,m_c_rien
 m_ecritures: dw m_f_nombre,m_f_signe,m_f_baisse,m_f_phase,m_f_temps,m_f_hertz,m_f_mot,m_f_famille,m_f_image,m_f_nom,m_f_place,m_f_contenu,m_f_action
 
 ; --- les variables de cette partie ------------------------------------------------------
@@ -9147,12 +9165,9 @@ m_v_place:
         add a,(hl)
         and 15
         ld (hl),a
-        ld a,(sel)
-        inc a
-        nop
-        nop
-        push hl
-        pop hl
+        ld a,3
+        ex (sp),hl
+        ex (sp),hl
         rst #08
         ex (sp),hl
         ex (sp),hl
@@ -9160,17 +9175,8 @@ m_v_place:
         rst #20
         jr $+2
         call m_marque
-        jr $+2
-        rst #20
-        ld a,(sel)
+        ld a,2
         nop
-        push hl
-        pop hl
-        rst #38
-        rst #08
-        ex (sp),hl
-        ex (sp),hl
-        rst #38
         rst #20
         jr $+2
         call m_marque
@@ -10595,9 +10601,9 @@ m_j_f0:
         ld a,(m_fl2+1)
         sub #40
         sub (hl)
-        jr nc,m_x450
+        jr nc,m_x452
         xor a
-m_x450:
+m_x452:
         ld c,a
         srl a
         srl a
@@ -10624,13 +10630,13 @@ m_x450:
         ex af,af'
         and 15
         cp 15
-        jr nz,m_x451
+        jr nz,m_x453
         xor a
         ld e,a
-        jr m_x452
-m_x451:
+        jr m_x454
+m_x453:
         ds 4
-m_x452:
+m_x454:
         ld d,a
         and 2
         rrca
@@ -10661,7 +10667,7 @@ m_h62:
         out (c),0
         exx
         ex af,af'
-        jp nz,m_x453
+        jp nz,m_x455
         ld hl,tache
         inc (hl)
         inc (hl)
@@ -10673,10 +10679,10 @@ m_h62:
         in a,(#FF)
         cpl
         and e
-        jp z,m_x454
+        jp z,m_x456
         ds 7
         jp m_echange
-m_x454:
+m_x456:
         ds 9
         ex af,af'
         exx
@@ -10693,7 +10699,7 @@ m_x454:
         ex af,af'
         ds 4
         jp m_j_suite
-m_x453:
+m_x455:
         ld (aff_f),de
         ld bc,#C29D
         ld sp,#AD60
@@ -10747,7 +10753,7 @@ m_j_a0:
         ld hl,(aff_a)
         or a
         sbc hl,de
-        jp nz,m_x455
+        jp nz,m_x457
         ld hl,tache
         inc (hl)
         ds 3
@@ -10771,7 +10777,7 @@ m_j_a0:
         in a,(#FF)
         cpl
         and e
-        jp z,m_x456
+        jp z,m_x458
         ds 19
         ex af,af'
         exx
@@ -10789,7 +10795,7 @@ m_h64:
         ex af,af'
         ds 36
         jp m_echange
-m_x456:
+m_x458:
         ds 19
         ex af,af'
         exx
@@ -10821,7 +10827,7 @@ m_h65:
         ex af,af'
         ds 4
         jp m_j_suite
-m_x455:
+m_x457:
         ld (aff_a),de
         ld b,#7F
         ex af,af'
@@ -10908,7 +10914,7 @@ m_j_b0:
         ld hl,(aff_b)
         or a
         sbc hl,de
-        jp nz,m_x457
+        jp nz,m_x459
         ld hl,tache
         inc (hl)
         ds 3
@@ -10932,7 +10938,7 @@ m_j_b0:
         in a,(#FF)
         cpl
         and e
-        jp z,m_x458
+        jp z,m_x460
         ds 19
         ex af,af'
         exx
@@ -10950,7 +10956,7 @@ m_h68:
         ex af,af'
         ds 36
         jp m_echange
-m_x458:
+m_x460:
         ds 19
         ex af,af'
         exx
@@ -10982,7 +10988,7 @@ m_h69:
         ex af,af'
         ds 4
         jp m_j_suite
-m_x457:
+m_x459:
         ld (aff_b),de
         ld b,#7F
         ex af,af'
@@ -11087,14 +11093,14 @@ m_onde_v:
         add hl,hl
         ld a,h
         sub 34
-        jr nc,m_x459
+        jr nc,m_x461
         xor a
-m_x459:
+m_x461:
         ld b,5
         cp b
-        jr nc,m_x460
+        jr nc,m_x462
         ld a,b
-m_x460:
+m_x462:
         ld e,a
         ld a,c
         inc a
@@ -11113,12 +11119,12 @@ m_j_voix:
         ld a,(hl)
         inc a
         cp 6
-        jr c,m_x461
+        jr c,m_x463
         xor a
-m_x461:
+m_x463:
         ld (hl),a
         bit 0,a
-        jp nz,m_x462
+        jp nz,m_x464
         and 6
         push hl
         pop hl
@@ -11130,7 +11136,7 @@ m_x461:
         ld b,a
         sla c
         ld hl,#3F80
-m_x463:
+m_x465:
         ld a,d
         add a,e
         ld d,a
@@ -11177,14 +11183,14 @@ m_x463:
         nop
         ex (sp),hl
         ex (sp),hl
-        jp nz,m_x463
+        jp nz,m_x465
         nop
         push hl
         pop hl
         rst #08
         jr $+2
         rst #38
-m_x462:
+m_x464:
         ld a,(vo_n)
         ld b,a
         and 6
@@ -11257,15 +11263,15 @@ m_j_melange:
         ld a,(hl)
         inc a
         cp 3
-        jr c,m_x464
+        jr c,m_x466
         xor a
-m_x464:
+m_x466:
         ld (hl),a
         or a
-        jp nz,m_x465
+        jp nz,m_x467
         ld hl,#AE90
         ld a,#E0
-m_x466:
+m_x468:
         ld (hl),a
         inc l
         ld (hl),a
@@ -11291,7 +11297,7 @@ m_x466:
         inc hl
         dec hl
         rst #38
-        jp z,m_x466
+        jp z,m_x468
         nop
         inc hl
         dec hl
@@ -11303,7 +11309,7 @@ m_x466:
         nop
         nop
         rst #38
-m_x465:
+m_x467:
         ld a,(vo_m)
         add a,a
         nop
@@ -11315,12 +11321,12 @@ m_x465:
         ld a,c
         ld b,5
         cp b
-        jr c,m_x467
+        jr c,m_x469
         ld a,b
-m_x467:
+m_x469:
         ld c,a
         ld hl,#AE90
-m_x468:
+m_x470:
         ld a,d
         add a,e
         ld d,a
@@ -11363,7 +11369,7 @@ m_x468:
         cp #C0
         ex (sp),hl
         ex (sp),hl
-        jp nz,m_x468
+        jp nz,m_x470
         jr $+2
         jr $+2
         rst #08

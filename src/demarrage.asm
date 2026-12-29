@@ -1,5 +1,5 @@
 ; ============================================================================
-; CPC-SERUM - un synthétiseur à tables d'ondes pour le CPC 6128
+; CPC-WAVE - un synthétiseur à tables d'ondes pour le CPC 6128
 ;
 ; WAVE.BIN, lancé en #0200 par le chargeur (src/loader.asm), quand les banques, les
 ; sons et le programme de l'écran sont en place.  Il demande au CPC ce qu'écrivent

@@ -29,8 +29,8 @@ def controle(a, b):
 
 
 class ProMicro:
-    def __init__(self):
-        self.p = subprocess.Popen([NODE, os.path.join(HERE, "avr", "puce.js"), HEX], stdin=subprocess.PIPE,
+    def __init__(self, programme=HEX):
+        self.p = subprocess.Popen([NODE, os.path.join(HERE, "avr", "puce.js"), programme], stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE, text=True, bufsize=1 << 16)
 
     def _dire(self, s):

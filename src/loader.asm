@@ -25,7 +25,7 @@
 ; somme est contrôlée (son dernier octet l'ajuste, voir gen_disque.py).  Ensuite
 ; son nom s'affiche et AMSDOS, muet jusque-là, dit lui-même ce qui ne va pas.  Sur un Gotek HxC,
 ; une image remplacée par une autre du même nom se lit de travers : il faut la
-; choisir à nouveau (voir docs/gotek.md).
+; choisir à nouveau (voir docs/guide.fr.md).
 ;
 ; Assemblé à part (build/loader.bin), en #A300 : sous la zone réservée par
 ; AMSDOS (#A67C).  Tampon d'AMSDOS en #8000 (libre jusqu'au lancement).

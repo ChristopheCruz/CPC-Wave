@@ -35,7 +35,7 @@ def reglage(e, i):
         return vide
     n = R.PAGES[page][i - 1]
     f, choisi = R.REGLAGES[n]["f"], i == e.sel
-    style = X.INVERSE if choisi else X.BLANC_CYAN | 8
+    style = X.INVERSE if choisi else X.BLANC_CYAN | (13 if f in "MK" else 8)
     if f == "M":
         return X.Ligne(e.nom, X.CURSEUR | e.curseur if e.mode == ECRIRE else style)
     if f == "O":

@@ -5,7 +5,7 @@
    Un seul programme, deux façons de parler au CPC.  Il choisit tout seul :
    - MIDITEST (et au repos) : comme la v1.1, les messages MIDI repartent un par
      un, espacés, en série sur BUSY ;
-   - CPC-SERUM : le CPC demande chaque bit par une impulsion sur STROBE, sans
+   - le synthé CPC-WAVE : le CPC demande chaque bit par une impulsion sur STROBE, sans
      arrêter le son.  Seize impulsions régulières font passer dans ce mode ;
      sans impulsion pendant 0,6 s, retour au premier.
      Un son riche n'a qu'une voix : on dit la dernière note.  Pour un son à
@@ -26,10 +26,10 @@
      clavier, il s'arrête.
    - Voyant RX : message reçu du clavier.  Voyant TX : message donné au CPC.
    - Moniteur série de l'IDE : les messages reçus ; « t » rejoue do mi sol,
-     « c » donne les compteurs.
+     « c » donne la version et les compteurs.
    ========================================================================= */
 
-const byte VERSION_PM = 3;              // annoncée à CPC-SERUM
+const byte VERSION_PM = 3;              // annoncée au synthé, et par la commande « c »
 
 // Rythme d'envoi, réglé sur le récepteur de MIDITEST v1.1.  Après le dernier
 // octet reçu, le CPC attend 0,45 ms, traite (moins de 1 ms), puis écoute sans
@@ -106,7 +106,7 @@ void eteindre() {
   if (millis() - voyantTX > 40) TXLED0;
 }
 
-// --- CPC-SERUM : chaque impulsion sur STROBE demande un bit --------------------
+// --- le synthé : chaque impulsion sur STROBE demande un bit --------------------
 // BUSY au repos : haut, ou bas si une note attend (le CPC vient aussitôt).
 //   1re impulsion     bas : un message suit ; haut : rien à dire
 //   24 impulsions     le message, bit de poids fort d'abord
@@ -153,7 +153,7 @@ ISR(INT1_vect) {
   unsigned int t = TCNT1, ecart = t - derniere;
   derniere = t;
   impulsions++;
-  if (!synthe) {                        // seize impulsions à 64 µs : CPC-SERUM est là
+  if (!synthe) {                        // seize impulsions à 64 µs : le synthé est là
     if (ecart >= 10 && ecart <= 40) { if (++suite == 16) { synthe = true; enPlus = 2; } }
     else suite = 0;
     return;
@@ -437,6 +437,9 @@ void montrer(byte statut, byte d1, byte d2) {
 }
 
 void compteurs() {
+  Serial.print(F("CPC-MIDI v"));
+  Serial.print(VERSION_PM);
+  Serial.println(F(".0"));
   Serial.print(F("recus "));
   Serial.print(recus);
   Serial.print(F(", envoyes "));
@@ -452,7 +455,7 @@ void compteurs() {
   noInterrupts();
   unsigned long n = impulsions;
   interrupts();
-  Serial.print(!enSynthe ? F("MIDITEST ; STROBE : ") : accords ? F("CPC-SERUM, accords : ") : F("CPC-SERUM : "));
+  Serial.print(!enSynthe ? F("MIDITEST ; STROBE : ") : accords ? F("SYNTHE, accords : ") : F("SYNTHE : "));
   Serial.print(n);
   Serial.print(F(" impulsions, "));
   Serial.print(donnes);

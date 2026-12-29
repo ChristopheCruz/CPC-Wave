@@ -32,6 +32,19 @@ function allumer(t) {                                    // sous tension à l'in
   uart = new AVRUSART(cpu, {
     ...usart0Config, rxCompleteInterrupt: 50, dataRegisterEmptyInterrupt: 52, txCompleteInterrupt: 54,
     UCSRA: 0xC8, UCSRB: 0xC9, UCSRC: 0xCA, UBRRL: 0xCC, UBRRH: 0xCD, UDR: 0xCE }, 16e6);
+  // Dans avr8js, écrire UCSRA ou UCSRB (le programme émet) efface un octet reçu et pas encore lu.  La vraie puce le garde.
+  let attend = false;
+  const lire = cpu.readHooks[0xCE];
+  uart.onRxComplete = () => { attend = true; };
+  cpu.readHooks[0xCE] = a => { attend = false; return lire(a); };
+  for (const reg of [0xC8, 0xC9]) {
+    const ecrire = cpu.writeHooks[reg];
+    cpu.writeHooks[reg] = (v, avant, a, m) => {
+      const r = ecrire(v, avant, a, m);
+      if (attend) cpu.setInterruptFlag(uart.RXC);
+      return r;
+    };
+  }
   uart.onByteTransmit = v => { octetFini = temps(); serie.push([octetFini, v]); };
   portD.setPin(1, true);                                 // STROBE au repos
   portD.setPin(2, true);

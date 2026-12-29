@@ -485,6 +485,12 @@ def nommer():
     frapper(b, "BAS", "DROITE", "DROITE")
     assert b.v("place") == 2
     calme(b)
+    frapper(b, "BAS", "DROITE", "DROITE", "GAUCHE")    # (la ligne qui montre ce qui s'y trouve : les mêmes flèches)
+    assert b.v("place") == 3
+    calme(b)
+    frapper(b, "HAUT", "GAUCHE", "GAUCHE", "GAUCHE", "GAUCHE")
+    assert b.v("place") == 15
+    calme(b)
     frapper(b, "HAUT", "HAUT", "RETURN")               # (la dernière ligne : rétablir)
     calme(b)
     assert X.decoder(b.lire(b.sym["S_NOM"], 10)).strip() == S.SONS[0]["nom"] and not b.v("modif")

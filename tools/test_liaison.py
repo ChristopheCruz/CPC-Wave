@@ -5,6 +5,8 @@
     programmes   un changement de son et un accord dans le même souffle : rien ne se perd
     débordement  le CPC n'écoute plus pendant une demi-seconde de jeu ; « tout couper »
     débranché    le Pro Micro perd son alimentation, ou le CPC s'en va
+    MIDITEST     le CPC ne demande rien : les mêmes notes, aux mêmes instants que le
+                 programme de CPC-MIDI v1.1 (MIDITEST_HEX = son .hex ; sinon, pas d'essai)
 
 Le CPC de cet essai fait ce que fait le programme : il regarde BUSY toutes les
 0,13 ms pendant ses calculs, demande une fois par ligne s'il y a du nouveau, et
@@ -417,6 +419,61 @@ def debranche():
     return "le CPC part (une note passe en série, comme en v1.1), revient ; Pro Micro débranché puis rebranché : reconnu"
 
 
+def en_messages(serie):
+    """Les octets donnés en série -> [(instant, (statut, données...))], sans les réveils (un #80 seul)."""
+    r, m = [], []
+    for t, o in serie:
+        m = [t, o] if o >= 0x80 else m + [o]
+        if len(m) == (3 if m[1] & 0xE0 == 0xC0 else 4):
+            r.append((m[0], tuple(m[1:])))
+    return r
+
+
+def miditest(graine):
+    """Le même jeu MIDI pour les deux programmes, sans impulsion sur STROBE."""
+    rng, jeu_, t = random.Random(graine), [], (5_500_000 if graine == 0 else 60_000)     # (d'abord sans clavier : do mi sol)
+    tenues = []
+    while t < 12_000_000:
+        x = rng.random()
+        if x < .02:
+            t += rng.randrange(1_000_000, 1_600_000)   # un long silence
+        elif x < .10:
+            for i in range(rng.randrange(5, 60)):      # la molette, toutes les 1 à 4 ms
+                jeu_.append((t, (0xE0, rng.randrange(128), rng.randrange(128)) if i % 3 else (0xB0, 1, rng.randrange(128))))
+                t += rng.randrange(1000, 4000)
+        elif x < .14:
+            jeu_.append((t, (0xC0, rng.randrange(24))))
+            t += rng.randrange(1500, 30_000)
+        elif x < .24:
+            jeu_.append((t, (0xF8,)))
+            t += 1200
+        elif tenues and (x < .55 or len(tenues) > 8):
+            jeu_.append((t, (0x90, tenues.pop(rng.randrange(len(tenues))), 0)))
+            t += rng.choice((3000, 8000, 40_000))
+        else:
+            tenues.append(rng.randrange(36, 96))
+            jeu_.append((t, (0x90, tenues[-1], rng.randrange(1, 128))))
+            t += rng.choice((2000, 5000, 15_000, 120_000))
+    r = []
+    for programme in (os.environ["MIDITEST_HEX"], P.HEX):
+        p = P.ProMicro(programme)
+        for quand, octets in jeu_:
+            p.midi(quand, octets)
+        p.avancer(t + 400_000)
+        r.append(en_messages(p.finir()))
+    progressif = lambda m: m[0] in (0xE0, 0xB0)        # noqa: E731 (molettes : regroupées selon l'instant, seule la dernière valeur compte)
+    avant, apres = [[x for x in l if not progressif(x[1])] for l in r]
+    assert [m for _, m in avant] == [m for _, m in apres], next((i, x, y) for i, (x, y) in enumerate(zip(avant, apres)) if x[1] != y[1])
+    voulu = [m for _, m in jeu_ if len(m) > 1 and not progressif(m)]
+    assert [m for _, m in apres][-len(voulu):] == voulu
+    for s in (0xE0, 0xB0):
+        fins = [[m for _, m in l if m[0] == s][-1] for l in r] + [[m for _, m in jeu_ if m[0] == s][-1]]
+        assert fins[0] == fins[1] == fins[2], fins
+    ecarts = sorted(abs(x - y) for (x, _), (y, _) in zip(avant, apres))
+    return "MIDITEST : %d messages reçus ; les %d notes et programmes dans l'ordre, comme avec CPC-MIDI v1.1, à %.2f ms près (%.1f au pire)" % (
+        len(jeu_), len(apres), ecarts[len(ecarts) // 2] / 1000, ecarts[-1] / 1000)
+
+
 def main():
     t0 = time.time()
     # (graine, µs entre les notes, instant de lecture après l'impulsion, part d'échanges coupés)
@@ -424,6 +481,7 @@ def main():
         [(8000, 40, 0)] * 3 + [(2000, 40, 0)] * 3 + [(30000, 40, 0)] * 2 + [(8000, 40, 0.3)] * 2 + [(8000, 20, 0)] * 2)]
     with Pool(min(12, (os.cpu_count() or 2))) as pool:
         d = [pool.apply_async(f, a) for f, a in [(debranche, ()), (debordement, ())] + [(programmes, (g,)) for g in range(3)]
+             + [(miditest, (g,)) for g in range(4 * bool(os.environ.get("MIDITEST_HEX")))]
              + [(accords, ((g, v, c),)) for g, (v, c) in enumerate([(8000, 0), (8000, .3), (2000, 0), (2000, 0), (3000, .2), (30000, 0), (15000, 0)])]]
         R = pool.map(partie, taches, chunksize=1)
         for (g, v, l, c), (notes, jouees, lus, faux, coupes, ret) in zip(taches, R):

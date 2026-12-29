@@ -220,7 +220,7 @@ REGLAGES = """
 assert (RESON | 1) & (RESON_G - RESON) == 0
 
 # De temps en temps, deux échanges de suite vont au bout quoi que réponde BUSY :
-# le Pro Micro reconnaît ainsi CPC-SERUM, au démarrage ou s'il a été débranché.
+# le Pro Micro reconnaît ainsi le synthé, au démarrage ou s'il a été débranché.
 VEILLE = """
         ld hl,veille : dec (hl) : ld a,(hl) : cp 2
         ld a,#40

@@ -822,12 +822,12 @@ ACTIONS = dict(
         ld (de),a : inc e : ld a,b : ld (de),a
         .saut m_v_fait
     """,
-    m_v_place="""
-        ld a,(sens) : ld hl,place : add a,(hl) : and 15 : ld (hl),a : ld a,(sel) : inc a
+    m_v_place="""                       ; (depuis cette ligne, ou depuis la suivante, qui montre ce qui s'y trouve)
+        ld a,(sens) : ld hl,place : add a,(hl) : and 15 : ld (hl),a : ld a,%d
         .appel m_marque
-        ld a,(sel)
+        ld a,%d
         .appel m_marque
-    """ + VERS_ECHANGE,
+    """ % (R.SON.index("contenu") + 1, R.SON.index("place") + 1) + VERS_ECHANGE,
     m_v_fait="""
         ld a,1 : ld (maj),a : ld (edite),a : ld hl,modif : cp (hl)
         .si nz                          ; (une étoile après le nom)
@@ -899,7 +899,7 @@ TABLE_ACTIONS = [
     ["m_n_finir", "m_n_finir", "m_n_curseur", "m_n_curseur", "m_n_effacer", "m_n_finir", "m_n_finir", "m_n_espace", "m_n_finir", "m_n_chiffre"],
     ["m_c_rester"] * 6 + ["m_c_quitter"] + ["m_c_rester"] * 3]
 # Par format (tools/reglages.py) : comment changer la valeur, comment l'écrire
-CHANGER = dict(N="nombre", S="nombre", B="baisse", P="phase", T="temps", H="temps", E="mot", F="famille", I="image", L="place")
+CHANGER = dict(N="nombre", S="nombre", B="baisse", P="phase", T="temps", H="temps", E="mot", F="famille", I="image", L="place", O="place")
 
 # IX = la fiche du réglage de la ligne A
 FICHE = """
@@ -1038,6 +1038,14 @@ ECRITURES = dict(
         ld a,(mode) : cp 2
         .si z
           ld a,(curseur) : or #%(CURSEUR)02X : ld (style),a
+          .saut m_t_pret
+        .fin
+        .saut m_f_blanc
+    """,
+    m_f_blanc="""                      ; une seule couleur : blanc, ou la ligne choisie
+        ld a,(style) : cp #%(INVERSE)02X
+        .court nz
+          ld a,#%(BLANC_CYAN)02X+13 : ld (style),a
         .fin
         .saut m_t_pret
     """,
@@ -1054,7 +1062,7 @@ ECRITURES = dict(
     m_f_action="""
         ld a,(ix+11) : add a,a : add a,a : ld c,a : add a,a : add a,c : ld l,a : ld h,0 : ld de,ACTIONS : add hl,de : ld de,#%(TAMPON)04X
 """ + "ldi\n" * 12 + """
-        .saut m_t_pret
+        .saut m_f_blanc
     """,
 )
 ECRIRE = dict(N="nombre", S="signe", B="baisse", P="phase", T="temps", H="hertz", E="mot", F="famille", I="image", M="nom", L="place", O="contenu", K="action")

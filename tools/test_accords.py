@@ -472,7 +472,7 @@ def branchement():
     t = b.c.t
     while not b.pm.synthe:
         b.jouer(b.c.t + 5 * MS)
-        assert b.c.t < t + 3000 * MS, "le Pro Micro n'a pas reconnu CPC-SERUM"
+        assert b.c.t < t + 3000 * MS, "le Pro Micro n'a pas reconnu le synthé"
     appel = (b.c.t - t) / MS
     b.jouer(b.c.t + 300 * MS)
     assert muette(b) and b.pm.accords
