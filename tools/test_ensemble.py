@@ -6,7 +6,6 @@ lu sur la disquette ; la puce sonore reçoit ses points.
                    pédale, programmes, horloge MIDI mêlée au reste
     débranché      le Pro Micro perd son alimentation en plein jeu, puis la retrouve
     sans clavier   il joue do mi sol tout seul : de quoi vérifier le montage
-    noël           RUN"NOEL, et quelqu'un joue par-dessus la démo
 
     AVR8JS=... RASM=... python tools/test_ensemble.py [nom d'un essai...]     (après build.sh)
 """
@@ -24,22 +23,17 @@ import test_disque  # noqa: E402
 import test_ecran  # noqa: E402
 import test_liaison  # noqa: E402
 import test_moteur  # noqa: E402
-import test_noel  # noqa: E402
 
 MS = 1000
 
 
 class Ensemble:
-    def __init__(self, allume=0.0, controler=True, noel=None):
-        """allume : combien de temps le Pro Micro a tourné avant le programme du CPC (µs) ; noel : un air de la démo"""
+    def __init__(self, allume=0.0, controler=True):
+        """allume : combien de temps le Pro Micro a tourné avant le programme du CPC (µs)"""
         code = banc.assembler()
-        cpc = test_disque.charger(nom="SERUM" if noel is None else "NOEL")
-        if noel is None:
-            test_disque.demarrer(cpc, code[1]["MOTEUR"])
-            self.b = b = banc.Banc(code, controler, cpc=cpc)
-        else:
-            test_disque.demarrer(cpc, code[1]["D_DEPART"])
-            self.b = b = test_noel.BancNoel(noel, code, controler, cpc=cpc, images=True)
+        cpc = test_disque.charger()
+        test_disque.demarrer(cpc, code[1]["MOTEUR"])
+        self.b = b = banc.Banc(code, controler, cpc=cpc)
         b.pm = self.pm = P.ProMicro()
         self.t0 = cpc.t - allume                       # le temps du Pro Micro commence là
         c = b.c
@@ -141,36 +135,8 @@ def sans_clavier():
     return "do mi sol tout seul"
 
 
-def noel(k):
-    """RUN"NOEL ; le clavier MIDI est reconnu pendant la musique, puis quelqu'un joue."""
-    rng = random.Random(k)
-    e = Ensemble(allume=rng.uniform(20, 900) * MS, noel=k)
-    b = e.b
-    debut = b.debut()
-    lien = e.relie(2500 * MS)
-    but, _ = test_noel.attendu(k)
-    b.jouer(max(b.c.t, debut + 1000 * MS))
-    retards, fin = [], debut + 5800 * MS
-    while b.c.t < fin - 700 * MS:
-        n = rng.randrange(40, 90)
-        t = e.midi(b.c.t + 1 * MS, (0x90, n, rng.randrange(40, 128)))
-        b.jouer(t + rng.choice((80, 150, 250)) * MS)
-        ici = [x[0] for x in e.departs if x[0] > t and x[1] == n]
-        assert ici, ("note jamais jouée", n)
-        retards.append((ici[0] - t) / MS + .96)
-        t = e.midi(b.c.t + 1 * MS, (0x80, n, 0))
-        b.jouer(t + rng.choice((10, 60)) * MS)
-    b.jouer(fin)
-    dit, rb, rd = test_noel.groupe(b, but, debut, (fin - debut) / MS - 40)
-    assert not dit and len(b.decalages) == 1 and b.vues > 20, (dit, b.decalages, b.vues)
-    assert max(retards) < 60, sorted(retards)[-4:]
-    test_moteur.verifier(b)
-    return "air %d : reconnu en %.0f ms, en musique ; %d notes par-dessus, retard %s ms ; basse %s, batterie %s ; %d écrans justes" % (
-        k + 1, lien, len(retards), test_noel.q(retards), test_noel.q(rb), test_noel.q(rd), b.vues)
-
-
 ESSAIS = dict([("partie %d" % g, lambda g=g, v=v: partie(g, v)) for g, v in enumerate((8000, 8000, 8000, 2000, 2000, 30000, 30000, 80000, 80000, 15000))]
-              + [("débranché", debranche), ("sans clavier", sans_clavier)] + [("noël %d" % (k + 1), lambda k=k: noel(k)) for k in (0, 2, 5)])
+              + [("débranché", debranche), ("sans clavier", sans_clavier)])
 
 
 def lancer(nom):
@@ -185,8 +151,7 @@ def lancer(nom):
 if __name__ == "__main__":
     noms = [n for n in ESSAIS if not sys.argv[1:] or any(n == a or n.startswith(a + " ") for a in sys.argv[1:])]
     bons = 0
-    test_noel.fond()                                   # (une fois pour toutes, avant de se partager le travail)
-    with Pool(min(13, len(noms))) as p:
+    with Pool(min(12, len(noms))) as p:
         for nom, bon, texte, duree in p.imap_unordered(lancer, noms, chunksize=1):
             bons += bon
             print("%-5s %-12s %s (%.0f s)" % ("OK" if bon else "FAUTE", nom, texte, duree), flush=True)

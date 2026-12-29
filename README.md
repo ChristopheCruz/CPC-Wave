@@ -8,8 +8,7 @@ Projet en cours ; « CPC-SERUM » est un nom de travail.
 ## Où en est-on
 
 - **Le moteur sonore marche sur un vrai CPC 6128.** Essai n° 1, le 24 décembre 2026 : six démos, le même son que dans la simulation ([mesures](docs/essai-1/README.md)).
-- **Le synthé se joue au clavier MIDI**, à travers le Pro Micro de [CPC-MIDI](https://github.com/ChristopheCruz/CPC-MIDI), ou avec les touches du CPC. Cette version réussit tous ses essais en simulation, mais **elle n'a pas encore tourné sur un vrai CPC** : c'est l'[essai n° 2](docs/essai.md).
-- **Une démo de Noël** l'accompagne : huit airs, les seize sons et un père Noël au clavier. Elle se charge sur un vrai CPC ; reste à l'écouter jusqu'au bout.
+- **Le synthé se joue au clavier MIDI**, à travers le Pro Micro de [CPC-MIDI](https://github.com/ChristopheCruz/CPC-MIDI), ou avec les touches du CPC. L'[essai n° 2](docs/essai.md) sur le vrai CPC est bon (29 décembre 2026).
 
 ## Jouer
 
@@ -18,14 +17,6 @@ Projet en cours ; « CPC-SERUM » est un nom de travail.
 3. Tape `RUN"SERUM`.
 
 Tout est expliqué dans le [mode d'emploi](docs/jouer.md) : mise à jour du Pro Micro, molettes, touches du CPC, les seize sons.
-
-## La démo de Noël
-
-![La démo de Noël](docs/img/noel.png)
-
-Tape `RUN"NOEL`, ou appuie sur RETURN dans le synthé. Il n'y a rien à brancher. Avec un clavier MIDI, tu peux jouer par-dessus : la mélodie te laisse la place et le groupe t'accompagne.
-
-ESPACE passe à l'air suivant, ESC mène au synthé. [Les airs, et comment ça marche](docs/noel.md).
 
 ## Ce que sait faire le synthé
 
@@ -41,7 +32,6 @@ Tout est calculé par le Z80 pendant que tu joues : 15 625 points par seconde en
 | Document | Contenu |
 |---|---|
 | [docs/jouer.md](docs/jouer.md) | le mode d'emploi |
-| [docs/noel.md](docs/noel.md) | la démo de Noël |
 | [docs/essai.md](docs/essai.md) | la fiche de l'essai n° 2 |
 | [docs/moteur.md](docs/moteur.md) | comment le CPC calcule le son |
 | [docs/liaison.md](docs/liaison.md) | comment les notes arrivent du Pro Micro |
@@ -50,7 +40,7 @@ Tout est calculé par le Z80 pendant que tu joues : 15 625 points par seconde en
 ## Les étapes
 
 1. ~~La disquette d'essai, à écouter sur le vrai CPC.~~
-2. Jouer au clavier MIDI : **à essayer sur le vrai CPC**.
+2. ~~Jouer au clavier MIDI.~~
 3. Modifier les sons à l'écran et les enregistrer sur disquette.
 4. Un mode accords, avec plusieurs notes à la fois.
 5. Un vrai nom, puis la publication en français, en anglais et en espagnol.
@@ -70,8 +60,7 @@ python tools/test_moteur.py        les notes, les réglages, les seize sons, com
 python tools/test_ecran.py         l'écran point par point, les touches du CPC
 python tools/test_filtre.py        le filtre ne déborde jamais
 python tools/test_tranches.py      le découpage du programme en tranches de 64 µs
-python tools/test_noel.py          la démo de Noël : chaque note, l'écran entier, le clavier MIDI par-dessus
-python tools/test_disque.py        la disquette, de RUN"SERUM et RUN"NOEL aux premières notes
+python tools/test_disque.py        la disquette, du RUN"SERUM aux premières notes
 python tools/test_liaison.py       le programme du Pro Micro, dans une puce simulée
 python tools/test_ensemble.py      toute la chaîne : octets MIDI, Pro Micro, disquette, CPC
 ```

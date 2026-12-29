@@ -39,7 +39,6 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import courbes as K  # noqa: E402
 import gen_ecran as E  # noqa: E402
-import gen_noel as N  # noqa: E402
 import tranches as T  # noqa: E402
 from sons import CHAMPS, LG  # noqa: E402
 
@@ -59,7 +58,7 @@ RESON, RESON_G = 0x4E, 0x7E   # 16 résonances x 32 coupures -> la table d'amort
 HAUT_DEMI, HAUT_PLEIN = 0x5000, 0x6210        # hauteurs : 16 octets par huitième de demi-ton
 SONS, NB_SONS = 0x9100, 16    # 64 octets par son
 HAUT, FIN_HAUT = 0x9500, 0xA400               # la partie haute du programme
-COURBES, FIN_COURBES = E.FIN, 0xBFA0          # le tracé des courbes, la police de la démo ; au-dessus, la pile (96 octets)
+COURBES, FIN_COURBES = E.FIN, 0xBF00          # le tracé des courbes ; la pile est au-dessus
 VARS = 0x1F00                 # les variables, après la partie basse
 
 NON = "ld b,#E6"              # le noyau écrit aussi sur le port imprimante : STROBE
@@ -131,7 +130,6 @@ def image(o):
 
 
 BANQUE7 = "ld bc,#7FC7 : out (c),c"
-BANQUE0 = "ld bc,#7FC0 : out (c),c"
 
 RECU = """                              ; un message juste : C = octet 1, H = octet 2
         ld a,1 : ld (lien_ok),a
@@ -154,7 +152,6 @@ RECU = """                              ; un message juste : C = octet 1, H = oc
             .fin
           .fin
         .fin
-        .compte q_recu
         .saut m_ctl
 """ % BANQUE7
 
@@ -171,7 +168,6 @@ RATE = """                              ; contrôle faux : on réessaiera à la 
             xor a : ld (lien_ok),a : ld (hl),a
           .fin
         .fin
-        .compte q_rate
         .saut m_ctl
 """
 
@@ -210,11 +206,6 @@ VEILLE = """
         .fin
         ld (m_masque+1),a
         %s
-        ld a,(regles) : or a
-        .si nz                          ; la démo a changé un réglage
-          xor a : ld (regles),a
-          .appel m_reglages
-        .fin
 """ % BANQUE7
 
 
@@ -232,7 +223,7 @@ def son_nouveau():
           ld a,(s_type) : ld (m_type),a
           ld a,(s_lfof) : add a,#%02X : ld (m_lfo+1),a
           .appel m_reglages
-          ld a,(s_brp) : ld d,a : &m_brp ld c,6
+          ld a,(s_brp) : ld d,a : ld c,6
           .appel m_ay
           ld a,(s_abase) : srl a : ld hl,s_apage : add a,(hl) : ld (m_fa1+1),a      ; au silence rien ne se calcule :
           ld a,(s_bbase) : srl a : ld hl,s_bpage : add a,(hl) : ld (m_fb1+1),a      ;   de quoi montrer ce son
@@ -344,7 +335,6 @@ def relache():
         ld a,(e1_et) : or a
         .si z                           ; silence, et l'onde muette joue déjà : plus de calcul
           ld a,(muet) : or a
-          .marque silence
           .saut_si nz m_ecran
         .fin
     """
@@ -443,7 +433,7 @@ def hauteur():
         ld e,(hl) : inc l : ld d,(hl) : inc l : ld (m_sa+1),de
         ld c,(hl) : inc l : ld b,(hl) : inc l : ld (m_pa+1),bc
         ld a,(hl) : inc l : ld (per),a : ld a,(hl) : inc l : ld (per+1),a
-        ld a,(hl) : &m_lent add a,0 : ld (logt),a          ; (pendant la démo, les lignes durent plus longtemps)
+        ld a,(hl) : ld (logt),a
         ld a,(s_boct) : rra
         .court c                        ; oscillateur B une octave plus haut
           sla e : rl d : sla c : rl b
@@ -513,7 +503,7 @@ def volumes():
           srl h : rr l
         .fin
         ld de,(e_ay) : ld (e_ay),hl : or a : sbc hl,de : ld a,h : or l : ld d,a
-        ld hl,(e_ay+2) : ld (e_ay+2),bc : or a : sbc hl,bc : ld a,h : or l : &m_puce or d
+        ld hl,(e_ay+2) : ld (e_ay+2),bc : or a : sbc hl,bc : ld a,h : or l : or d
         .si nz                          ; quelque chose a changé
           .appel m_salve
         .fin
@@ -523,19 +513,6 @@ def volumes():
 def reglage_boucles():
     """Ce que les boucles ont besoin de savoir de cette ligne."""
     return """
-        ld a,(noel) : or a
-        .si nz                          ; la démo : cette onde sera-t-elle finie avant le prochain temps ?
-          ld a,(m_fe+1) : ld (chemin),a : ld l,a : ld h,0 : and #FC : rrca : ld e,a : ld d,h
-          add hl,de : ld de,(marge) : add hl,de : bit 7,h
-          .si nz
-            ld a,(etape) : dec a
-            .si nz                      ; non (mais la première onde d'une note n'attend pas)
-              ld a,1 : ld (chemin),a
-              .marque saute
-              .saut m_ecran
-            .fin
-          .fin
-        .fin
         ld a,(m_fin) : ld c,a           ; la fin de la moitié qui joue : 127 ou 255
         and #80 : rrca : xor #FB : ld (m_moitie+1),a
         ld a,c : cpl : and #80 : ld b,a
@@ -562,47 +539,37 @@ class Moteur(T.Tranches):
         super().__init__()
         self.connues = connues                # les retenues du passage précédent
         self.bas, self.haut, self.courbes = self.l, [], []       # trois morceaux de mémoire
-        self.noel = []                        # et la démo, dans la mémoire normale en #4000-#7FFF
         self.phases = {}
 
     def patchs(self, liste, code):
         return "ld a,#%02X\n" % code + "\n".join("ld (%s),a" % e for e in liste)
 
     def entree(self, nom, phase):
-        """Commence un morceau à une phase donnée ; rend l'instant."""
+        """Commence un morceau à une phase donnée."""
         self.t += (phase - self.phase) % T.PAIRE + T.PAIRE
         self.etiquette(nom)
-        return self.t
 
     def echange(self):
         """25 impulsions au plus, une par tranche ; la réponse est lue 40 µs après."""
         bit = ["rl e", "rl e", "adc hl,hl", "rl c"]
         self.point("m_echange")
-        t0 = self.t
         self.tranche([], LIT_BUSY, strobe=NON)
         self.noyau()
         self.dire(["ld d,12", "ld a,e", "&m_masque and #40", "jp nz,m_rien"])
-        self.phases["m_rien"], t1 = self.phase, self.t
+        self.phases["m_rien"] = self.phase
         self.nops(T.PAIRE - self.phase)
         self.etiquette("m_bits")
         self.tranche(bit, LIT_BUSY, strobe=NON)
         self.tranche(bit + ["dec d"], LIT_BUSY + ["jp nz,m_bits"], strobe=NON)
         self.tranche(bit + ["ld a,c", "xor #5A", "ld e,a", "ld d,#%02X" % CRC, "ld a,(de)", "xor h", "ld e,a",
                             "ld a,(de)", "cp l"], ["jp nz,m_rate"])
-        t2 = self.t
         self.noyau(strobe=NON)                # l'accusé de réception
         self.controle(RECU)
-        recu = self.t - t1
-        t = self.entree("m_rate", T.TRANCHE)
+        self.entree("m_rate", T.TRANCHE)
         self.noyau()
         self.controle(RATE)
-        rate = t2 - t1 + self.t - t
-        t = self.entree("m_rien", self.phases["m_rien"])
+        self.entree("m_rien", self.phases["m_rien"])
         self.controle(RIEN)
-        rien, tours = self.t - t, 11 * T.PAIRE     # (une boucle de 24 bits, comptée pour deux)
-        self.durer("q_recu", recu + tours - rien)
-        self.durer("q_rate", rate + tours - rien)
-        self.durees = {"echange": t1 - t0 + rien}
 
     def oscillateurs(self):
         """Quatre points en quatre tranches : image A + image B, puis la saturation."""
@@ -633,26 +600,10 @@ class Moteur(T.Tranches):
     def alarmes(self):
         """Une note attend : on abandonne l'onde en cours de calcul."""
         self.entree("m_alarme1", T.TRANCHE)
-        self.tranche(["ld sp,#%04X" % PILE, "ld a,ixl", "srl a", "ld hl,m_fe+1", "add a,(hl)", "add a,q_perdu1-q_perdu2+130", "ld e,a"],
-                     ["&m_ja1 jp m_echange"])      # (E : pour m_perdu, comme si l'alarme venait du filtre)
+        self.tranche(["ld sp,#%04X" % PILE], ["jp m_echange"])
         self.entree("m_alarme2", self.phases["m_alarme2"])
         self.nops(T.PAIRE - 3 - self.phase)
-        self.dire(["&m_ja2 jp m_echange"])
-
-    def perdu(self):
-        """Pendant la démo, le temps d'une onde abandonnée compte aussi : une paire de tranches pour
-        deux points des oscillateurs (IXL), une par point du filtre (E)."""
-        avant, self.appels, self.tasse = (self.appels, self.tasse), 2, True
-        t = self.entree("m_perdu", 0)
-        self.noyau()
-        self.controle("""
-        ld a,(m_fe+1) : ld b,a : and #FC : cpl : srl a : add a,e : sub b : add a,q_perdu2-q_perdu1
-        ld l,a : ld h,0 : ld de,q_perdu1 : add hl,de : exx : ld a,e : ld e,0 : exx : ld e,a : ld d,0 : add hl,de
-        ld de,(horloge) : add hl,de : ld (horloge),hl : xor a : ld (chemin),a
-        .saut m_echange
-        """)
-        self.durees["perdu"] = self.arrivee(self.t - 3, "m_echange") - t
-        self.appels, self.tasse = avant
+        self.dire(["jp m_echange"])
 
     def depart(self):
         """Le premier point d'une note est prêt : elle joue tout de suite, à mi-cadence."""
@@ -700,12 +651,11 @@ class Moteur(T.Tranches):
           ld l,c : ld (hl),b
         .sinon
           dec a
-          .si z                         ; la première onde d'une note : elle joue déjà (m_depart : 1 paire)
+          .si z                         ; la première onde d'une note : elle joue déjà
             ld a,(m_deb) : ld (m_debj),a
             ld a,(demi) : dec a : and 2 : ld (etape),a    ; une deuxième si pleine cadence
             xor a : ld (premiere),a
             ld a,(demi) : neg : and 10 : ld (dcad),a      ; à mi-cadence, le filtre tourne deux
-            .compte q_depart
             %s
           .sinon                        ; la deuxième : même endroit du cycle, pleine cadence
             xor a : ld (etape),a
@@ -726,79 +676,42 @@ class Moteur(T.Tranches):
         .fin
         """ % (LIEN, self.patchs(autres, 0x7E), LIEN, self.patchs(toutes, 0x6E)))
 
-    def arrivee(self, t, nom):
-        """L'instant où un saut parti juste après t arrive à ce point."""
-        return t + (self.points[nom][0] - 3 - t) % T.PAIRE + 3
-
-    def tout(self, ecran, noel):
+    def tout(self, ecran):
         self.poser_sous_puce()
         self.salve()
+        self.sous("m_reglages", 100, REGLAGES)
         self.points["m_ctl"] = (P_CTL, None)
         self.points["m_echange"] = (0, None)
         self.points["m_ecran"] = (P_CTL, None)
         self.l = self.haut
-        self.sous("m_reglages", 100, REGLAGES)
-        self.compter = True
         self.entree("m_ligne0", 0)            # (la suite commence sur une tranche paire)
         self.echange()
-        t0, d = self.entree("m_ctl", P_CTL), self.durees
+        self.entree("m_ctl", P_CTL)
         for bloc in (VEILLE, son_nouveau(), note_neuve(), relache()):
             self.controle(bloc)
         self._place(3)
         self.dire(["jp m_vie"])
-        ctl = d["echange"] + self.t - t0
-        d["silence"] = d["echange"] + self.arrivee(self.marques["silence"], "m_ecran") - t0
         self.l = self.bas
-        t0 = self.entree("m_vie", self.phase)      # (la même phase : aucune attente)
+        self.entree("m_vie", self.phase)      # (la même phase : aucune attente)
         for bloc in (enveloppes(), hauteur(), filtre_reglages(), volumes(), reglage_boucles()):
             self.controle(bloc)
-        d["saute"] = ctl + self.arrivee(self.marques["saute"], "m_ecran") - t0
         self.vers_debut(impair=True)
         self.tranche(["&m_bk ld bc,#7FC4", "out (c),c", "ld ixh,#%02X" % RAW, "&m_bx ld ixl,0", "&m_pa ld hl,0", "&m_sa ld de,0",
                       "&m_pb ld iy,0", "&m_sb ld sp,0"])      # (SP n'est plus la pile : plus de noyau gardé)
         self.etiquette("m_raw0")
-        d["ligne"] = d["debut"] = ctl + self.t - t0      # (sans les boucles : 1 tranche par point, puis 2)
         self.oscillateurs()
-        t0 = self.t
-        self.noyau()
-        self.dire(["&m_mil ld sp,#%04X" % PILE])                       # (pendant la démo : jp m_milieu, qui revient)
-        t1 = self.t
-        self.dire(["ld ix,(m_sx)", "ld iy,(m_sy)"])
-        self.points["m_reprise"], d["court"] = (self.phase, None), self.t - t1
-        self.etiquette("m_reprise")
-        self.dire(["ld bc,#7FC5", "out (c),c", "ld a,(m_err)", "ex af,af'"])
-        self.nops(-self.phase % T.TRANCHE)
+        self.tranche(["ld sp,#%04X" % PILE, "ld ix,(m_sx)", "ld iy,(m_sy)", "ld bc,#7FC5", "out (c),c",
+                      "ld a,(m_err)", "ex af,af'"])
         self.tranche(["ld d,#%02X" % RAW, "&m_fe ld e,0"])
-        d["ligne"] += self.t - t0
-        d["filtre"] = d["ligne"]
         self.filtre()
-        t0 = self.t
-        self.durer("q_depart", T.PAIRE)
         self.etiquette("m_onde1")
         self.relais()
         self.controle(".saut m_ecran")
-        d["ligne"] += self.t - t0
-        self.appels, self.compter = 0, False
+        self.appels = False
         self.alarmes()
         self.depart()
         self.entree("m_ecran", P_CTL)
         ecran(self)
-        self.l, self.compter = self.haut, True
-        t0 = self.entree("m_noel", P_CTL + 3)      # (le saut mis en #m_porte dure 3 NOP, comme s'il venait de là)
-        self.controle(BANQUE0)
-        self._place(3)
-        self.dire(["jp d_ecran"])
-        self.points["d_ecran"] = (self.phase, None)
-        d["porte"] = 3 + self.t - t0
-        d["t_milieu"] = self.entree("m_milieu", T.SIMPLE + 3)
-        self.controle("ld sp,#%04X : " % PILE + BANQUE0)
-        self._place(3)
-        self.dire(["jp d_milieu"])
-        self.points["d_milieu"] = (self.phase, None)
-        d["t_milieu"] -= self.t               # (à ajouter à la durée de la suite)
-        self.perdu()
-        self.l = self.noel
-        noel(self)
 
 
 VARIABLES = """
@@ -912,42 +825,33 @@ mo_1:   ld a,l                  ;   et une onde muette
 """
 
 
-def fabriquer(ecran=E.ecran, noel=N.noel):
-    """Plusieurs passages : chacun se sert des étiquettes et des durées trouvées par le précédent."""
-    connues, prevus, longs = [], {}, set()
-    for passage in range(30):
+def fabriquer(ecran=E.ecran):
+    connues = []
+    while True:
         c = Moteur(connues)
-        c.prevus, c.longs = prevus, longs
-        c.tout(ecran, noel)
-        autres = {n for n, v in c.comptes.items() if n not in longs and min(v, 4) != min(prevus.get(n, 99), 4)}
-        if len(c.retenues) == len(connues) and not autres:
+        c.tout(ecran)
+        if len(c.retenues) == len(connues):
             return c
-        connues, prevus = list(c.retenues), dict(c.comptes)
-        if passage > 4:                       # (une durée qui hésite : la forme longue convient toujours)
-            longs = longs | autres
-    raise AssertionError("les durées ne se fixent pas")
+        connues = list(c.retenues)
 
 
 def lignes(instrs):
     return "\n".join(l for i in instrs for nom, x in T._parties(i) for l in ([nom + ":"] if nom else []) + ["        " + x])
 
 
-def ecrire(ecran=E.ecran, noel=N.noel):
-    c = fabriquer(ecran, noel)
-    comptes = "\n".join("%-8s equ %d" % (n, v) for n, v in c.comptes.items())
+def ecrire(ecran=E.ecran):
+    c = fabriquer(ecran)
     with open(SORTIE, "w", encoding="utf-8", newline="\n") as f:
-        f.write(ENTETE + "; --- durée des morceaux facultatifs, en paires de tranches (128 µs) ---\n" + comptes + "\n"
-                + lignes(T.noyau_rst()) + "\n        assert $ <= #%02X\n        ds #%02X-$\n" % (T.RST_PAIR, T.RST_PAIR)
+        f.write(ENTETE + lignes(T.noyau_rst()) + "\n        assert $ <= #%02X\n        ds #%02X-$\n" % (T.RST_PAIR, T.RST_PAIR)
                 + lignes(T.noyau_rst(False)) + "\n        assert $ <= #%02X\n        ds #%02X-$\n" % (T.RST_ATTENTE, T.RST_ATTENTE)
                 + lignes(T.ATTENTE) + "\n        ds #40-$\n"
-                + ENTREE % (PILE, LIEN, LIEN, LIEN) + "\n".join(c.bas + N.en_bas()) + "\nm_fin_bas:\n        assert $ <= #%04X\n        org #%04X\n" % (VARS, VARS)
-                + VARIABLES + E.VARIABLES + variables_son() + N.VARIABLES + "        assert $ <= #%04X\n        org #%04X\n" % (VARS + 0x100, N.DEBUT)
-                + N.tout(c) + "\n        assert $ <= #%04X\n        org #%04X\nm_haut:\n" % (N.FIN, HAUT)
+                + ENTREE % (PILE, LIEN, LIEN, LIEN) + "\n".join(c.bas) + "\nm_fin_bas:\n        assert $ <= #%04X\n        org #%04X\n" % (VARS, VARS)
+                + VARIABLES + E.VARIABLES + variables_son() + "        assert $ <= #%04X\n        org #%04X\nm_haut:\n" % (VARS + 0x100, HAUT)
                 + "\n".join(c.haut) + "\nm_fin_haut:\n        assert $ <= #%04X\n        org #%04X\n" % (FIN_HAUT, COURBES)
-                + "\n".join(c.courbes + N.V.police()) + "\nm_fin_courbes:\n        assert $ <= #%04X\n" % FIN_COURBES)
+                + "\n".join(c.courbes) + "\nm_fin_courbes:\n        assert $ <= #%04X\n" % FIN_COURBES)
     return c
 
 
 if __name__ == "__main__":
     c = ecrire()
-    print("OK : src/moteur.asm, %d lignes, %d retenues" % (len(c.bas) + len(c.haut) + len(c.noel), len(c.retenues)))
+    print("OK : src/moteur.asm, %d lignes, %d retenues" % (len(c.bas) + len(c.haut), len(c.retenues)))

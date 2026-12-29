@@ -1,4 +1,4 @@
-"""test_disque.py : la disquette, du RUN"SERUM (ou RUN"NOEL) aux premières notes, dans le CPC simulé.
+"""test_disque.py : la disquette, du RUN"SERUM aux premières notes, dans le CPC simulé.
 
     RASM=... python tools/test_disque.py        (après build.sh)
 """
@@ -17,12 +17,11 @@ import gen_disque as gd  # noqa: E402
 import gen_screen as gs  # noqa: E402
 import test_ecran  # noqa: E402
 import test_moteur  # noqa: E402
-import test_noel  # noqa: E402
 
 MS, PROG = 1000, 0x4000
 
 
-LUS = ["SERUM.SCR"] + list(gd.BANQUES.values()) + ["NOEL.BIN", "SERUM.BIN"]
+LUS = ["SERUM.SCR"] + list(gd.BANQUES.values()) + ["SERUM.BIN"]
 
 
 def charger(sans=(), memoire=128, nom="SERUM", pannes=None, suivre=None):
@@ -99,7 +98,7 @@ def image(barre):
 
 def fichiers():
     noms = amsdsk.list_files(gd.DSK)
-    attendus = {"SERUM": 0xA400, "NOEL": 0xA400, "SERUM.SCR": 0x4000, "SERUM.BIN": PROG, **{n: gd.PAQUET for n in list(gd.BANQUES.values()) + ["NOEL.BIN"]}}
+    attendus = {"SERUM": 0xA400, "SERUM.SCR": 0x4000, "SERUM.BIN": PROG, **{n: gd.PAQUET for n in gd.BANQUES.values()}}
     assert set(noms) == set(attendus) | {"POLICE.TXT"}, noms
     for nom, adresse in attendus.items():
         tete = amsdsk.read_file(gd.DSK, nom, keep_header=True)[:128]
@@ -108,7 +107,7 @@ def fichiers():
     return "disquette : %d fichiers, en-têtes justes" % len(noms)
 
 
-def lancement(nom):
+def lancement():
     """Image, banques, programme ; puis tout est exactement là où le moteur l'attend."""
     vues = []
 
@@ -116,9 +115,9 @@ def lancement(nom):
         if f != "SERUM.SCR":
             k = LUS.index(f) - 1
             vues.append(c.peek(0xC000, 0x4000) == image("x" * k + "o"))
-    c, demo = charger(nom=nom, suivre=suivre), nom == "NOEL"
-    assert c.m.pc == PROG and c.m.a == demo and not c.file_errors and c.lus == LUS, (c.file_errors, c.lus)
-    assert vues == [True] * 6 and c.peek(0xC000, 0x4000) == image("xxxxxx"), ("image et barre", vues)
+    c = charger(suivre=suivre)
+    assert c.m.pc == PROG and not c.file_errors and c.lus == LUS, (c.file_errors, c.lus)
+    assert vues == [True] * (len(LUS) - 1) and c.peek(0xC000, 0x4000) == image("x" * (len(LUS) - 1)), ("image et barre", vues)
     assert [c.inks[i][0] if isinstance(c.inks[i], tuple) else c.inks[i] for i in range(16)] == gs.INKS, c.inks
     m, banques, sym = gd.memoires()
     for b, d in banques.items():
@@ -126,18 +125,12 @@ def lancement(nom):
     assert c.ram_block == 1 and not c.m.iff1, "interruptions ouvertes, ou mauvaise banque"
     t = c.t
     c.gate_array.clear()
-    demarrer(c, sym["D_DEPART"])
-    assert c.m.a == demo
-    for quoi, a, z in (("première partie", gd.BAS, gd.BAS_FIN), ("deuxième partie", gd.HAUT, sym["M_FIN_COURBES"]), ("démo", 0x4000, sym["M_NOEL_FIN"])):
-        assert c.peek(a, z - a) == m[a:z], quoi
     demarrer(c, sym["MOTEUR"])
+    for quoi, a, z in (("première partie", gd.BAS, gd.BAS_FIN), ("deuxième partie", gd.HAUT, sym["M_FIN_COURBES"])):
+        assert c.peek(a, z - a) == m[a:z], quoi
     ga = [v for _, v in c.gate_array]
     assert not c.m.iff1 and c.ram_block == 1
     duree = (c.t - t) / 1e6
-    if demo:
-        assert c.peek(0xC000, 0x4000) == test_noel.fond(), "scène"
-        assert [c.ay[r] for r in (7, 8, 9, 10)] == [0x3A, 0, 0, 0] and [v for v in ga if v & 0xC0 == 0x80][-1] == 0x8C and c.crtc[6] == 1, (c.ay, c.crtc)
-        return "RUN\"NOEL : tout est en place, la scène aussi, rideau fermé (%.1f s)" % duree
     assert c.peek(0xC000, 0x4000) == dessin.memoire(dessin.page()), "écran"
     assert all(c.ay[r] == v for r, v in banc.PUCE), c.ay
     assert [v for v in ga if v & 0xC0 == 0x80][-1] == 0x8D, "mode 1, ROM coupées"
@@ -176,19 +169,11 @@ def jeu(graine):
     return "jeu : %d ondes justes, %d écrans justes" % (len(b.ondes), n)
 
 
-def noel():
-    """La démo lue sur la disquette : le dernier air, avec tous les contrôles de test_noel."""
-    code, k = banc.assembler(), len(test_noel.musique.AIRS) - 1
-    c = charger(nom="NOEL")
-    demarrer(c, code[1]["D_DEPART"])
-    return "démo : " + test_noel.air(k, test_noel.BancNoel(k, code, cpc=c, images=True))
-
-
 def erreurs():
     """Ce qui ne peut pas marcher : le nom du fichier, un message, et rien ne démarre."""
     r = []
     for quoi, options in [("64 Ko", dict(memoire=64))] + [("sans " + f, dict(sans=[f])) for f in LUS] + [
-                          ("ONDES2.BIN illisible", dict(pannes={"ONDES2.BIN": [99, "lire"]})), ("NOEL.BIN abîmé", dict(pannes={"NOEL.BIN": [99, "abîmer"]}))]:
+                          ("ONDES2.BIN illisible", dict(pannes={"ONDES2.BIN": [99, "lire"]})), ("SERUM.BIN abîmé", dict(pannes={"SERUM.BIN": [99, "abîmer"]}))]:
         c = charger(**options)
         t = texte(c)
         assert c.m.pc != PROG and t and c.ram_block == 1 and c.mode == 1, (quoi, t)
@@ -210,19 +195,18 @@ def reprises():
             c = charger(pannes={f: [fois, quoi] for f in (LUS if fois < 4 else ["COURBES.BIN"])})
             assert c.m.pc == PROG and len(c.lus) == len(LUS) + (fois * len(LUS) if fois < 4 else 4), (quoi, fois, c.lus)
             assert all(c.blocks[b] == d for b, d in banques.items()), (quoi, fois)
-            for a, z in ((0x0200, 0x0200 + len(gd.amsdsk.read_file(gd.DSK, "NOEL.BIN"))), (PROG, PROG + len(gd.amsdsk.read_file(gd.DSK, "SERUM.BIN")))):
-                assert c.peek(a, z - a) == propre.peek(a, z - a), (quoi, fois, hex(a))
+            n_prog = len(gd.amsdsk.read_file(gd.DSK, "SERUM.BIN"))
+            assert c.peek(PROG, n_prog) == propre.peek(PROG, n_prog), (quoi, fois)
             if fois < 4:
-                assert not texte(c) and c.peek(0xC000, 0x4000) == image("xxxxxx"), (quoi, fois, texte(c))
+                assert not texte(c) and c.peek(0xC000, 0x4000) == image("x" * (len(LUS) - 1)), (quoi, fois, texte(c))
             else:                                      # la cinquième fois, avec AMSDOS qui parle : le texte reste
                 assert texte(c) == "COURBES.BIN" and c.mem[0xBE78] == 0xFF, (quoi, fois, texte(c))
             n += len(c.lus) - len(LUS)
-    demarrer(c, sym["D_DEPART"])
     demarrer(c, sym["MOTEUR"])
     return "reprises : %d lectures ratées, puis réussies ; mémoire identique" % n
 
 
-ESSAIS = [(fichiers, ()), (lancement, ("SERUM",)), (lancement, ("NOEL",)), (noel, ()), (erreurs, ()), (reprises, ())] + [(jeu, (k,)) for k in range(4)]
+ESSAIS = [(fichiers, ()), (lancement, ()), (erreurs, ()), (reprises, ())] + [(jeu, (k,)) for k in range(4)]
 
 
 def lancer(n):
@@ -236,7 +220,6 @@ def lancer(n):
 
 if __name__ == "__main__":
     bons = 0
-    test_noel.fond()                                   # (une fois pour toutes, avant de se partager le travail)
     with Pool(len(ESSAIS)) as p:
         for bon, texte in p.imap(lancer, range(len(ESSAIS))):
             bons += bon

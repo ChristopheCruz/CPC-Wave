@@ -15,7 +15,7 @@ Trois sortes de noyaux :
   appelé    33 NOP, par RST 8, gardé aussi : dans les morceaux qui changent la
             cadence, les tranches impaires passent toutes par ce seul endroit.
             RST #20 : le même pour les tranches paires.  Un octet au lieu de dix-huit :
-            la démo, qui doit tenir en 16 Ko, les emploie presque partout.
+            pour les morceaux longs où le temps ne presse pas.
 Dans tous les cas la puce reçoit le point 19 NOP après le début de la tranche.
 
 Le code de contrôle est du texte :
@@ -38,8 +38,8 @@ Un bloc « si » dure un nombre entier de paires : il coûte son complément qua
 il est exécuté, rien quand il est sauté.
 
 Le temps.  Le trajet le plus court est connu d'avance.  Quand compter est vrai,
-chaque bloc exécuté ajoute sa propre durée au registre E', en paires : la démo sait
-ainsi l'heure exacte, quel que soit le chemin suivi.
+chaque bloc exécuté ajoute sa propre durée au registre E', en paires : le programme
+sait ainsi l'heure exacte, quel que soit le chemin suivi.
 """
 import os
 import re

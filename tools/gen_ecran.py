@@ -40,7 +40,7 @@ TOUCHES = 0xB3                                # état des 9 lignes (#40), action
 FIN = 0xB400
 
 # actions des touches : 1 à 127, une note ; puis
-SON_MOINS, SON_PLUS, OCTAVE_MOINS, OCTAVE_PLUS, SILENCE, QUITTER, DEMO = range(0x80, 0x87)
+SON_MOINS, SON_PLUS, OCTAVE_MOINS, OCTAVE_PLUS, SILENCE, QUITTER = range(0x80, 0x86)
 TIRETS = 12                                   # colonnes tracées d'un coup
 
 
@@ -135,7 +135,7 @@ BASSES = dict(Z=(8, 7), S=(7, 4), X=(7, 7), D=(7, 5), C=(7, 6), V=(6, 7), G=(6, 
 HAUTES = dict(Q=(8, 3), DEUX=(8, 1), W=(7, 3), TROIS=(7, 1), E=(7, 2), R=(6, 2), CINQ=(6, 1), T=(6, 3), SIX=(6, 0), Y=(5, 3), SEPT=(5, 1),
               U=(5, 2), I=(4, 3), NEUF=(4, 1), O=(4, 2), ZERO=(4, 0), P=(3, 3))
 COMMANDES = dict(HAUT=(0, 0, SON_MOINS), BAS=(0, 2, SON_PLUS), GAUCHE=(1, 0, OCTAVE_MOINS), DROITE=(0, 1, OCTAVE_PLUS),
-                 ESPACE=(5, 7, SILENCE), ESC=(8, 2, QUITTER), RETURN=(2, 2, DEMO))
+                 ESPACE=(5, 7, SILENCE), ESC=(8, 2, QUITTER))
 DO_BAS, DO_HAUT = 48, 60
 
 
@@ -229,8 +229,6 @@ CLAVIER = """
                 ld a,b : cp #%02X
                 jp z,m_quitter
                 cp #%02X
-                jp z,m_lancer
-                cp #%02X
                 .court z
                   xor a : ld (porte),a : ld (touche),a
                 .fin
@@ -254,7 +252,7 @@ CLAVIER = """
             .fin
           .fin
         .fin
-""" % (TOUCHES, QUITTER, DEMO, SILENCE, OCTAVE_MOINS, OCTAVE_MOINS, OCTAVE_PLUS)
+""" % (TOUCHES, QUITTER, SILENCE, OCTAVE_MOINS, OCTAVE_MOINS, OCTAVE_PLUS)
 
 # Un tiret : son index dans la table est dans A, BC = le début de la colonne.
 TROUVE = "ld l,a : ld h,#%02X : ld a,(hl) : inc h : ld h,(hl) : ld l,a : add hl,bc : push hl" % T_DIV
@@ -501,18 +499,13 @@ qu_2:   ld bc,#7FC0             ; la mémoire normale, puis la ROM du bas
         out (c),c
         jp 0
 qu_puce: db 7,#3F, 8,0, 9,0, 10,0, #FF
-
-m_lancer:                       ; RETURN : la démo de Noël (tools/visuel_noel.py)
-        ld bc,#7FC0
-        out (c),c
-        jp d_lance
 """ % PILE
 
 
 def ecran(c):
     """Pose tout ceci dans le moteur (c : tranches.Tranches), à partir de m_ecran."""
     c.controle("""
-        &m_porte ld a,(etape) : or a    ; (pendant la démo : jp m_noel)
+        ld a,(etape) : or a
         .si nz                          ; une note démarre : l'écran attendra
           .saut m_echange
         .fin

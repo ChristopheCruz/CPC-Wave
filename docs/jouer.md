@@ -30,7 +30,7 @@ Si l'IDE ne voit pas la carte, relie RST à GND deux fois de suite : elle attend
 
 Avec le firmware HxC, le Gotek retient **l'endroit** où se trouve chaque image sur la clé USB, pas son nom. Si tu remplaces une image par une autre du même nom, la lecture devient imprévisible : un programme peut marcher et un autre non ([explication, en anglais](https://github.com/keirf/flashfloppy/wiki/Image-Navigation-Modes)).
 
-1. Copie la disquette sur la clé **sous un nouveau nom** (par exemple `serum-v3.dsk`), sans écraser l'ancienne.
+1. Copie la disquette sur la clé **sous un nouveau nom** (par exemple `serum-v4.dsk`), sans écraser l'ancienne.
 2. Sur le CPC, ouvre le chargeur HxC : `RUN"HXC`.
 3. Choisis une case avec Ctrl + flèche gauche ou droite.
 4. Va sur la nouvelle image et appuie sur ESPACE.
@@ -72,7 +72,6 @@ Tous les canaux MIDI sont écoutés.
 - **Rangée du bas du clavier :** les notes blanches, à partir d'un do. La rangée juste au-dessus fait les noires.
 - **Rangée sous les chiffres :** l'octave suivante. Les chiffres font les noires.
 - **ESPACE :** coupe la note.
-- **RETURN :** lance la [démo de Noël](noel.md). ESC en revient. On peut aussi la lancer directement, avec `RUN"NOEL`.
 - **ESC :** quitte et redémarre le CPC.
 
 ## 7. Les seize sons
@@ -112,7 +111,7 @@ Tous les canaux MIDI sont écoutés.
 
 | Ce que tu vois | À vérifier |
 |---|---|
-| `RUN"NOEL` marche mais pas `RUN"SERUM`, ou « Fichier illisible ou abime » | Sur un Gotek HxC, choisis l'image à nouveau (partie 3). |
+| « Fichier illisible ou abime » | Sur un Gotek HxC, choisis l'image à nouveau (partie 3). |
 | Le voyant MIDI reste vide | Le Pro Micro est-il alimenté ? A-t-il la version 2.0 ? Le fil STROBE est-il bien relié ? |
 | Le voyant est plein, mais aucune note | Le voyant RX du Pro Micro clignote-t-il quand tu joues ? Sinon, c'est le module MIDI ou son câble. |
 | Tu veux être sûr du fil STROBE | Pendant que le synthé tourne, tape `c` plusieurs fois dans le moniteur série : le nombre d'impulsions doit augmenter. |

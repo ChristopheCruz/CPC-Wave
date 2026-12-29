@@ -2,7 +2,6 @@
 ; CPC-SERUM - Le chargeur (repris de SEQ-16 et de MIDITEST)
 ;
 ; Sur la disquette, sous le nom SERUM (sans extension) : RUN"SERUM
-; Et une seconde fois sous le nom NOEL, un octet changé : RUN"NOEL lance la démo.
 ;
 ;   1. relance AMSDOS (RUN" d'un binaire a tout réinitialisé) ;
 ;   2. vérifie que le CPC a 128 Ko ;
@@ -13,8 +12,7 @@
 ;      écarts d'un octet au suivant : une dernière passe rend les valeurs.
 ;      AMSDOS ne se rend compte de rien : ses variables, son tampon et ce
 ;      chargeur sont ailleurs ;
-;   5. la démo de Noël compressée en #0200, puis SERUM.BIN en #4000 : le
-;      programme démarre, interruptions coupées.
+;   5. SERUM.BIN en #4000 : le programme démarre, interruptions coupées.
 ;
 ; Une barre avance sous l'image : un trait sombre pour le fichier en cours de
 ; lecture, clair quand il est lu.  Chaque fichier a droit à quatre essais, et sa
@@ -42,7 +40,7 @@ MESSAGES         equ #BE78      ; AMSDOS : 0, il affiche ses erreurs ; #FF, il s
 
 PROG      equ #4000             ; SERUM.BIN (src/serum.asm)
 FENETRE   equ #4000             ; l'écran compressé, puis les banques
-PAQUET    equ #0200             ; une banque compressée, ou la démo (15,5 Ko au plus)
+PAQUET    equ #0200             ; une banque compressée (15,5 Ko au plus)
 TAMPON    equ #8000             ; 2 Ko de travail pour AMSDOS
 BARRE     equ #FF81             ; l'avancement : les deux dernières lignes de l'écran
 CACHE     equ #FFD0             ;   (et là, rien ne se voit)
@@ -139,13 +137,9 @@ ld_so:  add a,(hl)
         ld a,c
         cp #C8
         jr nz,ld_ba
-        ld de,PAQUET            ; la démo
-        call charge
         ld de,PROG              ; le programme
         call charge
         di
-ld_quoi:
-        ld a,0                  ; (1 dans le fichier NOEL)
         jp PROG
 
 ; HL = longueur du nom, nom ; DE = adresse  ->  HL = le nom suivant ; ne revient que si le fichier est lu
@@ -303,7 +297,7 @@ lzu_suite:
 
 noms:   db 9,"SERUM.SCR"
         db 10,"ONDES1.BIN", 10,"FILTRE.BIN", 10,"ONDES2.BIN", 11,"COURBES.BIN"       ; banques 4, 5, 6, 7
-        db 8,"NOEL.BIN", 9,"SERUM.BIN"
+        db 9,"SERUM.BIN"
 txt_128:     db "Il faut un CPC de 128 Ko (6128).",0
 txt_lecture: db 13,10,"Fichier illisible ou abime.",13,10,13,10,"Gotek : choisir a nouveau l'image.",0
         include 'loader_inks.asm'

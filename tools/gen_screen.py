@@ -26,7 +26,7 @@ W, H = 160, 200
 # En haut de l'image.  Un nouveau numéro, et un nouveau nom de fichier (serum-v3.dsk), pour chaque
 # disquette à essayer : un Gotek HxC retient la place d'une image sur la clé, pas son nom ; une
 # image remplacée par une autre du même nom se lit de travers.
-VERSION = "V3"
+VERSION = "V4"
 LV = (0, 128, 255)
 # couleurs du firmware :  0 marine  1 noir  2 bleu vif  3 mauve  4 violet  5 magenta  6 rose  7 orange
 #                         8 jaune   9 jaune pâle  10 cyan sombre  11 bleu ciel  12 cyan  13 cyan pâle  14 blanc  15 rouge

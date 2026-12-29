@@ -55,7 +55,7 @@ exx
 
 Un niveau négatif met à 1 le bit 4 du registre de volume : la puce prend alors le volume de son enveloppe, arrêtée à zéro. Le silence ne coûte donc aucun test.
 
-Il reste 40 NOP pour tout le reste. `tools/tranches.py` découpe le programme : il glisse le noyau entre les instructions et complète chaque chemin, pour que le point parte toujours à l'heure. Les 12 500 lignes de `src/moteur.asm`, démo de Noël comprise, sont écrites ainsi, par un programme.
+Il reste 40 NOP pour tout le reste. `tools/tranches.py` découpe le programme : il glisse le noyau entre les instructions et complète chaque chemin, pour que le point parte toujours à l'heure. Les 7100 lignes de `src/moteur.asm` sont écrites ainsi, par un programme.
 
 **Écrire aux autres voies de la puce ou lire le clavier du CPC** dépasse un peu ces 40 NOP. Le point suivant part alors avec 2 µs de retard (14 pour le clavier). Le bruit ajouté est 33 dB sous le son, ou moins.
 
@@ -84,12 +84,12 @@ Après chaque onde, une vingtaine de tranches servent à l'écran : une colonne 
 | `#0000-#1FFF` | le moteur, première partie, et ses variables |
 | `#2000-#3BFF` | niveaux de sortie, saturations |
 | `#3C00-#3EFF` | la liste chaînée, les deux ondes, l'onde avant le filtre |
-| `#4000-#7FFF` | la fenêtre des banques ; derrière elle, la [démo de Noël](noel.md) |
+| `#4000-#7FFF` | la fenêtre des banques |
 | `#8000-#90FF` | tables q du filtre, contrôle des messages |
 | `#9100-#94FF` | les seize sons |
 | `#9500-#A3FF` | le moteur, deuxième partie |
 | `#A400-#B3FF` | tables de l'écran |
-| `#B400-#BFFF` | tracé des courbes, lettres de la démo, pile |
+| `#B400-#BFFF` | tracé des courbes, pile |
 | banque 4 | ondes : sinus, triangle, scie, carré, impulsion, puis modulation de fréquence |
 | banque 5 | tables f du filtre |
 | banque 6 | ondes : voyelles, scies douces, quinte, accord, orgue, cloches |
@@ -102,7 +102,7 @@ Les interruptions sont coupées et les ROM absentes : le moteur a toute la machi
 - **Contre un modèle en Python** (`tools/modele.py`) : chaque onde calculée par le Z80 simulé est identique, point par point, et aucun point n'est sauté.
 - **Justesse** de toutes les notes de 21 à 108 : 10 centièmes de demi-ton d'écart au pire.
 - **Dans Caprice32, avec les ROM d'origine :** la vraie disquette, jouée au hasard, donne exactement les mêmes écritures dans la puce que le simulateur, à la microseconde près. Les touches du CPC et ESC y marchent aussi.
-- **Sur un vrai CPC 6128 :** la première version du moteur, avec des démos calculées d'avance ([essai n° 1](essai-1/README.md)). La version jouée en direct reste à essayer.
+- **Sur un vrai CPC 6128 :** la première version du moteur, avec des démos calculées d'avance ([essai n° 1](essai-1/README.md)). Puis le synthé joué au clavier MIDI ([essai n° 2](essai.md)).
 
 ## Ses limites
 
