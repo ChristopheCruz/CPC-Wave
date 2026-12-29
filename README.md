@@ -1,74 +1,136 @@
-# CPC-SERUM
+<div align="center">
 
-Un synthé à tables d'ondes pour l'Amstrad CPC 6128, joué au clavier MIDI.
-Projet en cours ; « CPC-SERUM » est un nom de travail.
+![CPC-WAVE: a sea of waves under a setting sun](docs/img/chargement-en.png)
 
-![Le son Wobble en plein jeu](docs/img/son03.png)
+```
+Ready
+RUN"WAVE
+█
+```
 
-## Où en est-on
+**A wavetable synthesizer for the Amstrad CPC 6128, played from a MIDI keyboard.**
+The Z80 computes the wave while you play: two oscillators, a resonant filter, two envelopes and an LFO. 112 sounds are ready to use, and an editor lets you make your own.
 
-- **Le moteur sonore marche sur un vrai CPC 6128.** Essai n° 1, le 24 décembre 2026 : six démos, le même son que dans la simulation ([mesures](docs/essai-1/README.md)).
-- **Le synthé se joue au clavier MIDI**, à travers le Pro Micro de [CPC-MIDI](https://github.com/ChristopheCruz/CPC-MIDI), ou avec les touches du CPC. L'[essai n° 2](docs/essai.md) sur le vrai CPC est bon (29 décembre 2026).
+![Platform](https://img.shields.io/badge/Amstrad-CPC%206128-000080?style=flat-square&labelColor=FFFF00)
+![Engine](https://img.shields.io/badge/15%2C625%20points-per%20second-000080?style=flat-square&labelColor=00FFFF)
+![Sounds](https://img.shields.io/badge/112%20sounds-ready%20to%20play-000080?style=flat-square&labelColor=FF8000)
+![Language](https://img.shields.io/badge/Z80-rasm%20assembler-000080?style=flat-square&labelColor=00FF00)
+![Firmware](https://img.shields.io/badge/firmware-Pro%20Micro%20v3.0-000080?style=flat-square&labelColor=FF00FF)
 
-## Jouer
+🇬🇧 English · [🇫🇷 Français](README.fr.md) · [🇪🇸 Español](README.es.md)
 
-1. Mets le programme [promicro/promicro.ino](promicro/promicro.ino) dans le Pro Micro, une seule fois. MIDITEST continue de marcher avec lui.
-2. Mets [build/serum.dsk](build/serum.dsk) sur ta disquette ou ta clé Gotek. Sur un Gotek HxC, donne-lui **un nouveau nom à chaque version** ([pourquoi, et comment](docs/jouer.md#3-mettre-la-disquette-sur-un-gotek)).
-3. Tape `RUN"SERUM`.
+📖 **[The user guide](docs/guide.md)** · 🎵 [The 112 sounds](docs/sounds.md) · 🎛️ [The editor's settings](docs/settings.md)
 
-Tout est expliqué dans le [mode d'emploi](docs/jouer.md) : mise à jour du Pro Micro, molettes, touches du CPC, les seize sons.
+</div>
 
-## Ce que sait faire le synthé
+> **Where are we?** The synth has been playing on a real CPC 6128 since 29 December 2026. The sound banks, the editor and the chords came later: so far they have only run in simulation ([the tests](#tests)).
 
-- **Une note à la fois, mais riche :** deux oscillateurs à tables d'ondes, une saturation, un filtre résonant, deux enveloppes, un LFO, plus une sous-basse et un souffle sur les deux autres voies de la puce.
-- **Seize sons :** basses, solos, voix, cordes, nappe, orgue, cloche, accord, flûte.
-- **Il répond vite :** une douzaine de millisecondes entre la touche et le son, moins de 18 neuf fois sur dix (en simulation, avec le vrai programme du Pro Micro).
-- **L'écran vit pendant le jeu :** les ondes, le filtre, les enveloppes, le LFO et la sortie, tels qu'ils sont calculés.
+## 🎹 What it can do
 
-Tout est calculé par le Z80 pendant que tu joues : 15 625 points par seconde envoyés à la puce, sans un trou.
-
-## En savoir plus
-
-| Document | Contenu |
+| ![A rich sound while playing: both waves, the filter, the envelopes, the output](docs/img/jeu-en.png) | ![A chord sound: three voices, three notes](docs/img/accords-en.png) |
 |---|---|
-| [docs/jouer.md](docs/jouer.md) | le mode d'emploi |
-| [docs/essai.md](docs/essai.md) | la fiche de l'essai n° 2 |
-| [docs/moteur.md](docs/moteur.md) | comment le CPC calcule le son |
-| [docs/liaison.md](docs/liaison.md) | comment les notes arrivent du Pro Micro |
-| [docs/essai-1](docs/essai-1/README.md) | le premier essai sur un vrai CPC |
+| **Rich sounds, one note at a time.** The screen shows the waves, the filter and the envelopes as they are computed. | **Three-note chords**, with the chip's square waves, a pattern and a vibrato. |
+| ![The editor, filter page](docs/img/reglages-en.png) | ![The page that saves a sound](docs/img/enregistrer-en.png) |
+| **An editor.** RETURN opens it, and you hear every change while you play. | **Your sounds on the disk.** Sixteen slots, in a bank of your own. |
 
-## Les étapes
+- **It answers quickly:** about 13 ms from key to sound, 4 to 5 ms for chords (measured in simulation).
+- **It follows your keyboard:** velocity, pitch and modulation wheels, pedal, programs 1 to 128.
+- **It also plays without any hardware**, from the CPC's own keys.
+- **It comes in three languages:** English, French and Spanish.
 
-1. ~~La disquette d'essai, à écouter sur le vrai CPC.~~
-2. ~~Jouer au clavier MIDI.~~
-3. Modifier les sons à l'écran et les enregistrer sur disquette.
-4. Un mode accords, avec plusieurs notes à la fois.
-5. Un vrai nom, puis la publication en français, en anglais et en espagnol.
+## 🎵 The sound banks
 
-## Fabriquer la disquette
+| Key | Bank | For |
+|---|---|---|
+| `f1` | Essentials | a good start: one sound of each kind |
+| `f2` | Basses | acid, FM, wobble, sub… |
+| `f3` | Leads | playing a tune |
+| `f4` | Pads | long notes that keep moving |
+| `f5` | Keys | pianos, organs, bells |
+| `f6` | Voices, FX | vowels, wind, sirens, lasers |
+| `f7` | Chords | three notes at once |
+| `f8` | User | your own sounds |
 
-Il faut [RASM](https://github.com/EdouardBERGE/rasm), Python avec `numpy` et `z80`, et le projet CPC-DISK dans le dossier voisin.
+The full list, with what the wheel does on each one: [the 112 sounds](docs/sounds.md).
 
+## 🔌 The wiring
+
+It is the [CPC-MIDI](https://cpc-midi.slr-ai.com/tutorial.html) build, **plus the STROBE wire**, which is required here.
+
+| From | To | |
+|---|---|---|
+| Pro Micro **VCC** | module **VCC** | 5 V |
+| Pro Micro **GND** | module **GND** | ground |
+| module **RX** | Pro Micro **RXI** (pin 0) | notes from the keyboard |
+| Pro Micro **GND** | CPC, any pin from **19 to 26** | ground |
+| Pro Micro **TXO** (pin 1) | CPC **11** (BUSY), through 470 Ω | the notes, when the CPC asks for them |
+| CPC **1** (STROBE), through 470 Ω | Pro Micro **2** | **the CPC's request** |
+
+## 💾 Getting started
+
+1. **Firmware.** Put [`promicro/promicro.ino`](promicro/promicro.ino) in the Pro Micro with the Arduino IDE (“Arduino Leonardo” board). Chords need version 3.0.
+2. **Disk.** Copy [`cpc-wave-en.dsk`](build/cpc-wave-en.dsk) to your Gotek or to a real disk. It also exists in [French](build/cpc-wave-fr.dsk) and [Spanish](build/cpc-wave-es.dsk). On a Gotek with the HxC firmware, [always give it a new name](docs/guide.md#gotek).
+3. **Start.** Power the Pro Micro, then type `RUN"WAVE`.
+4. **Play.** `f1` to `f8` select a bank, `↑` `↓` a sound. Off you go!
+
+📖 **[The user guide](docs/guide.md)** covers every step, and what to do if something goes wrong.
+
+## 🧠 How it works
+
+The CPC's sound chip can only make square waves and noise. But it has a volume control: change it 15,625 times per second, and you can draw any wave you like.
+
+- **Everything is computed live.** While one wave plays, the Z80 computes the next one, filter included. Not a single point is missing, even when the screen is moving.
+- **No hiss.** Each wave holds a whole number of cycles of the note and plays in a loop.
+- **The CPC asks for the notes.** It cannot listen to a MIDI line while it plays. The Pro Micro keeps the notes and hands them over when the CPC sends a pulse on STROBE.
+
+To go further (in French): [the sound engine](docs/moteur.md) and [the link with the Pro Micro](docs/liaison.md).
+
+<a id="tests"></a>
+
+## 🧪 The tests
+
+| | What was tested | On the real CPC 6128 |
+|---|---|---|
+| 1 | [The engine](docs/essai-1/README.md), with six demos computed beforehand | 🟢 same sound as the simulation (24 December 2026) |
+| 2 | The synth with a MIDI keyboard, sixteen sounds | 🟢 it works (29 December 2026) |
+| 3 | [The banks, the editor, the chords](docs/essai.md) | ⚪ to do |
+
+The automatic tests compare the simulated Z80 with a separate model, point by point. The real disk also runs in the Caprice32 emulator, with the original ROMs.
+
+## 🛠️ Building and testing
+
+You need [RASM](https://github.com/EdouardBERGE/rasm), Python with `numpy` and `z80`, and the [CPC-DISK](https://github.com/ChristopheCruz/CPC-DISK) project in the folder next to this one.
+
+```bash
+RASM=/path/to/rasm PYTHON=python3 ./build.sh     # the three disks (Linux, or WSL on Windows)
+
+python tools/test_moteur.py       # the rich sounds, compared with the model
+python tools/test_accords.py      # the chords
+python tools/test_filtre.py       # the filter never overflows
+python tools/test_tranches.py     # one point every 64 µs, on every path
+python tools/test_ecran.py        # the screen pixel by pixel, the editor, the keys
+python tools/test_disque.py       # the disk, from RUN"WAVE to saving a sound
+python tools/test_liaison.py      # the firmware, in a simulated Pro Micro
+python tools/test_ensemble.py     # the whole chain: MIDI bytes, Pro Micro, disk, CPC
+python tools/test_docs.py         # links, pictures, reference pages
 ```
-RASM=/chemin/rasm PYTHON=python3 ./build.sh        (Linux, ou WSL sous Windows)
-```
 
-Les essais, tous en simulation :
+`test_liaison` and `test_ensemble` also need `node` and `avr8js` (`npm install avr8js`, then `AVR8JS` = its folder).
 
-```
-python tools/test_moteur.py        les notes, les réglages, les seize sons, comparés à un modèle
-python tools/test_ecran.py         l'écran point par point, les touches du CPC
-python tools/test_filtre.py        le filtre ne déborde jamais
-python tools/test_tranches.py      le découpage du programme en tranches de 64 µs
-python tools/test_disque.py        la disquette, du RUN"SERUM aux premières notes
-python tools/test_liaison.py       le programme du Pro Micro, dans une puce simulée
-python tools/test_ensemble.py      toute la chaîne : octets MIDI, Pro Micro, disquette, CPC
-```
+## 📁 Layout
 
-Les deux derniers demandent aussi `node` et `avr8js` (`npm install avr8js`, puis `AVR8JS` = son dossier).
+| Folder | Contents |
+|---|---|
+| `build/` | the ready-to-use disks, one per language |
+| `promicro/` | the Pro Micro firmware (Arduino) |
+| `src/` | the CPC program (Z80 assembly, rasm); `moteur.asm` is written by `tools/gen_moteur.py` |
+| `tools/` | the sounds, what builds the disk, the simulated CPC and the tests |
+| `docs/` | the user guide, the references, the technical notes |
 
-## Crédits
+See also [CPC-MIDI](https://github.com/ChristopheCruz/CPC-MIDI), the MIDI interface, [SEQ-16](https://github.com/ChristopheCruz/CPC-SEQ-16), the chiptune sequencer, and [CPC-DISK](https://github.com/ChristopheCruz/CPC-DISK), the disk editor.
 
-Police : [Press Start 2P](docs/OFL-PressStart2P.txt), licence SIL OFL 1.1.
+## 📜 Licence
 
-Serum est un produit de Xfer Records. Ce projet n'a aucun lien avec eux et ne contient rien de leur logiciel.
+[MIT](LICENSE). The letters of the title come from Press Start 2P, under the [OFL](docs/OFL-PressStart2P.txt).
+
+The idea comes from wavetable synths such as Serum, a product of Xfer Records. This project is not connected with them and contains nothing from their software. Amstrad, Schneider, CPC and Arduino are trademarks of their respective owners.

@@ -1,10 +1,13 @@
-"""gen_docs.py : écrit la liste des sons, dans les trois langues (docs/sounds.md, sounds.fr.md, sounds.es.md).
+"""gen_docs.py : écrit les pages de référence, dans les trois langues.
 
-    python tools/gen_docs.py            écrit les trois fichiers
+    docs/sounds.md, sounds.fr.md, sounds.es.md          la liste des sons
+    docs/settings.md, settings.fr.md, settings.es.md    les réglages de l'éditeur (tools/doc_reglages.py)
+
+    python tools/gen_docs.py            écrit les six fichiers
     python tools/gen_docs.py --voir     vérifie qu'ils sont à jour (0 : oui)
 
-Tout vient des réglages des sons (tools/sons.py, tools/banques.py) : le nom, et ce
-que font la molette de modulation et les notes liées.
+La liste vient des réglages des sons (tools/sons.py, tools/banques.py) : le nom, et
+ce que font la molette de modulation et les notes liées.
 """
 import os
 import subprocess
@@ -12,12 +15,13 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import banques as B  # noqa: E402
+import doc_reglages  # noqa: E402
 import sons as S  # noqa: E402
 import textes as X  # noqa: E402
 from ondes import ORGUE  # noqa: E402
 from textes import t  # noqa: E402
 
-FICHIERS = dict(en="sounds.md", fr="sounds.fr.md", es="sounds.es.md")
+FICHIERS = {n: dict(en=n + ".md", fr=n + ".fr.md", es=n + ".es.md") for n in ("sounds", "settings")}
 LANGUES = [("en", "English"), ("fr", "Français"), ("es", "Español")]
 
 
@@ -49,8 +53,8 @@ def liees(s):
     return t("glissent", "glide", "se deslizan") if s["gliss"] else t("s'enchaînent", "legato", "ligadas") if s["legato"] else t("repartent", "restart", "se reinician")
 
 
-def page():
-    L = [t("# Les 112 sons", "# The 112 sounds", "# Los 112 sonidos"), "", liens(FICHIERS), "",
+def page_sons():
+    L = [t("# Les 112 sons", "# The 112 sounds", "# Los 112 sonidos"), "", liens(FICHIERS["sounds"]), "",
          t("Huit banques de seize sons, sur les touches f1 à f8. Les sons des banques 1 à 6 ne jouent qu'une note, mais riche : tables d'ondes et filtre. "
            "Ceux de la banque 7 jouent trois notes à la fois. La banque 8 est vide : c'est la place de tes propres sons.",
            "Eight banks of sixteen sounds, on keys f1 to f8. The sounds of banks 1 to 6 play a single note, but a rich one: wavetables and a filter. "
@@ -74,26 +78,28 @@ def page():
             assert bool(s.get("accords")) == accords
             L.append("| %d | %s | %d | %s |%s" % (i + 1, s["nom"], 16 * b + i + 1, molette(s), "" if accords else " %s |" % liees(s)))
         L.append("")
-    L += [t("*Page écrite par [tools/gen_docs.py](../tools/gen_docs.py), à partir des réglages des sons.*",
-            "*Page written by [tools/gen_docs.py](../tools/gen_docs.py), from the settings of the sounds.*",
-            "*Página escrita por [tools/gen_docs.py](../tools/gen_docs.py), a partir de los ajustes de los sonidos.*"), ""]
     return "\n".join(L)
+
+
+PIED = ("*Page écrite par [tools/gen_docs.py](../tools/gen_docs.py), à partir du programme.*", "*Page written by [tools/gen_docs.py](../tools/gen_docs.py), from the program.*",
+        "*Página escrita por [tools/gen_docs.py](../tools/gen_docs.py), a partir del programa.*")
 
 
 if __name__ == "__main__":
     if "--une" in sys.argv:                            # la langue de cette exécution
         sys.stdout.reconfigure(encoding="utf-8", newline="\n")
-        sys.stdout.write(page())
+        sys.stdout.write((page_sons() if sys.argv[-1] == "sounds" else doc_reglages.page(liens(FICHIERS["settings"]))) + "\n" + t(*PIED) + "\n")
         sys.exit(0)
     perime = 0
-    for l, _ in LANGUES:
-        texte = subprocess.run([sys.executable, os.path.abspath(__file__), "--une"], env=dict(os.environ, LANGUE=l), check=True, capture_output=True).stdout.decode("utf-8")
-        chemin = os.path.join(X.ROOT, "docs", FICHIERS[l])
-        avant = open(chemin, encoding="utf-8").read() if os.path.exists(chemin) else ""
-        if "--voir" in sys.argv:
-            perime += avant != texte
-        else:
-            with open(chemin, "w", encoding="utf-8", newline="\n") as f:
-                f.write(texte)
-        print("%-5s docs/%s" % ("OK" if "--voir" not in sys.argv or avant == texte else "FAUTE", FICHIERS[l]))
+    for n in FICHIERS:
+        for l, _ in LANGUES:
+            texte = subprocess.run([sys.executable, os.path.abspath(__file__), "--une", n], env=dict(os.environ, LANGUE=l), check=True, capture_output=True).stdout.decode("utf-8")
+            chemin = os.path.join(X.ROOT, "docs", FICHIERS[n][l])
+            avant = open(chemin, encoding="utf-8").read() if os.path.exists(chemin) else ""
+            if "--voir" in sys.argv:
+                perime += avant != texte
+            else:
+                with open(chemin, "w", encoding="utf-8", newline="\n") as f:
+                    f.write(texte)
+            print("%-5s docs/%s" % ("OK" if "--voir" not in sys.argv or avant == texte else "FAUTE", FICHIERS[n][l]))
     sys.exit(perime > 0)

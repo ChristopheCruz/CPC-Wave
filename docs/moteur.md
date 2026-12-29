@@ -33,7 +33,7 @@ oscillateur B ─┘
 
 Entre deux ondes, le CPC avance d'un pas les deux enveloppes, le LFO, le vibrato, le glissé et les modulations. Un pas dure 9 à 29 ms selon la note ; les vitesses en tiennent compte, pour que tout aille à la même allure sur tout le clavier.
 
-Un son tient en une cinquantaine de réglages : voir [tools/sons.py](../tools/sons.py).
+Un son tient en une cinquantaine de réglages : voir [la page qui les explique](settings.fr.md).
 
 ## Le noyau : un point toutes les 64 µs
 
@@ -55,7 +55,7 @@ exx
 
 Un niveau négatif met à 1 le bit 4 du registre de volume : la puce prend alors le volume de son enveloppe, arrêtée à zéro. Le silence ne coûte donc aucun test.
 
-Il reste 40 NOP pour tout le reste. `tools/tranches.py` découpe le programme : il glisse le noyau entre les instructions et complète chaque chemin, pour que le point parte toujours à l'heure. Les 7100 lignes de `src/moteur.asm` sont écrites ainsi, par un programme.
+Il reste 40 NOP pour tout le reste. `tools/tranches.py` découpe le programme : il glisse le noyau entre les instructions et complète chaque chemin, pour que le point parte toujours à l'heure. Les 11 400 lignes de `src/moteur.asm` sont écrites ainsi, par un programme.
 
 **Écrire aux autres voies de la puce ou lire le clavier du CPC** dépasse un peu ces 40 NOP. Le point suivant part alors avec 2 µs de retard (14 pour le clavier). Le bruit ajouté est 33 dB sous le son, ou moins.
 
@@ -73,9 +73,23 @@ Depuis le silence, en simulation :
 | 72 | 8,9 ms |
 | 90 | 10,2 ms |
 
-## L'écran et le clavier du CPC
+## Les accords
 
-Après chaque onde, une vingtaine de tranches servent à l'écran : une colonne des modulations, puis une seule tâche (une touche du piano, un morceau de la liste, ou douze tirets d'une courbe). Trois lignes du clavier du CPC sont lues au passage.
+Un son à accords n'a ni table d'ondes ni filtre : chacune des trois voies de la puce joue une note, un carré. Le Z80 n'a plus d'onde à calculer. Il fait vivre les notes : enveloppe, vibrato, trémolo, motif de quatre pas, saut de hauteur au départ, bruit à l'attaque.
+
+- **Le noyau continue de tourner**, mais il écrit dans le registre 15 de la puce, qui n'est relié à rien. La liste chaînée devient un anneau de 256 cases, et la case où en est le noyau donne l'heure, à 64 µs près.
+- **Un passage toutes les 4 à 15 ms :** enveloppes, hauteurs, puis la puce, où seuls les registres qui changent sont écrits.
+- **Le choix d'une voix :** la même note si elle sonne déjà, sinon une voix libre, sinon une voix qui s'éteint, sinon la plus ancienne.
+
+## L'écran, l'éditeur et le clavier du CPC
+
+Leur programme est dans la mémoire normale, derrière la fenêtre des banques : une instruction suffit pour passer de l'une à l'autre.
+
+Après chaque onde, une trentaine de tranches leur reviennent : une colonne des modulations, puis une seule tâche (une touche du piano, trois lettres, une commande ou douze tirets d'une courbe). Cinq lignes du clavier du CPC sont lues au passage.
+
+L'éditeur change directement les réglages du son qui joue : l'onde suivante est déjà calculée avec eux.
+
+**Enregistrer** arrête le moteur et parle directement au contrôleur de disquette, car AMSDOS n'est plus en mémoire. `USER.BNK` est déjà sur la disquette : ses trois secteurs sont lus, modifiés, écrits, puis relus et comparés. Le reste de la disquette n'est jamais touché. Le son se coupe pendant trois à six secondes.
 
 ## La mémoire
 
@@ -83,17 +97,17 @@ Après chaque onde, une vingtaine de tranches servent à l'écran : une colonne 
 |---|---|
 | `#0000-#1FFF` | le moteur, première partie, et ses variables |
 | `#2000-#3BFF` | niveaux de sortie, saturations |
-| `#3C00-#3EFF` | la liste chaînée, les deux ondes, l'onde avant le filtre |
-| `#4000-#7FFF` | la fenêtre des banques |
+| `#3C00-#3FFF` | la liste chaînée, les deux ondes, l'onde avant le filtre, les trois voix des accords |
+| `#4000-#7FFF`, mémoire normale | le programme de l'écran et de l'éditeur, les textes, puis les 128 sons (`#6000`) |
+| `#4000-#7FFF`, banque 4 | ondes : sinus, triangle, scie, carré, impulsion, puis modulation de fréquence |
+| `#4000-#7FFF`, banque 5 | tables f du filtre |
+| `#4000-#7FFF`, banque 6 | ondes : voyelles, scies douces, quinte, accord, orgue, cloches |
+| `#4000-#7FFF`, banque 7 | enveloppes, LFO, hauteurs, résonances |
 | `#8000-#90FF` | tables q du filtre, contrôle des messages |
-| `#9100-#94FF` | les seize sons |
-| `#9500-#A3FF` | le moteur, deuxième partie |
-| `#A400-#B3FF` | tables de l'écran |
+| `#9100-#A3FF` | le moteur, deuxième partie |
+| `#A400-#B3FF` | tables de l'écran, des accords et du clavier |
 | `#B400-#BFFF` | tracé des courbes, pile |
-| banque 4 | ondes : sinus, triangle, scie, carré, impulsion, puis modulation de fréquence |
-| banque 5 | tables f du filtre |
-| banque 6 | ondes : voyelles, scies douces, quinte, accord, orgue, cloches |
-| banque 7 | enveloppes, LFO, hauteurs, résonances |
+| `#C000-#FFFF` | l'écran |
 
 Les interruptions sont coupées et les ROM absentes : le moteur a toute la machine. ESC la rend en redémarrant le CPC.
 
@@ -102,10 +116,12 @@ Les interruptions sont coupées et les ROM absentes : le moteur a toute la machi
 - **Contre un modèle en Python** (`tools/modele.py`) : chaque onde calculée par le Z80 simulé est identique, point par point, et aucun point n'est sauté.
 - **Justesse** de toutes les notes de 21 à 108 : 10 centièmes de demi-ton d'écart au pire.
 - **Dans Caprice32, avec les ROM d'origine :** la vraie disquette, jouée au hasard, donne exactement les mêmes écritures dans la puce que le simulateur, à la microseconde près. Les touches du CPC et ESC y marchent aussi.
-- **Sur un vrai CPC 6128 :** la première version du moteur, avec des démos calculées d'avance ([essai n° 1](essai-1/README.md)). Puis le synthé joué au clavier MIDI ([essai n° 2](essai.md)).
+- **Les accords** ont leur propre modèle, écrit à part : mêmes registres, au même passage, sur des parties jouées au hasard.
+- **Sur un vrai CPC 6128 :** la première version du moteur, avec des démos calculées d'avance ([essai n° 1](essai-1/README.md)). Puis le synthé joué au clavier MIDI (essai n° 2). Les accords, l'éditeur et les banques attendent l'[essai n° 3](essai.md).
 
 ## Ses limites
 
-- Une seule note à la fois. Un accord doit être rangé dans la table d'ondes, avec des intervalles fixes.
+- Un son riche joue une seule note à la fois. Un accord doit être rangé dans la table d'ondes, avec des intervalles fixes.
+- Un son à accords joue trois notes, mais avec les carrés de la puce.
 - 16 niveaux de volume : un peu de grain, surtout sur les sons doux.
 - Rien au-dessus de 7,8 kHz, et de 3,9 kHz pour les notes graves.

@@ -155,4 +155,4 @@ Huit banques de seize sons, sur les touches f1 à f8. Les sons des banques 1 à 
 | 15 | Rave | 111 | vibrato |
 | 16 | Tambours | 112 | vibrato |
 
-*Page écrite par [tools/gen_docs.py](../tools/gen_docs.py), à partir des réglages des sons.*
+*Page écrite par [tools/gen_docs.py](../tools/gen_docs.py), à partir du programme.*

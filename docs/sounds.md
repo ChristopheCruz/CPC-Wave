@@ -155,4 +155,4 @@ Eight banks of sixteen sounds, on keys f1 to f8. The sounds of banks 1 to 6 play
 | 15 | Rave Stab | 111 | vibrato |
 | 16 | Tom-toms | 112 | vibrato |
 
-*Page written by [tools/gen_docs.py](../tools/gen_docs.py), from the settings of the sounds.*
+*Page written by [tools/gen_docs.py](../tools/gen_docs.py), from the program.*

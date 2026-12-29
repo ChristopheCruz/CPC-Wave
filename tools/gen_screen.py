@@ -4,7 +4,7 @@ Une vraie table d'ondes du synthé, vue en perspective : chaque crête est une d
 ses 32 images, de la première (au fond) à la dernière (devant).
 
     src/loader_inks.asm      sa palette
-    docs/img/chargement.png  un aperçu (docs/img/chargement-en.png... dans une autre langue)
+    docs/img/chargement-fr.png  un aperçu (-en, -es dans une autre langue)
 
     LANGUE=fr python tools/gen_screen.py       (gen_disque.py la compresse et la met sur la disquette)
 """
@@ -174,7 +174,7 @@ def main():
     """-> les 16 Ko de l'écran"""
     assert len(INKS) == 16
     img = draw()
-    write_png(os.path.join(ROOT, "docs", "img", "chargement%s.png" % ("" if X.LANGUE == "fr" else "-" + X.LANGUE)), img)
+    write_png(os.path.join(ROOT, "docs", "img", "chargement-%s.png" % X.LANGUE), img)
     with open(os.path.join(ROOT, "src", "loader_inks.asm"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write("; Fichier généré par tools/gen_screen.py - ne pas modifier à la main.\n"
                  "; Les 16 encres de l'image de chargement (couleurs du firmware), puis la bordure.\n"

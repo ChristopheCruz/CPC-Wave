@@ -23,6 +23,6 @@ Une vidéo prise au téléphone, près du haut-parleur, comparée au son que cal
 
 ## Ce que cet essai ne prouvait pas
 
-Rien n'écoutait au bout du fil STROBE : les impulsions partaient, mais personne n'a vérifié qu'elles arrivaient au Pro Micro. C'est l'objet de l'[essai n° 2](../essai.md).
+Rien n'écoutait au bout du fil STROBE : les impulsions partaient, mais personne n'a vérifié qu'elles arrivaient au Pro Micro. C'était l'objet de l'[essai n° 2](../essai.md#les-essais-précédents), réussi depuis.
 
 Les sources de cette version sont dans l'historique du dépôt, à l'étiquette `essai-1`.

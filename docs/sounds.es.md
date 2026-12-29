@@ -155,4 +155,4 @@ Ocho bancos de dieciséis sonidos, en las teclas f1 a f8. Los sonidos de los ban
 | 15 | Rave | 111 | vibrato |
 | 16 | Tambores | 112 | vibrato |
 
-*Página escrita por [tools/gen_docs.py](../tools/gen_docs.py), a partir de los ajustes de los sonidos.*
+*Página escrita por [tools/gen_docs.py](../tools/gen_docs.py), a partir del programa.*
