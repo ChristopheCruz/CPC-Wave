@@ -115,7 +115,7 @@ Les interruptions sont coupées et les ROM absentes : le moteur a toute la machi
 
 - **Contre un modèle en Python** (`tools/modele.py`) : chaque onde calculée par le Z80 simulé est identique, point par point, et aucun point n'est sauté.
 - **Justesse** de toutes les notes de 21 à 108 : 10 centièmes de demi-ton d'écart au pire.
-- **Dans Caprice32, avec les ROM d'origine :** la vraie disquette, jouée au hasard, donne exactement les mêmes écritures dans la puce que le simulateur, à la microseconde près. Les touches du CPC et ESC y marchent aussi.
+- **Dans Caprice32, avec les ROM d'origine :** les trois disquettes, jouées au hasard avec des sons riches et des accords, donnent exactement les mêmes écritures dans la puce que le simulateur, à la microseconde près. L'éditeur et l'enregistrement y marchent aussi : le son enregistré est toujours là après un redémarrage.
 - **Les accords** ont leur propre modèle, écrit à part : mêmes registres, au même passage, sur des parties jouées au hasard.
 - **Sur un vrai CPC 6128 :** la première version du moteur, avec des démos calculées d'avance ([essai n° 1](essai-1/README.md)). Puis le synthé joué au clavier MIDI (essai n° 2). Les accords, l'éditeur et les banques attendent l'[essai n° 3](essai.md).
 
