@@ -22,16 +22,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import banc  # noqa: E402
 import dessin as D  # noqa: E402
+import gen_donnees  # noqa: E402
 import gen_ecran as E  # noqa: E402
+import gen_fenetre as F  # noqa: E402
 import ondes as O  # noqa: E402
+import panneau as P  # noqa: E402
+import reglages as R  # noqa: E402
 import sons as S  # noqa: E402
+import textes as X  # noqa: E402
 
 MS = 1000
 
 
 def preparer(sons=None, lien=True):
     b = banc.Banc(sons=sons)
-    b.c.poke(E.ECRAN, D.memoire(D.page()))
+    b.c.poke(E.ECRAN, gen_donnees.ecran(sons))
     b.pm.branche = lien
     b.jouer(50 * MS)
     return b
@@ -60,9 +65,17 @@ def poser(m, a, octet):
         m[x - E.ECRAN] = octet
 
 
+def etat(b):
+    """Ce que les textes doivent dire, d'après la mémoire."""
+    v = {x: b.v(x) for x in ("son", "mode", "sel", "curseur", "place", "message", "modif")}
+    noms = [X.decoder(b.lire(F.SONS + 64 * i + S.LG, S.LG_NOM)) for i in range(128)]
+    return P.Etat(noms, bloc=b.lire(b.sym["S_" + S.CHAMPS[0].upper()], S.LG), nom=X.decoder(b.lire(b.sym["S_NOM"], S.LG_NOM)), page=b.v("ed_page"), **v)
+
+
 def attendu(b):
     """L'écran, d'après les listes de tirets et l'état affiché."""
-    m = bytearray(D.memoire(D.page(b.v("aff_son"))))
+    m = bytearray(D.memoire(D.page()))
+    P.ecrire(m, etat(b))
     for a, n in ((E.OLD_A, 24), (E.OLD_B, 24), (E.OLD_F, 24), (E.OLD_S, 48)):
         for x in mots(b, a, n):
             poser(m, x, 0xF0)
@@ -70,14 +83,15 @@ def attendu(b):
     for x in range(24):
         for k, encre in ((0, 0xFF), (1, 0x0F), (2, 0xF0)):       # LFO, enveloppe, volume : le dernier est dessus
             poser(m, trio[3 * x + 2 - k], encre)
-    n = b.v("aff_note")
-    if n:
+    for n in b.lire(b.sym["AFF_N"], 3):
+        if not n:
+            continue
         while n < 36:
             n += 12
         while n > 96:
             n -= 12
         a, m1, m2 = D_PIANO[n - 36]
-        for i in range(16):
+        for i in range(15):
             x = a + 80 * (i // 8) + 0x800 * (i % 8) - E.ECRAN
             m[x] ^= m1
             m[x + 1] ^= m2
@@ -94,8 +108,8 @@ D_PIANO = [(t[4 * i] | t[4 * i + 1] << 8, t[4 * i + 2], t[4 * i + 3]) for i in r
 
 def comparer(b):
     fin_de_ligne(b)
-    if b.v("liste_n"):
-        return False                                   # la liste est en train de changer
+    if b.v("sale", 4) or b.v("pa_et") or b.v("cmd") or b.v("aff_son") != b.v("son"):
+        return False                                   # les textes sont en train de changer
     vu, veut = b.c.peek(E.ECRAN, 0x4000), attendu(b)
     faux = [i for i in range(0x4000) if vu[i] != veut[i] and (i & 0x7FF) < 2000]
     assert not faux, ["#%04X : %02X au lieu de %02X" % (E.ECRAN + i, vu[i], veut[i]) for i in faux[:6]] + [len(faux)]
@@ -105,10 +119,13 @@ def comparer(b):
 def verifier(b):
     assert not b.erreurs, b.erreurs[:3]
     assert not b.cadence(), b.cadence()[:4]
+    assert not b.abime(), b.abime()[:4]
 
 
 def tenir_tout(b):
     """Une note assez longue pour que chaque cadre soit tracé en entier."""
+    while b.v("sale", 4) or b.v("pa_et"):
+        attendre(b, 20)
     b.pm.note(b.c.t, 60, 100)
     attendre(b, 1000)
     b.pm.relache(b.c.t)
@@ -255,56 +272,85 @@ def touches(lien):
     return "%d touches, vues en %.0f ms, %.0f au pire" % (len(r), sum(r) / len(r), max(r))
 
 
-def commandes():
-    """Les flèches (son, octave), ESPACE, deux touches à la fois, et les 16 sons au clavier du CPC."""
-    b = preparer(lien=False)
+TOUTES = {**{k: v[:2] for k, v in E.COMMANDES.items()}, **E.BASSES, **E.HAUTES, **{k: v for k, v in F.LETTRES.items()}, **F.CHIFFRES, **F.AUTRES}
 
-    def appui(*noms, duree=60):
-        b.c.keys = {8 * E.COMMANDES[n][0] + E.COMMANDES[n][1] if n in E.COMMANDES else 8 * TOUTES[n][0] + TOUTES[n][1] for n in noms}
-        attendre(b, duree)
 
-    def relacher():
+def appui(b, *noms, duree=60):
+    b.c.keys = {8 * TOUTES[n][0] + TOUTES[n][1] for n in noms}
+    attendre(b, duree)
+
+
+def frapper(b, *noms):
+    """Une touche après l'autre."""
+    for n in noms:
+        appui(b, n)
         b.c.keys = set()
         attendre(b, 60)
-    TOUTES = {**E.BASSES, **E.HAUTES}
-    appui("Q", duree=1000), relacher()                 # (que chaque cadre soit tracé en entier)
+
+
+def calme(b, limite=1500):
+    """Attend que les textes soient tous à jour, puis compare l'écran entier."""
+    for _ in range(limite // 20):
+        if comparer(b):
+            return
+        attendre(b, 20)
+    raise AssertionError("les textes changent encore")
+
+
+def commandes():
+    """La liste, les huit banques, l'octave, ESPACE, deux touches à la fois."""
+    b = preparer(lien=False)
+    attendre(b, 200), appui(b, "Q", duree=1000), appui(b)      # (que chaque cadre soit tracé en entier)
     vus = []
     for i in range(17):
-        appui("BAS")
-        relacher()
+        frapper(b, "BAS")
         vus.append(b.v("son"))
-        attendre(b, 60)
-        assert comparer(b) and b.v("aff_son") == vus[-1]
+        calme(b)
     assert vus == [(i + 1) % 16 for i in range(17)], vus
-    appui("HAUT"), relacher()
-    appui("HAUT"), relacher()
+    frapper(b, "HAUT", "HAUT")
     assert b.v("son") == 15
+    for i, touche in ((3, "F4"), (7, "F8"), (0, "TAB"), (1, "TAB"), (6, "F7"), (0, "F1")):
+        frapper(b, touche)
+        assert b.v("son") == 16 * i + 15, (touche, b.v("son"))
+        calme(b)
     notes = []
     for geste in ("GAUCHE", "GAUCHE", "GAUCHE", "DROITE", "DROITE", "DROITE", "DROITE", "DROITE"):
-        appui(geste), relacher()
-        appui("Z")
+        frapper(b, geste)
+        appui(b, "Z")
         notes.append(b.v("note"))
-        relacher()
+        appui(b)
     assert notes == [36, 24, 24, 36, 48, 60, 72, 72], notes
-    appui("GAUCHE"), relacher(), appui("GAUCHE"), relacher()
-    appui("Q"), appui("Q", "E")                        # la deuxième touche l'emporte ; relâcher la première ne coupe rien
+    frapper(b, "GAUCHE", "GAUCHE")
+    appui(b, "Q"), appui(b, "Q", "E")                  # la deuxième touche l'emporte ; relâcher la première ne coupe rien
     assert b.v("note") == 64 and b.v("porte")
-    appui("E")
+    appui(b, "E")
     assert b.v("porte")
-    appui("E", "ESPACE")
+    appui(b, "E", "ESPACE")
     assert not b.v("porte")
-    relacher()
-    comparer(b)
+    appui(b)
+    t, n = b.c.t, b.v("son")                           # une flèche tenue se répète
+    appui(b, "BAS", duree=1500)
+    pas = (b.v("son") - n) % 16
+    appui(b)
+    calme(b)
     verifier(b)
-    return "16 sons, octaves %s, ESPACE" % sorted(set(notes))
+    return "16 sons, 8 banques, octaves %s, ESPACE, %d pas en 1,5 s" % (sorted(set(notes)), pas)
 
 
 def quitter():
-    """ESC : la puce se tait, la mémoire redevient normale, le CPC redémarre."""
+    """ESC demande, une autre touche annule, un second ESC : la puce se tait, le CPC redémarre."""
     b = preparer()
+    tenir_tout(b)
     b.pm.note(b.c.t, 50, 127)
     attendre(b, 200)
-    b.c.keys = {8 * E.COMMANDES["ESC"][0] + E.COMMANDES["ESC"][1]}
+    frapper(b, "ESC")
+    calme(b)
+    assert b.v("mode") == P.QUITTER
+    frapper(b, "ESPACE")
+    calme(b)
+    assert b.v("mode") == P.JOUER
+    frapper(b, "ESC")
+    b.c.keys = {8 * TOUTES["ESC"][0] + TOUTES["ESC"][1]}
     t, c = b.c.t, b.c
     while c.m.pc != 0:
         c.step()
@@ -313,9 +359,83 @@ def quitter():
     return "%.0f ms, puce muette" % ((c.t - t) / MS)
 
 
+def bloc(b):
+    return b.lire(b.sym["S_" + S.CHAMPS[0].upper()], S.LG)
+
+
+def editeur(k):
+    """Des réglages au hasard : chaque touche fait ce que dit le modèle, l'écran le montre, le moteur suit."""
+    rng, b, n = random.Random(k), preparer(), 0
+    b.pm.reglage(b.c.t, 2, rng.randrange(16))
+    tenir_tout(b)
+    calme(b)
+    frapper(b, "RETURN")
+    assert b.v("mode") == P.REGLER
+    calme(b)
+    vus = set()
+    for i in range(70):
+        x = rng.random()
+        page, sel, avant = b.v("ed_page"), b.v("sel"), bloc(b)
+        if x < .12:
+            t = rng.choice(["TAB", "F1", "F2", "F3", "F4", "F5", "F6"])
+            frapper(b, t)
+            assert b.v("ed_page") == ((page + 1) % 7 if t == "TAB" else int(t[1]) - 1) and b.v("sel") == 1
+        elif x < .4:
+            t, m = rng.choice(["HAUT", "BAS"]), len(R.PAGES_RICHE[page])
+            frapper(b, t)
+            assert b.v("sel") == (sel - 1 + (1 if t == "BAS" else -1)) % m + 1
+        else:
+            nom, t = R.PAGES_RICHE[page][sel - 1], rng.choice(["GAUCHE", "DROITE", "DROITE"])
+            frapper(b, t)
+            if R.REGLAGES[nom]["f"] not in "MOK":
+                veut = R.modifier(nom, avant, 1 if t == "DROITE" else -1) if nom != "place" else avant
+                assert bloc(b) == veut, (nom, t, [(c, x, y, z) for c, x, y, z in zip(S.CHAMPS, avant, bloc(b), veut) if y != z])
+                vus.add(nom)
+        if rng.random() < .3:
+            b.pm.note(b.c.t, rng.randrange(36, 90), 100)
+        elif rng.random() < .5 and b.v("porte"):
+            b.pm.relache(b.c.t)
+        n += comparer(b)
+    calme(b)
+    b.pm.reglage(b.c.t, 2, 5)                          # un autre son : l'éditeur montre le nouveau
+    attendre(b, 40)
+    calme(b, 3000)
+    assert b.v("son") == 5 and bloc(b) == S.bloc(S.SONS[5]) and not b.v("modif")
+    frapper(b, "ESC")
+    calme(b)
+    assert b.v("mode") == P.JOUER
+    verifier(b)
+    return "%d réglages différents, %d images identiques, %d ondes" % (len(vus), n, len(b.ondes))
+
+
+def nommer():
+    """Écrire un nom, rétablir le son, choisir une place."""
+    b = preparer()
+    tenir_tout(b)
+    frapper(b, "RETURN", "F7", "RETURN")
+    assert b.v("mode") == P.ECRIRE
+    calme(b)
+    frapper(b, *"BELLE", "ESPACE", *"XZ", "DEL", "7", "GAUCHE", "8", "F3")
+    calme(b)
+    vu = X.decoder(b.lire(b.sym["S_NOM"], 10))
+    assert vu == "Belle x83 ", repr(vu)
+    frapper(b, "RETURN")
+    assert b.v("mode") == P.REGLER and b.v("modif")
+    calme(b)
+    frapper(b, "BAS", "DROITE", "DROITE")
+    assert b.v("place") == 2
+    calme(b)
+    frapper(b, "HAUT", "HAUT", "RETURN")               # (la dernière ligne : rétablir)
+    calme(b)
+    assert X.decoder(b.lire(b.sym["S_NOM"], 10)).strip() == S.SONS[0]["nom"] and not b.v("modif")
+    verifier(b)
+    return "nom écrit, son rétabli"
+
+
 ESSAIS = dict([("repos", repos)] + [("image %d" % k, lambda k=k: image(k)) for k in range(6)] + [("courbes %d" % k, lambda k=k: courbes(k)) for k in range(12)]
               + [("modulations", modulations), ("touches sans MIDI", lambda: touches(False)), ("touches avec MIDI", lambda: touches(True)),
-                 ("commandes", commandes), ("quitter", quitter)])
+                 ("commandes", commandes), ("quitter", quitter), ("nommer", nommer)]
+              + [("editeur %d" % k, lambda k=k: editeur(k)) for k in range(8)])
 
 
 def lancer(nom):

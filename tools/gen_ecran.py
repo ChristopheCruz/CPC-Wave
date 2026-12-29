@@ -1,11 +1,8 @@
-"""gen_ecran.py : l'écran et le clavier du CPC pendant que le moteur joue.
+"""gen_ecran.py : les courbes tracées pendant que le moteur joue, et leurs tables.
 
-Après chaque onde calculée, le moteur (tools/gen_moteur.py) donne une vingtaine
-de tranches de 64 µs à cette partie :
-
-    le clavier     trois lignes de touches (une fois sur deux si le MIDI est là)
-    modulations    une colonne : volume, enveloppe 2, LFO (l'autre fois)
-    une tâche      une touche du piano, la liste des sons, ou un morceau de courbe
+Après chaque onde calculée, le moteur (tools/gen_moteur.py) donne une trentaine
+de tranches de 64 µs à l'écran.  tools/gen_fenetre.py choisit quoi faire ; ici, les
+modulations (une colonne à la fois) et les morceaux de courbe.
 
 Une courbe = des tirets de 4 points sur 2 lignes, un par colonne.  L'adresse de
 chaque tiret affiché est gardée dans une liste : on l'efface, on trace le nouveau.
@@ -34,13 +31,13 @@ PAS = 0xAC                                    # nombre de points de l'onde - 1 -
 ANCIENS = 0xAD00                              # les tirets affichés
 OLD_A, OLD_B, OLD_F, OLD_S = ANCIENS, ANCIENS + 48, ANCIENS + 96, ANCIENS + 160
 OLD_M, PHOTO = 0xAE00, 0xAE90                 # modulations : 24 x 3 tirets ; copie de l'onde de sortie
-TR_OUI, TR_NOM, TR_NUM = 0xAF, 0xB0, 0xB1     # octets de la liste : vers la vidéo inverse, et retour
 PIANO = 0xB2                                  # 61 notes : adresse, deux masques
-TOUCHES = 0xB3                                # état des 9 lignes (#40), actions (#80), adresses de la liste (0)
+TOUCHES = 0xB3                                # état des 10 lignes (#40), dernières lues (#50), actions (#80)
 FIN = 0xB400
 
-# actions des touches : 1 à 127, une note ; puis
-SON_MOINS, SON_PLUS, OCTAVE_MOINS, OCTAVE_PLUS, SILENCE, QUITTER = range(0x80, 0x86)
+# actions des touches : 1 à 127, une note ; puis des commandes (tools/gen_fenetre.py), et f1 à f8
+HAUT, BAS, GAUCHE, DROITE, EFFACER, RETOUR, ECHAP, ESPACE, TAB = range(0x80, 0x89)
+F1 = 0x90
 TIRETS = 12                                   # colonnes tracées d'un coup
 
 
@@ -106,13 +103,6 @@ def anciens():
             OLD_S: liste(BASE_S, 48, HAUTEURS_S), OLD_M: liste(BASE_M, 24, HAUTEURS, 3), PHOTO: bytes([0xF0]) * 48}
 
 
-def traductions():
-    """Un octet de la liste : encre 0 -> jaune, le reste -> marine ; et le retour, en blanc et en cyan."""
-    oui = bytes(~(b | b << 4) & 0xF0 for b in range(256))
-    lit = [~b >> 4 & 15 for b in range(256)]
-    return {TR_OUI << 8: oui, TR_NOM << 8: bytes(x * 17 for x in lit), TR_NUM << 8: bytes(lit)}
-
-
 def table_piano():
     """Pour chaque note de 36 à 96 : la première ligne à colorier (deux rangées) et les
     masques des deux octets ; une touche allumée est cyan."""
@@ -134,16 +124,16 @@ BASSES = dict(Z=(8, 7), S=(7, 4), X=(7, 7), D=(7, 5), C=(7, 6), V=(6, 7), G=(6, 
               VIRGULE=(4, 7), L=(4, 4), POINT=(3, 7))
 HAUTES = dict(Q=(8, 3), DEUX=(8, 1), W=(7, 3), TROIS=(7, 1), E=(7, 2), R=(6, 2), CINQ=(6, 1), T=(6, 3), SIX=(6, 0), Y=(5, 3), SEPT=(5, 1),
               U=(5, 2), I=(4, 3), NEUF=(4, 1), O=(4, 2), ZERO=(4, 0), P=(3, 3))
-COMMANDES = dict(HAUT=(0, 0, SON_MOINS), BAS=(0, 2, SON_PLUS), GAUCHE=(1, 0, OCTAVE_MOINS), DROITE=(0, 1, OCTAVE_PLUS),
-                 ESPACE=(5, 7, SILENCE), ESC=(8, 2, QUITTER))
+COMMANDES = dict(HAUT=(0, 0, HAUT), BAS=(0, 2, BAS), GAUCHE=(1, 0, GAUCHE), DROITE=(0, 1, DROITE), DEL=(9, 7, EFFACER), CLR=(2, 0, EFFACER),
+                 RETURN=(2, 2, RETOUR), ENTER=(0, 6, RETOUR), ESC=(8, 2, ECHAP), ESPACE=(5, 7, ESPACE), TAB=(8, 4, TAB),
+                 F1=(1, 5, F1), F2=(1, 6, F1 + 1), F3=(0, 5, F1 + 2), F4=(2, 4, F1 + 3), F5=(1, 4, F1 + 4), F6=(0, 4, F1 + 5), F7=(1, 2, F1 + 6),
+                 F8=(1, 3, F1 + 7))
 DO_BAS, DO_HAUT = 48, 60
 
 
 def page_touches():
     m = bytearray(256)
-    for i in range(16):
-        m[2 * i:2 * i + 2] = adresse(0, D.LISTE + i).to_bytes(2, "little")
-    m[0x40:0x49] = b"\xff" * 9
+    m[0x40:0x4A] = b"\xff" * 10
     for do, rangee in ((DO_BAS, BASSES), (DO_HAUT, HAUTES)):
         for i, (l, b) in enumerate(rangee.values()):
             m[0x80 + 8 * l + b] = do + i
@@ -157,103 +147,12 @@ def zones():
     z = {T_OSC << 8: table_osc(), T_DIV << 8: table_div(), COURBES << 8: courbes_filtre(), PAS << 8: table_pas(), PIANO << 8: table_piano(),
          TOUCHES << 8: page_touches()}
     z.update(anciens())
-    z.update(traductions())
     occupe = sorted((a, a + len(d)) for a, d in z.items())
     assert all(b <= c for (_, b), (c, _) in zip(occupe, occupe[1:])) and occupe[-1][1] <= FIN
     return z
 
 
 # --- le programme (voir tools/tranches.py) ---------------------------------------------------
-ATTENTE = """
-        ld a,(lien_ok) : rrca : rrca : ld e,a : ld a,#F5 : in a,(#FF) : cpl : and e
-        .si nz                          ; BUSY à 0 : une note attend, elle passe d'abord
-          .saut m_echange
-        .fin
-"""
-
-CLAVIER = """
-        ld a,(ligne) : ld ixl,a : ld e,a                    ; trois lignes de touches
-        .appel m_touches
-        ld iyh,a : inc ixl : ld e,ixl
-        .appel m_touches
-        ld iyl,a : inc ixl : ld e,ixl
-        .appel m_touches
-        ld d,a
-        ld a,(ligne) : ld l,a : ld h,#%02X
-        add a,3 : cp #49
-        .court nc
-          ld a,#40
-        .fin
-        ld (ligne),a
-        ld a,iyh : xor (hl) : ld b,a : inc l : ld a,iyl : xor (hl) : or b : ld b,a : inc l : ld a,d : xor (hl) : or b
-        .si nz                          ; une touche a bougé
-          dec l : dec l : ld a,iyh : xor (hl)
-          .court z
-            inc l : ld a,iyl : xor (hl)
-          .fin
-          .court z
-            inc l : ld a,d : xor (hl)
-          .fin
-          ld b,a : neg : and b : ld b,a                       ; une seule à la fois
-          ld a,(hl) : xor b : ld (hl),a : and b : ld c,a      ; C = 0 : enfoncée
-          ld e,0 : ld a,b : and #AA
-          .court nz
-            inc e
-          .fin
-          ld a,b : and #CC
-          .court nz
-            set 1,e
-          .fin
-          ld a,b : and #F0
-          .court nz
-            set 2,e
-          .fin
-          ld a,l : add a,a : add a,a : add a,a : add a,e : or #80 : ld l,a : ld a,(hl)
-          ld b,a : or a
-          .si nz
-            ld a,b : rla
-            .si nc                      ; une note
-              ld a,c : or a : ld hl,touche
-              .si z
-                ld (hl),b : ld a,(octave) : add a,b : ld (note),a
-                ld a,25 : ld (velo),a : ld a,128 : ld (porte),a : ld a,1 : ld (neuve),a
-              .sinon
-                ld a,b : cp (hl)
-                .court z                ; (la dernière enfoncée)
-                  xor a : ld (hl),a : ld (porte),a
-                .fin
-              .fin
-            .sinon
-              ld a,c : or a
-              .si z                     ; une commande
-                ld a,b : cp #%02X
-                jp z,m_quitter
-                cp #%02X
-                .court z
-                  xor a : ld (porte),a : ld (touche),a
-                .fin
-                ld a,b : cp #%02X
-                .si c                   ; le son d'avant, le son d'après
-                  add a,a : dec a : ld hl,ctl+2 : add a,(hl) : and 15 : ld (hl),a
-                .fin
-                ld a,b : cp #%02X : ld a,(octave) : ld e,a
-                .court z
-                  sub 12 : ld e,a
-                .fin
-                ld a,b : cp #%02X : ld a,e
-                .court z
-                  add a,12
-                .fin
-                ld e,a : add a,24 : cp 49       ; de -24 à 24
-                .court c
-                  ld a,e : ld (octave),a
-                .fin
-              .fin
-            .fin
-          .fin
-        .fin
-""" % (TOUCHES, QUITTER, SILENCE, OCTAVE_MOINS, OCTAVE_MOINS, OCTAVE_PLUS)
-
 # Un tiret : son index dans la table est dans A, BC = le début de la colonne.
 TROUVE = "ld l,a : ld h,#%02X : ld a,(hl) : inc h : ld h,(hl) : ld l,a : add hl,bc : push hl" % T_DIV
 EFFACE = "pop hl : xor a : ld (hl),a : set 3,h : ld (hl),a\n"
@@ -277,28 +176,6 @@ MODULATIONS = """
         ld sp,#%04X
 """ % (TROUVE, TRACE % (0xFF, 0xFF), TROUVE, TRACE % (0x0F, 0x0F), TROUVE, TRACE % (0xF0, 0xF0), PILE)
 
-# La tâche de cette ligne : la dernière condition remplie l'emporte.
-CHOIX = """
-        ld de,m_j_suite
-        ld a,(lien_ok) : ld hl,aff_lien : cp (hl)
-        .court nz
-          ld de,m_j_lien
-        .fin
-        ld a,(son) : ld hl,aff_son : sub (hl) : inc hl : or (hl)
-        .court nz
-          ld de,m_j_liste
-        .fin
-        ld a,(porte) : or a : ld a,(v_note)
-        .court z
-          xor a
-        .fin
-        ld hl,aff_note : cp (hl)
-        .court nz
-          ld de,m_j_note
-        .fin
-        ex de,hl
-"""
-
 SUITE = """
         ld hl,(tache) : ld e,(hl) : inc hl : ld d,(hl) : inc hl : ld a,l : cp taches_fin&255
         .court z
@@ -306,78 +183,6 @@ SUITE = """
         .fin
         ld (tache),hl : ex de,hl
 """
-
-NOTE = """                              ; éteindre l'ancienne touche du piano, ou allumer la nouvelle
-        ex de,hl : ld b,a : ld a,(hl) : or a
-        .court z
-          ld a,b : ld (hl),a
-        .sinon
-          ld (hl),0
-        .fin
-""" + """
-        cp 36
-        .court c
-          add a,12
-        .fin
-""" * 3 + """
-        cp 97
-        .court nc
-          sub 12
-        .fin
-""" * 3 + """
-        sub 36 : add a,a : add a,a : ld l,a : ld h,#%02X
-        ld e,(hl) : inc l : ld d,(hl) : inc l : ld b,(hl) : inc l : ld c,(hl) : ex de,hl
-        ld ixl,2
-        .boucle
-""" % PIANO + """
-          ld a,(hl) : xor b : ld (hl),a : inc l : ld a,(hl) : xor c : ld (hl),a : dec l : ld a,h : add a,8 : ld h,a
-""" * 8 + """
-          ld de,#C050 : add hl,de : dec ixl
-        .jusqua z
-        .saut m_echange
-"""
-
-LISTE = """                             ; huit étapes : l'ancien son redevient normal, puis le nouveau s'allume
-        ld a,(liste_n) : or a
-        .court z
-          ld a,(son) : ld (liste_vers),a
-        .fin
-        ld a,(liste_n) : ld c,a : inc a : and 7 : ld (liste_n),a
-        ld a,(aff_son) : ld ix,#%02X%02X
-        bit 2,c
-        .court nz
-          ld a,(liste_vers) : ld ix,#%02X%02X
-        .fin
-        add a,a : ld l,a : ld h,#%02X : ld e,(hl) : inc l : ld d,(hl)
-        ld a,c : and 3 : rlca : rlca : rlca : rlca : add a,d : ld h,a : ld l,e
-        ld a,c : cp 7
-        .court z
-          ld a,(liste_vers) : ld (aff_son),a
-        .fin
-        ld iyl,2
-        .boucle
-          ld d,ixh
-""" % (TR_NUM, TR_NOM, TR_OUI, TR_OUI, TOUCHES) + """
-          ld e,(hl) : ld a,(de) : ld (hl),a : inc hl
-""" * D.LISTE_NOM + """
-          ld d,ixl
-""" + """
-          ld e,(hl) : ld a,(de) : ld (hl),a : inc hl
-""" * (D.LISTE_FIN - D.LISTE_NOM) + """
-          ld bc,#%04X : add hl,bc : dec iyl
-        .jusqua z
-        .saut m_echange
-""" % (0x800 - D.LISTE_FIN)
-
-LIEN = """                              ; le voyant MIDI
-        ld a,(lien_ok) : ld (aff_lien),a : or a
-        .court nz
-          ld a,#F0
-        .fin
-        ld hl,#%04X : ld (hl),a : inc l : ld (hl),a : set 3,h : ld (hl),a : dec l : ld (hl),a
-        ld h,#%02X : ld (hl),a : inc l : ld (hl),a : set 3,h : ld (hl),a : dec l : ld (hl),a
-        .saut m_echange
-""" % (adresse(D.VOYANT[0], D.VOYANT[1], 2), adresse(D.VOYANT[0], D.VOYANT[1], 4) >> 8)
 
 COPIE = """                             ; une copie de l'onde qui joue, ramenée à 48 points
         ld a,(m_debj) : ld h,a : ld l,0 : ld b,a : ld a,(m_fin) : sub b
@@ -401,7 +206,10 @@ TRACE_12 = """
 PAREIL = """
         .si z                           ; rien n'a changé : à la tâche d'après
           ld hl,tache : inc (hl) : inc (hl)
-""" + ATTENTE + """
+          ld a,(lien_ok) : rrca : rrca : ld e,a : ld a,#F5 : in a,(#FF) : cpl : and e
+          .si nz                        ; (sauf si une note attend)
+            .saut m_echange
+          .fin
           .saut m_j_suite
         .fin
 """
@@ -452,20 +260,19 @@ SORTIE_4 = ["m_j_s%d" % k for k in range(4)]
 ORDRE = SORTIE_4 + ["m_j_f0", "m_j_f1", "m_j_a0", "m_j_a1", "m_j_photo"] + SORTIE_4 + ["m_j_f0", "m_j_f1", "m_j_b0", "m_j_b1", "m_j_photo"]
 
 VARIABLES = """
-; --- l'écran et le clavier (tools/gen_ecran.py) -------------------------------------
+; --- l'écran et le clavier (tools/gen_ecran.py, tools/gen_fenetre.py) ------------------
 rang:     db 0
-ligne:    db #40                ; prochaines lignes de touches
 touche:   db 0                  ; la note tenue sur le clavier du CPC
 octave:   db 0
 mod_x:    db 0                  ; colonne des modulations
-aff_note: db 0                  ; ce qui est affiché : la touche du piano,
-aff_son:  db 0                  ;   le son en vidéo inverse,
-liste_n:  db 0                  ;   (étape du changement)
-liste_vers: db 0
-aff_lien: db 0                  ;   le voyant MIDI,
+cible_n:  db 0,0,0              ; les touches du piano à allumer,
+aff_n:    db 0,0,0              ;   celles qui le sont
+aff_lien: db 0                  ; le voyant MIDI affiché,
 aff_a:    dw 0                  ;   les images des oscillateurs,
 aff_b:    dw 0
 aff_f:    dw 0                  ;   la courbe du filtre
+ev_touche: dw 0                 ; accords : une touche du CPC (force, note),
+ev_tout:  db 0                  ;   ou tout relâcher
 tache:    dw taches
 taches:   dw %s
 taches_fin:
@@ -503,42 +310,33 @@ qu_puce: db 7,#3F, 8,0, 9,0, 10,0, #FF
 
 
 def ecran(c):
-    """Pose tout ceci dans le moteur (c : tranches.Tranches), à partir de m_ecran."""
+    """Pose les courbes dans le moteur (c : gen_moteur.Moteur).  m_j_suite : la courbe suivante, dans l'ordre."""
+    import gen_fenetre as F
+    c.points["m_fen"] = (F.P, None)
     c.controle("""
-        ld a,(etape) : or a
-        .si nz                          ; une note démarre : l'écran attendra
-          .saut m_echange
-        .fin
-    """ + ATTENTE + """
-        ld hl,rang : inc (hl) : ld a,(lien_ok) : and (hl)
-        .si z
-    """ + CLAVIER + """
-        .fin
-        ld a,(rang) : cpl : and 1 : ld hl,muet : or (hl)
-        .si z
-    """ + MODULATIONS + """
-        .fin
-    """ + ATTENTE + CHOIX)
-    c.instr("jp (hl)")
-    p = c.phase                               # (chaque saut par adresse mène à une phase connue)
-    c.point("m_j_suite")
+        ld bc,#7FC0 : out (c),c
+        .saut m_fen
+    """)
+    bas = c.l
+    F.fenetre(c, MODULATIONS)
+    c.l = bas
+    c.entree("m_j_suite", F.P)
     c.controle(SUITE)
     c.instr("jp (hl)")
-    q, bas = c.phase, c.l
+    q, bas = c.phase, c.l                     # (chaque saut par adresse mène à une phase connue)
     c.l = c.courbes
     courte, reste = TACHES["m_j_s0"].split(".saut")
+    n = len(c.retenues)
     c.controle(courte)                        # (pour savoir où mettre le tracé : juste après elle)
     c.points["m_trace"] = (c.phase + 3, None)
-    del c.l[:]
+    del c.l[:], c.retenues[n:]
     c.entree("m_trace", c.points["m_trace"][0])
     c.controle(TRACE_12)
     for nom, texte in TACHES.items():
+        c.l = c.haut if nom == "m_j_photo" else c.courbes
         c.entree(nom, q)
         c.controle(texte)
     c.l = bas
-    for nom, texte in ("m_j_note", NOTE), ("m_j_liste", LISTE), ("m_j_lien", LIEN):
-        c.entree(nom, p)
-        c.controle(texte)
     c.haut += QUITTE.split("\n")
 
 

@@ -32,6 +32,7 @@ son enveloppe, arrêtée à 0.  Le silence ne coûte donc aucun test.
     python tools/gen_moteur.py       (RASM=chemin de l'assembleur)
 """
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,8 +40,9 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import courbes as K  # noqa: E402
 import gen_ecran as E  # noqa: E402
+import gen_fenetre as F  # noqa: E402
 import tranches as T  # noqa: E402
-from sons import CHAMPS, LG  # noqa: E402
+from sons import CHAMPS, LG, LG_NOM  # noqa: E402
 
 SORTIE = os.path.join(ROOT, "src", "moteur.asm")
 
@@ -56,8 +58,8 @@ SQ, X, ATTAQUE, DECLIN, EXPO, LFO0, DIVERS, REPLI = 0x40, 0x41, 0x43, 0x44, 0x45
 INVERSE, COUPURE = 0x00, 0x80 # dans la page DIVERS
 RESON, RESON_G = 0x4E, 0x7E   # 16 résonances x 32 coupures -> la table d'amortissement ; _G : notes graves
 HAUT_DEMI, HAUT_PLEIN = 0x5000, 0x6210        # hauteurs : 16 octets par huitième de demi-ton
-SONS, NB_SONS = 0x9100, 16    # 64 octets par son
-HAUT, FIN_HAUT = 0x9500, 0xA400               # la partie haute du programme
+SONS, NB_SONS = F.SONS, 128   # 8 banques de 16 sons, 64 octets par son ; mémoire normale
+HAUT, FIN_HAUT = 0x9100, 0xA400               # la partie haute du programme
 COURBES, FIN_COURBES = E.FIN, 0xBF00          # le tracé des courbes ; la pile est au-dessus
 VARS = 0x1F00                 # les variables, après la partie basse
 
@@ -212,15 +214,21 @@ VEILLE = """
 def son_nouveau():
     return """
         ld a,(ctl+2) : and #%02X : ld hl,son : cp (hl)
-        .si nz                          ; un autre son
+        .si nz                          ; un autre son : le voici
           ld (hl),a
           ld h,a : ld l,0 : srl h : rr l : srl h : rr l
-          ld de,#%04X : add hl,de : ld de,s_%s
+          ld de,#%04X : add hl,de : ld de,s_%s : ld bc,#7FC0 : out (c),c
           %s
+          xor a : ld (modif),a : ld (edite),a : inc a : ld (maj),a
+          %s
+        .fin
+        ld a,(maj) : or a
+        .si nz                          ; ses réglages ont changé (tools/gen_fenetre.py en modifie aussi)
+          xor a : ld (maj),a
           ld a,(s_banque) : ld (m_bk+1),a
           ld a,(s_forme) : add a,#%02X
           ld (m_fo1+1),a : ld (m_fo2+1),a : ld (m_fo3+1),a : ld (m_fo4+1),a
-          ld a,(s_type) : ld (m_type),a
+          ld a,(s_type) : rrca : rrca : rrca : xor #FD : ld (m_type),a              ; ld a,iyh ou ld a,ixh
           ld a,(s_lfof) : add a,#%02X : ld (m_lfo+1),a
           .appel m_reglages
           ld a,(s_brp) : ld d,a : ld c,6
@@ -233,11 +241,19 @@ def son_nouveau():
           ld a,b : and #FE : add a,#40 : ld (m_fl2+1),a
           srl b : ld hl,(reson_p) : ld a,l : add a,b : ld l,a : ld a,(hl) : ld (m_flq+1),a
           ld a,(porte) : or a
-          .court nz                     ; une note est tenue : elle repart avec ce son
+          .si nz                        ; une note est tenue : elle suit
             ld a,1 : ld (neuve),a
+            ld a,(e1_et) : cp 2
+            .si z
+              ld hl,(s_dec) : ld a,l : ld (e1_vit),a : ld a,h : ld (e1_max),a
+            .fin
+            ld a,(e2_et) : cp 2
+            .si z
+              ld a,(s_dec2) : ld (e2_vit),a : ld a,(s_sus2) : ld (e2_cible),a : ld b,a : ld a,63 : sub b : ld (e2_ecart),a
+            .fin
           .fin
         .fin
-    """ % (NB_SONS - 1, SONS, CHAMPS[0], "\n".join(["ldi"] * LG), FORME0, LFO0, COUPURE, DIVERS)
+    """ % (NB_SONS - 1, SONS, CHAMPS[0], "\n".join(["ldi"] * (LG + LG_NOM)), BANQUE7, FORME0, LFO0, COUPURE, DIVERS)
 
 
 def note_neuve():
@@ -286,8 +302,8 @@ def note_neuve():
           ld a,(velo) : sub 16 : ld d,a : ld a,(s_cvel) : ld e,a
     """ + FOIS + """
           add a,c : ld hl,s_coupe : add a,(hl) : ld (coupe_n),a
-          ld a,(liee) : ld hl,s_legato : and (hl)
-          .si z                         ; les enveloppes repartent
+          ld a,(s_legato) : ld hl,edite : or (hl) : ld (hl),0 : ld hl,liee : and (hl)
+          .si z                         ; les enveloppes repartent (sauf si on règle le son)
             ld a,(e1_et) : or a : ld a,(e1_att)
             .court z
               ld a,64
@@ -535,14 +551,20 @@ def reglage_boucles():
 
 # --- le programme --------------------------------------------------------------------------
 class Moteur(T.Tranches):
-    def __init__(self, connues):
+    def __init__(self, connues, fenetre=()):
         super().__init__()
         self.connues = connues                # les retenues du passage précédent
-        self.bas, self.haut, self.courbes = self.l, [], []       # trois morceaux de mémoire
+        self.fenetre = fenetre                #   celles qui habitent la fenêtre #4000
+        self.bas, self.fen, self.haut, self.courbes = self.l, [], [], []       # quatre morceaux de mémoire
         self.phases = {}
 
     def patchs(self, liste, code):
-        return "ld a,#%02X\n" % code + "\n".join("ld (%s),a" % e for e in liste)
+        met = lambda l: "\n".join("ld (%s),a" % e for e in l)                 # noqa: E731
+        t = "ld a,#%02X\n" % code + met(e for e in liste if e not in self.fenetre)
+        dedans = [e for e in liste if e in self.fenetre]
+        if dedans:                            # (pour les atteindre : la mémoire normale)
+            t += "\nld bc,#7FC0 : out (c),c\n" + met(dedans) + "\n" + BANQUE7
+        return t
 
     def entree(self, nom, phase):
         """Commence un morceau à une phase donnée."""
@@ -564,10 +586,14 @@ class Moteur(T.Tranches):
         self.tranche(bit + ["ld a,c", "xor #5A", "ld e,a", "ld d,#%02X" % CRC, "ld a,(de)", "xor h", "ld e,a",
                             "ld a,(de)", "cp l"], ["jp nz,m_rate"])
         self.noyau(strobe=NON)                # l'accusé de réception
+        self.serrer(True)
         self.controle(RECU)
+        self.serrer(False)
         self.entree("m_rate", T.TRANCHE)
         self.noyau()
+        self.serrer(True)
         self.controle(RATE)
+        self.serrer(False)
         self.entree("m_rien", self.phases["m_rien"])
         self.controle(RIEN)
 
@@ -679,7 +705,9 @@ class Moteur(T.Tranches):
     def tout(self, ecran):
         self.poser_sous_puce()
         self.salve()
+        self.serrer(True)
         self.sous("m_reglages", 100, REGLAGES)
+        self.serrer(False)
         self.points["m_ctl"] = (P_CTL, None)
         self.points["m_echange"] = (0, None)
         self.points["m_ecran"] = (P_CTL, None)
@@ -687,8 +715,10 @@ class Moteur(T.Tranches):
         self.entree("m_ligne0", 0)            # (la suite commence sur une tranche paire)
         self.echange()
         self.entree("m_ctl", P_CTL)
+        self.serrer(True)                     # (peu souvent, ou peu à faire : le moins d'octets possible)
         for bloc in (VEILLE, son_nouveau(), note_neuve(), relache()):
             self.controle(bloc)
+        self.serrer(False)
         self._place(3)
         self.dire(["jp m_vie"])
         self.l = self.bas
@@ -728,6 +758,8 @@ note:     db 60
 velo:     db 24
 neuve:    db 0                  ; 1 : une note à lancer
 son:      db #FF
+maj:      db 0                  ; 1 : les réglages du son ont changé
+edite:    db 0                  ; 1 :   dans l'éditeur
 etape:    db 0                  ; 0 : suite ; 1 : première onde d'une note ; 2 : deuxième
 muet:     db 1                  ; 1 : l'onde qui joue est muette
 demi:     db 0                  ; 1 : note à mi-cadence
@@ -785,7 +817,7 @@ def variables_son():
     l = ["; le son en cours (tools/sons.py)"]
     for ch in CHAMPS:
         l.append("%-10s db 0" % ("s_%s:" % ch))
-    return "\n".join(l) + "\n"
+    return "\n".join(l) + "\ns_nom:     ds %d\n" % LG_NOM
 
 
 ENTETE = """; ============================================================================
@@ -826,13 +858,14 @@ mo_1:   ld a,l                  ;   et une onde muette
 
 
 def fabriquer(ecran=E.ecran):
-    connues = []
+    connues, dedans = [], set()
     while True:
-        c = Moteur(connues)
+        c = Moteur(connues, dedans)
         c.tout(ecran)
-        if len(c.retenues) == len(connues):
+        vues = set(re.findall(r"\bm_h\d+\b(?=:)", "\n".join(lignes(c.fen).split("\n")))) & set(c.retenues)
+        if len(c.retenues) == len(connues) and vues == dedans:
             return c
-        connues = list(c.retenues)
+        connues, dedans = list(c.retenues), vues
 
 
 def lignes(instrs):
@@ -842,11 +875,12 @@ def lignes(instrs):
 def ecrire(ecran=E.ecran):
     c = fabriquer(ecran)
     with open(SORTIE, "w", encoding="utf-8", newline="\n") as f:
-        f.write(ENTETE + lignes(T.noyau_rst()) + "\n        assert $ <= #%02X\n        ds #%02X-$\n" % (T.RST_PAIR, T.RST_PAIR)
+        f.write(ENTETE + F.equ() + lignes(T.noyau_rst()) + "\n        assert $ <= #%02X\n        ds #%02X-$\n" % (T.RST_PAIR, T.RST_PAIR)
                 + lignes(T.noyau_rst(False)) + "\n        assert $ <= #%02X\n        ds #%02X-$\n" % (T.RST_ATTENTE, T.RST_ATTENTE)
                 + lignes(T.ATTENTE) + "\n        ds #40-$\n"
                 + ENTREE % (PILE, LIEN, LIEN, LIEN) + "\n".join(c.bas) + "\nm_fin_bas:\n        assert $ <= #%04X\n        org #%04X\n" % (VARS, VARS)
-                + VARIABLES + E.VARIABLES + variables_son() + "        assert $ <= #%04X\n        org #%04X\nm_haut:\n" % (VARS + 0x100, HAUT)
+                + VARIABLES + E.VARIABLES + variables_son() + "        assert $ <= #%04X\n        org #%04X\n" % (VARS + 0x100, F.FENETRE)
+                + "\n".join(c.fen) + "\nm_fin_fen:\n        assert $ <= #%04X\n        org #%04X\nm_haut:\n" % (F.TEXTES, HAUT)
                 + "\n".join(c.haut) + "\nm_fin_haut:\n        assert $ <= #%04X\n        org #%04X\n" % (FIN_HAUT, COURBES)
                 + "\n".join(c.courbes) + "\nm_fin_courbes:\n        assert $ <= #%04X\n" % FIN_COURBES)
     return c
@@ -854,4 +888,5 @@ def ecrire(ecran=E.ecran):
 
 if __name__ == "__main__":
     c = ecrire()
-    print("OK : src/moteur.asm, %d lignes, %d retenues" % (len(c.bas) + len(c.haut), len(c.retenues)))
+    print("OK : src/moteur.asm, %d lignes, %d retenues, dont %d dans la fenêtre" % (
+        len(c.bas) + len(c.fen) + len(c.haut) + len(c.courbes), len(c.retenues), len(c.fenetre)))

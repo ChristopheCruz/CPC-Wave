@@ -35,6 +35,14 @@ def preparer(*sons, silence=20 * MS):
     return b
 
 
+def au_repos(b):
+    """La liaison est établie, les textes du départ sont écrits, plus rien ne joue."""
+    b.pm.reglage(b.c.t, 3, 127)
+    while b.v("sale", 4) or b.v("pa_et") or not b.v("muet") or not b.v("lien_ok"):
+        b.jouer(b.c.t + 2 * MS)
+    b.jouer(b.c.t + 5 * MS)
+
+
 # --- ce que la puce a reçu ----------------------------------------------------------------
 def verifier(b):
     """Le bon point, dans l'ordre.  -> nombre de passages de chaque sorte
@@ -43,6 +51,7 @@ def verifier(b):
     celle qui joue, pendant son dernier passage.  Quelques millisecondes, dans le même timbre : toléré, et compté."""
     assert not b.erreurs, b.erreurs[:4]
     assert not b.cadence(), b.cadence()[:5]
+    assert not b.abime(), b.abime()[:4]
     vue = {0: None, 128: None}
     debut = lambda r: r.t1 if r.etape == 1 else r.t2       # noqa: E731 (quand elle peut jouer)
     attente = sorted(b.ondes, key=debut)
@@ -129,6 +138,8 @@ def depart_de(b, r):
 def silence():
     """Rien à jouer : la puce reçoit un point constant, le CPC regarde BUSY sans cesse."""
     b, regards = preparer(), []
+    au_repos(b)
+    b.points.clear()
     b.c.ligne_busy = lambda t: regards.append(t) or b.pm.busy(t + 2)
     b.jouer(b.c.t + 200 * MS)
     assert not b.ondes and not b.cadence() and {v & 0x10 for _, _, v in b.points} == {0x10}
@@ -139,20 +150,21 @@ def silence():
 
 def retard():
     """Le temps entre la demande du Pro Micro et le premier point de la note, à cinq instants."""
-    r, code = [], banc.assembler()
+    r, b = [], preparer({})
     for n in (36, 48, 60, 72, 90):
         d = []
-        for k in range(5):
-            b = banc.Banc(code, sons=[FRANCHE])
-            b.jouer((20 + k * .433 + n * .013) * MS)
-            t = b.c.t + 37
+        for k in range(8):
+            au_repos(b)
+            b.jouer(b.c.t + (k * .433 + n * .013) * MS)
+            t, deja = b.c.t + 37, len(premieres(b))
             b.pm.note(t, n, 100)
             b.jouer(t + 40 * MS)
-            verifier(b)
-            p = premieres(b)
+            b.pm.relache(b.c.t)
+            p = premieres(b)[deja:]
             assert len(p) == 1
             d.append((depart_de(b, p[0]) - t) / MS)
         r.append((n, sum(d) / len(d), max(d)))
+    verifier(b)
     assert max(x for _, _, x in r) < 17, r
     return "depuis le silence : " + ", ".join("note %d %.1f ms (%.1f au pire)" % x for x in r)
 

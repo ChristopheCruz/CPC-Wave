@@ -360,6 +360,12 @@ class Tranches:
             self.poser(["ex af,af'"])
             self.t += 1
 
+    def serrer(self, oui):
+        """Peu d'octets (tous les noyaux appelés, attentes courtes ; il faut une pile), ou peu de temps."""
+        if oui and self.appels != 2 and (APPELE < self.phase <= TRANCHE or APPELE_P < self.phase):
+            self.passe()                      # (l'heure du noyau appelé est passée : encore un en ligne)
+        self.appels, self.tasse = (2, True) if oui else (0, False)
+
     def passe(self, libre=False):
         """Attend et pose le prochain noyau."""
         libre = libre and not (self.appels == 2 or self.appels and 0 < self.phase <= TRANCHE)

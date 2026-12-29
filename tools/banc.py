@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cpcsim  # noqa: E402
 import gen_donnees as D  # noqa: E402
+import gen_fenetre as F  # noqa: E402
 import gen_moteur as G  # noqa: E402
 import modele as M  # noqa: E402
 import tranches as T  # noqa: E402
@@ -102,8 +103,9 @@ class Banc:
         """cpc : un CPC où tout est déjà en place, arrêté au début du moteur (test_disque.py)."""
         self.code, self.sym = code or assembler()
         self.c = c = cpc or cpcsim.CPC(self.code, self.sym, load=0x8)
+        self.zones = D.zones(sons)
         if cpc is None:
-            for (b, a), data in D.zones(sons).items():
+            for (b, a), data in self.zones.items():
                 c.bank_poke(b, a, data) if b else c.poke(a, data)
             for r, v in PUCE:
                 c.ay[r] = v
@@ -111,16 +113,19 @@ class Banc:
         c.pro_micro = lambda z: self.pm.impulsion(z.t + 3)
         c.ligne_busy = lambda t: self.pm.busy(t + 2)
         c.firmware = False
-        c.strict = [(0, 0x2000), (G.HAUT, G.FIN_HAUT), (G.COURBES, G.FIN_COURBES)]
+        c.strict = [(0, 0x2000), (F.FENETRE, F.TEXTES), (G.HAUT, G.FIN_HAUT), (G.COURBES, G.FIN_COURBES)]
         self.points, self.puce, self.ondes, self.erreurs = [], [], [], []
         c.on_ay = self._ay
         self.controler = controler
         c.m.pc = self.sym["MOTEUR"]
         self.arrets = {self.sym["M_RAW0"]: self._avant, self.sym["M_ONDE1"]: self._apres, self.sym["M_DEP1"]: self._depart}
 
+    def lire(self, a, n=1):
+        """n octets de la mémoire normale, quelle que soit la banque dans la fenêtre."""
+        return self.c.bank_peek(1, a, n) if 0x4000 <= a < 0x8000 else self.c.peek(a, n)
+
     def v(self, nom, n=1):
-        a = self.sym[nom.upper()]
-        return self.c.mem[a] if n == 1 else self.c.mem[a] | self.c.mem[a + 1] << 8
+        return int.from_bytes(self.lire(self.sym[nom.upper()], n), "little")
 
     def _ay(self, t, reg, val):
         if reg == 9:
@@ -185,6 +190,11 @@ class Banc:
             if f:
                 f()
             pas()
+
+    def abime(self):
+        """Les banques 4 à 7 ne changent jamais.  -> ce que le programme y a écrit par erreur"""
+        return ["banque %d, #%04X" % (b, a + i) for (b, a), data in self.zones.items() if b
+                for vu in [self.c.bank_peek(b, a, len(data))] if vu != data for i in range(len(data)) if vu[i] != data[i]]
 
     def cadence(self):
         """Un point toutes les 64 µs ?  -> liste des écarts anormaux"""

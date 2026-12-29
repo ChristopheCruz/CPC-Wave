@@ -27,12 +27,12 @@ from ondes import ACCORD, CLOCHE, DEUX, FM, ORGUE, RACINE, SCIE, SCIES, SCIES_IN
 BANQUE_4, BANQUE_6 = 0xC4, 0xC6
 DROITE, DOUCE, SATURE, REPLIE = 0, 1, 2, 3            # saturations (pages de table)
 FAIBLE, MOYEN, FORT = 0, 1, 2                        # gain de sortie
-BAS, BANDE = 0xFD, 0xDD                              # sortie du filtre
+BAS, BANDE = 0, 1                                    # sortie du filtre : passe-bas, passe-bande
 
 CHAMPS = """banque apage abase amax bpage bbase bmax bsuit boct derive phase phlfo forme type q gain
 coupe cenv clfo cmol cvel csuivi plfo penv pmol psuivi vib vibmol trem att dec sus rel att2 dec2 sus2 rel2
 lfov lfof lforet fondu vamp vol sub suboct bruit brp brd transp gliss legato""".split()
-LG = len(CHAMPS)
+LG, LG_NOM = len(CHAMPS), 10                          # puis son nom ; 64 octets en tout
 
 DEFAUT = dict(banque=BANQUE_4, a=(0, 0, 0), b=(0, 0, 0), bsuit=0, boct=0, derive=0, phase=0, phlfo=0, forme=DROITE, type=BAS, q=2,
               gain=FORT, coupure=27, c_env=0, c_lfo=0, c_mol=0, c_vel=0, suivi=0, p_lfo=0, p_env=0, p_mol=0, p_suivi=0, vib=0, vibmol=0, trem=0,

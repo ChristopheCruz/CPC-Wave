@@ -9,10 +9,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import courbes as K  # noqa: E402
+import dessin as D  # noqa: E402
 import gen_ecran as E  # noqa: E402
+import gen_fenetre as F  # noqa: E402
 import gen_moteur as G  # noqa: E402
 import ondes as O  # noqa: E402
+import panneau as P  # noqa: E402
 import sons as S  # noqa: E402
+import textes as X  # noqa: E402
 
 
 def sorties():
@@ -50,18 +54,32 @@ def banque7():
 
 
 def sons(liste):
-    """64 octets par son."""
-    assert len(liste) <= G.NB_SONS and S.LG <= 64
-    return b"".join(S.bloc(liste[i % len(liste)]).ljust(64, b"\0") for i in range(G.NB_SONS))
+    """64 octets par son : ses réglages, son nom."""
+    assert len(liste) == G.NB_SONS and S.LG + S.LG_NOM <= 64
+    return b"".join((S.bloc(s) + X.coder(s["nom"], S.LG_NOM)).ljust(64, b"\0") for s in liste)
+
+
+def toute(liste=None):
+    """Les 128 sons (liste : d'autres, pour les essais ; elle se répète)."""
+    liste = liste or S.SONS
+    return [liste[i % len(liste)] for i in range(G.NB_SONS)]
+
+
+def ecran(liste=None):
+    """Les 16 Ko de l'écran au départ : les textes y sont déjà."""
+    m = bytearray(D.memoire(D.page()))
+    P.ecrire(m, P.depart(toute(liste)))
+    return bytes(m)
 
 
 def zones(liste=None):
     """liste : d'autres sons, pour les essais."""
-    liste = liste or S.SONS
+    liste = toute(liste)
     z = {(0, G.SORTIE0 << 8): sorties(), (0, G.FORME0 << 8): formes(), (0, G.CRC << 8): K.table_crc(), (0, G.SONS): sons(liste),
          (0, G.Q0 << 8): b"".join(O.table_q(i) for i in range(O.NQ)),
          (5, 0x4000): b"".join(b"".join(O.table_f(i)) for i in range(O.NF)), (7, 0x4000): banque7()}
-    z.update({(0, a): d for a, d in E.zones().items()})
+    z.update({(0, a): d for a, d in list(E.zones().items()) + list(F.zones().items())})
+    z[0, F.AFFICHE] = P.affiche(P.depart(liste))
     for b, images in O.banques().items():
         z[b, 0x4000] = b"".join(O.octets(i) for i in images)
     return z
