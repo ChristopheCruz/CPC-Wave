@@ -86,7 +86,7 @@ def tables():
     divers = dict(SEGMENTS=table_segments(), ACTIONS=b"".join(X.coder(x, 12) for x in X.ACTIONS))
     debut = TAMPON - sum(len(x) for x in d.values())
     r = {}
-    for a, groupe, fin in (debut, d, TAMPON), (PAGE_L << 8, page, PAGE_L + 1 << 8), (DIVERS, divers, DIVERS | 0xEF):
+    for a, groupe, fin in (debut, d, TAMPON), (PAGE_L << 8, page, PAGE_L + 1 << 8), (DIVERS, divers, DIVERS & 0xFF00 | E.MELANGE):
         for nom, x in groupe.items():
             r[nom] = a, x
             a += len(x)
@@ -133,7 +133,8 @@ ATTENTE = """
 """
 
 # Les lignes 0, 1, 2 et 8 à chaque passage : les flèches, RETURN, f1 à f8, ESC et TAB ; une frappe brève est vue même
-# pendant une note grave.  Des lignes 3 à 7, une à chaque passage, deux sans le MIDI.  (6 NOP entre deux lectures : pas plus !)
+# pendant une note grave.  Des lignes 3 à 7, une à chaque passage ; deux sans le MIDI, ou quand l'onde est longue.
+# (6 NOP entre deux lectures : pas plus !)
 CLAVIER = """
         ld a,(rebond) : ld b,a : ld a,(muet) : neg : and b : ld (rebond),a
         .si nz                          ; (au silence, dix millisecondes après chaque touche : un rebond ne compte pas)
@@ -151,7 +152,7 @@ CLAVIER = """
         .appel m_touches
         ld (#%(LU)04X+4),a : ld (#%(LU)04X+5),a
         ld a,(m_tx+1) : ld ixl,a : ld ixh,a : ld b,a
-        ld a,(lien_ok) : or a
+        ld a,(m_fe+1) : cp 256-64 : sbc a,a : cpl : ld hl,lien_ok : and (hl)
         .si z
           ld a,b : add a,2 : cp #48
           .court nc
@@ -250,9 +251,9 @@ CLAVIER = """
                   .fin
                 .fin
               .sinon                    ; un son à accords : chaque touche compte
-                ld a,c : or a : ld d,25
+                ld a,c : or a : ld d,32+25
                 .court nz
-                  ld d,0
+                  ld d,64
                 .fin
                 ld (ev_touche),de
               .fin
@@ -418,8 +419,14 @@ AUTRE_SON = """
           inc a
         .fin
         ld hl,aff_poly : cp (hl)
-        .si nz                          ; les titres des cadres changent
+        .si nz                          ; les titres des cadres changent, et ce qu'on y dessine
           ld (hl),a : ld hl,sale+2 : ld a,(hl) : or #%(CADRES_SAC)02X : ld (hl),a : inc hl : ld (hl),7
+          ld a,(aff_poly) : or a : ld hl,taches : ld a,taches_fin&255
+          .court nz
+            ld hl,vo_taches : ld a,vo_fin&255
+          .fin
+          ld (tache),hl : ld (tache_d),hl : ld (tache_f),a : ld a,#FF : ld (vo_n),a : ld (vo_m),a
+          inc a : ld h,a : ld l,a : ld (aff_a),hl : ld (aff_b),hl : ld (aff_f),hl
         .fin
         .saut m_echange
 """

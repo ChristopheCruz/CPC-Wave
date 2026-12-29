@@ -20,6 +20,13 @@ Unités
     vol        dB à enlever, pour que tous les sons se valent
     gliss      millisecondes par demi-ton, quand deux notes se chevauchent
     legato     1 : dans ce cas les enveloppes ne repartent pas (pour les sons qui tiennent)
+
+Les sons à accords (accords=1) jouent trois notes avec les seuls carrés de la puce :
+voir tools/gen_accords.py.  Leurs réglages propres occupent des places libres (ALIAS) :
+    motif      quatre pas répétés (tools/reglages.py, MOTIFS) ; motif_hz : tours par seconde
+    saut       la note part à tant de demi-tons de sa hauteur et la rejoint en saut_ms
+    desac      les voix 1 et 3 s'écartent de tant de seizièmes de demi-ton
+    souffle    bruit de l'attaque, pendant brd : 1 avec la note, 2 à sa place
 """
 import courbes as K
 from ondes import ACCORD, CLOCHE, DEUX, FM, ORGUE, RACINE, SCIE, SCIES, SCIES_INV, TROIS
@@ -48,9 +55,33 @@ def quantite(x):
     return int(round(x * 2 * 32 / 63))
 
 
+DEFAUT_ACCORDS = dict(motif=0, motif_hz=12.5, saut=0, saut_ms=60, desac=1, souffle=0, brp=8, brd=20, amp=(2, 3000, 6, 120), lfo=5.4, lfo_forme="sinus",
+                      lforet=0, fondu=0, vib=0, vibmol=.4, trem=0, transp=0, vamp=20, vol=0)
+ALIAS = dict(motif="abase", motifv="amax", saut="bbase", sautv="bmax", desac="phase", souffle="bruit")
+
+
+def bloc_accords(son):
+    """Les LG octets d'un son à accords : sa banque vaut 0."""
+    s = dict(DEFAUT_ACCORDS, **{k: v for k, v in son.items() if k not in ("nom", "accords")})
+    assert set(s) == set(DEFAUT_ACCORDS), set(s) - set(DEFAUT_ACCORDS)
+    at, de, su, re = s["amp"]
+    r = dict.fromkeys(CHAMPS, 0)
+    r.update({ALIAS["motif"]: s["motif"], ALIAS["motifv"]: K.vitesse(1000 / s["motif_hz"]), ALIAS["saut"]: s["saut"], ALIAS["sautv"]: K.vitesse(s["saut_ms"]),
+              ALIAS["desac"]: s["desac"], ALIAS["souffle"]: s["souffle"]})
+    r.update(att=K.vitesse(at), dec=K.vitesse(de), sus=min(63, int(round(su / K.PAS_DB))), rel=K.vitesse(re), brp=s["brp"], brd=K.vitesse(s["brd"]),
+             lfov=K.vitesse(1000 / s["lfo"]), lfof=K.LFO.index(s["lfo_forme"]), lforet=s["lforet"], fondu=K.vitesse(s["fondu"] or 1),
+             vib=int(round(s["vib"] * 63)), vibmol=int(round(s["vibmol"] * 63)), trem=int(round(s["trem"] / K.PAS_DB / 2)), transp=s["transp"],
+             vamp=s["vamp"], vol=int(round(s["vol"] / K.PAS_DB)))
+    assert 0 <= s["motif"] < 8 and abs(s["saut"]) <= 24 and 0 <= s["desac"] <= 15 and 0 <= s["souffle"] <= 2 and 0 <= s["brp"] <= 31
+    assert 0 <= r["vamp"] <= 63 and 0 <= r["vib"] <= 63 and 0 <= r["vibmol"] <= 63 and 0 <= r["trem"] <= 16 and abs(s["transp"]) <= 24
+    return bytes(r[c] & 255 for c in CHAMPS)
+
+
 def bloc(son):
     """Les LG octets d'un son."""
-    s = dict(DEFAUT, **{k: v for k, v in son.items() if k not in ("nom", "aide")})
+    if son.get("accords"):
+        return bloc_accords(son)
+    s = dict(DEFAUT, **{k: v for k, v in son.items() if k not in ("nom", "aide", "accords")})
     assert set(s) == set(DEFAUT), set(s) - set(DEFAUT)
     r = dict(banque=s["banque"], bsuit=s["bsuit"], boct=s["boct"], phase=int(s["phase"] * 256) & 255,
              phlfo=int(round(s["phlfo"] * 256 * 32 / 63)), forme=s["forme"], type=s["type"], q=s["q"], gain=s["gain"])

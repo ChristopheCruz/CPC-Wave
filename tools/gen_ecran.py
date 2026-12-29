@@ -18,6 +18,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import dessin as D  # noqa: E402
+import gen_accords as A  # noqa: E402
 import ondes as O  # noqa: E402
 import sons as S  # noqa: E402
 
@@ -50,6 +51,7 @@ BASE_A, BASE_B = adresse(D.GAUCHE, D.R_OSC), adresse(D.DROITE, D.R_OSC)
 BASE_F, BASE_M = adresse(D.GAUCHE, D.R_FILTRE), adresse(D.DROITE, D.R_FILTRE)
 BASE_S = adresse(D.SORTIE, D.R_SORTIE)
 HAUTEURS, HAUTEURS_S = 13, 17                 # positions d'un tiret, de bas en haut
+MELANGE = 0xE0                                # dans T_DIV : 16 positions
 
 
 def tiret(p, n):
@@ -76,6 +78,8 @@ def table_div():
         t[16 + p] = tiret(p, HAUTEURS)
     for i in range(17):
         t[32 + i] = tiret(HAUTEURS - 1 - int(round(i / 16 * (HAUTEURS - 1))), HAUTEURS)
+    for p in range(16):                       # le mélange des trois voix d'un accord (tools/gen_accords.py)
+        t[MELANGE + p] = tiret(int(round(p / 15 * (HAUTEURS_S - 1))), HAUTEURS_S)
     return deux_pages(t)
 
 
@@ -178,9 +182,9 @@ MODULATIONS = """
 """ % (TROUVE, TRACE % (0xFF, 0xFF), TROUVE, TRACE % (0x0F, 0x0F), TROUVE, TRACE % (0xF0, 0xF0), PILE)
 
 SUITE = """
-        ld hl,(tache) : ld e,(hl) : inc hl : ld d,(hl) : inc hl : ld a,l : cp taches_fin&255
+        ld hl,(tache) : ld e,(hl) : inc hl : ld d,(hl) : inc hl : ld a,(tache_f) : cp l
         .court z
-          ld hl,taches
+          ld hl,(tache_d)
         .fin
         ld (tache),hl : ex de,hl
 """
@@ -275,6 +279,8 @@ aff_f:    dw 0                  ;   la courbe du filtre
 ev_touche: dw 0                 ; accords : une touche du CPC (force, note),
 ev_tout:  db 0                  ;   ou tout relâcher
 tache:    dw taches
+tache_d:  dw taches             ; la liste des courbes : son début, sa fin
+tache_f:  db taches_fin&255
 taches:   dw %s
 taches_fin:
           assert taches>>8 == taches_fin>>8
@@ -339,6 +345,7 @@ def ecran(c):
         c.l = c.haut if nom == "m_j_photo" else c.courbes
         c.entree(nom, q)
         c.controle(texte)
+    A.dessins(c, sys.modules[__name__], q)
     c.l = bas
     with open(os.path.join(os.path.dirname(HERE), "src", "disque.asm"), encoding="utf-8") as f:
         disque = "DQ_PERSO  equ #%04X\nDQ_LG     equ %d\nDQ_TAMPON equ #%04X\nDQ_GRAINE equ #%02X\nDQ_TITRE  equ %d\n" % (

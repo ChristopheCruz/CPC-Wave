@@ -22,6 +22,9 @@ Le filtre calcule alors un point pendant que la puce en joue un, donc la note
 part dès le premier point.  Au-dessus du ré 3, la deuxième onde prend le relais à
 pleine cadence, au même endroit du cycle.
 
+Les sons à accords n'ont ni table d'ondes ni filtre : après le contrôle, le
+programme part dans tools/gen_accords.py au lieu de calculer une onde.
+
 Le noyau suit une liste chaînée, dans l'autre jeu de registres :
     HL' = page LIEN + numéro du point ; LIEN[i] = numéro du point suivant ;
           l'onde est dans la page d'après (ONDE) ; C' = #80
@@ -39,6 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import courbes as K  # noqa: E402
+import gen_accords as A  # noqa: E402
 import gen_ecran as E  # noqa: E402
 import gen_fenetre as F  # noqa: E402
 import tranches as T  # noqa: E402
@@ -64,6 +68,8 @@ COURBES, FIN_COURBES = E.FIN, 0xBF00          # le tracé des courbes ; la pile 
 VARS = 0x1F00                 # les variables, après la partie basse
 
 NON = "ld b,#E6"              # le noyau écrit aussi sur le port imprimante : STROBE
+# un coup de plus après chaque échange, si c'est un son à accords : « donne-moi chaque touche »
+ENCORE = "&m_fr%d ld b,#F6"    # (#E6 pendant les accords)
 LIT_BUSY = ["ld a,#F5", "in a,(#FF)", "ld e,a"]
 P_CTL = 100                   # phase où commence le contrôle
 
@@ -134,14 +140,28 @@ def image(o):
 BANQUE7 = "ld bc,#7FC7 : out (c),c"
 
 RECU = """                              ; un message juste : C = octet 1, H = octet 2
-        ld a,1 : ld (lien_ok),a
-        dec a : ld (echecs),a
         ld a,c : ld b,h : add a,a
         .si c                           ; un réglage (molette, volume, programme...)
           ld a,c : and 15 : ld l,a : ld h,ctl/256 : ld (hl),b
           %s
           .appel m_reglages
-        .sinon                          ; une note : 0nnnnnnn pttvvvvv
+        .sinon                          ; une note : 0nnnnnnn gttvvvvv
+          ld a,(poly) : or a
+          .si nz                        ; son à accords : chaque touche compte
+            ld hl,(ev_dit) : ld (ev_dit),bc : or a : sbc hl,bc
+            .si nz                      ; (la même deux fois : l'accusé de réception s'est perdu)
+              ld a,b : and 31 : or 32 : bit 7,b
+              .court z
+                ld a,64
+              .fin
+              ld d,a : ld e,c : ld (ev_midi),de : ld (po_lu),a
+              ld a,(carte) : cp 3
+              .si c                     ; (l'ancien Pro Micro ne dit que la dernière note : une seule voix)
+                ld a,d : and 32 : ld hl,ev_tout : or (hl) : ld (hl),a
+              .fin
+            .fin
+            .saut m_ctl
+          .fin
           ld a,b : and #60 : ld hl,coup : ld e,(hl) : ld (hl),a
           xor e : ld e,a                ; change à chaque note enfoncée, mais ne compte que
           ld a,(note) : xor c : or e : ld e,a       ;   jusqu'à quatre : une autre hauteur est neuve aussi
@@ -178,7 +198,7 @@ RATE = """                              ; contrôle faux : on réessaiera à la 
 REGLAGES = """
         ld a,(ctl+8) : or a
         .court nz                       ; le Pro Micro vient d'arriver : aucune note tenue,
-          xor a : ld (ctl+8),a : ld (porte),a : dec a : ld (coup),a       ; la prochaine sera neuve
+          ld (carte),a : ld (ev_tout),a : xor a : ld (ctl+8),a : ld (porte),a : dec a : ld (coup),a       ; la prochaine sera neuve
         .fin
         ld a,(ctl+1) : srl a : ld (mol),a : ld d,a       ; molette de modulation
         ld a,(s_vibmol) : ld e,a
@@ -220,18 +240,21 @@ def son_nouveau():
           ld h,a : ld l,0 : srl h : rr l : srl h : rr l
           ld de,#%04X : add hl,de : ld de,s_%s : ld bc,#7FC0 : out (c),c
           %s
-          xor a : ld (modif),a : ld (edite),a : inc a : ld (maj),a
+          xor a : ld (modif),a : ld (edite),a : ld h,a : ld l,a : inc a : ld (maj),a
+          ld (m_sx),hl : ld (m_sy),hl   ; (le filtre repart de zéro : celui d'avant pouvait être bien plus fermé)
           %s
         .fin
         ld a,(maj) : or a
         .si nz                          ; ses réglages ont changé (tools/gen_fenetre.py en modifie aussi)
           xor a : ld (maj),a
-          ld a,(s_banque) : ld (m_bk+1),a
+          ld a,(s_lfof) : add a,#%02X : ld (m_lfo+1),a
+          .appel m_reglages
+        ld a,(s_banque) : or a
+        .si nz
+          ld (m_bk+1),a
           ld a,(s_forme) : add a,#%02X
           ld (m_fo1+1),a : ld (m_fo2+1),a : ld (m_fo3+1),a : ld (m_fo4+1),a
           ld a,(s_type) : rrca : rrca : rrca : xor #FD : ld (m_type),a              ; ld a,iyh ou ld a,ixh
-          ld a,(s_lfof) : add a,#%02X : ld (m_lfo+1),a
-          .appel m_reglages
           ld a,(s_brp) : ld d,a : ld c,6
           .appel m_ay
           ld a,(s_abase) : srl a : ld hl,s_apage : add a,(hl) : ld (m_fa1+1),a      ; au silence rien ne se calcule :
@@ -254,7 +277,10 @@ def son_nouveau():
             .fin
           .fin
         .fin
-    """ % (NB_SONS - 1, SONS, CHAMPS[0], "\n".join(["ldi"] * (LG + LG_NOM)), BANQUE7, FORME0, LFO0, COUPURE, DIVERS)
+        .fin
+        ld a,(s_banque) : or a
+        .saut_si z m_poly               ; un son à accords : la suite est dans tools/gen_accords.py
+    """ % (NB_SONS - 1, SONS, CHAMPS[0], "\n".join(["ldi"] * (LG + LG_NOM)), BANQUE7, LFO0, FORME0, COUPURE, DIVERS)
 
 
 def note_neuve():
@@ -400,7 +426,13 @@ def enveloppes():
         ld (e2_ph),hl : ld l,h : ld h,#%02X : ld d,(hl) : ld a,(e2_ecart) : ld e,a
     """ % EXPO + FOIS + """
         ld hl,e2_cible : add a,(hl) : add a,(hl) : srl a : ld (e2),a
-    """ + pas("s_lfov") + """
+        .appel m_lfos
+    """
+
+
+def lfo():
+    """Le LFO et son fondu, pour les deux sortes de sons.  C = logT"""
+    return pas("s_lfov") + """
         ld hl,(l_ph) : add hl,de : ld (l_ph),hl
         ld l,h : &m_lfo ld h,#%02X : ld a,(hl) : ld (tmp),a
     """ % LFO0 + pas("s_fondu") + """
@@ -586,7 +618,8 @@ class Moteur(T.Tranches):
         self.tranche(bit + ["dec d"], LIT_BUSY + ["jp nz,m_bits"], strobe=NON)
         self.tranche(bit + ["ld a,c", "xor #5A", "ld e,a", "ld d,#%02X" % CRC, "ld a,(de)", "xor h", "ld e,a",
                             "ld a,(de)", "cp l"], ["jp nz,m_rate"])
-        self.noyau(strobe=NON)                # l'accusé de réception
+        self.tranche(["ld a,1", "ld (lien_ok),a", "dec a", "ld (echecs),a"], strobe=NON)      # l'accusé de réception
+        self.noyau(strobe=ENCORE % 2)
         self.serrer(True)
         self.controle(RECU)
         self.serrer(False)
@@ -596,6 +629,8 @@ class Moteur(T.Tranches):
         self.controle(RATE)
         self.serrer(False)
         self.entree("m_rien", self.phases["m_rien"])
+        self.vers_debut()
+        self.noyau(strobe=ENCORE % 1)
         self.controle(RIEN)
 
     def oscillateurs(self):
@@ -708,6 +743,7 @@ class Moteur(T.Tranches):
         self.salve()
         self.serrer(True)
         self.sous("m_reglages", 100, REGLAGES)
+        self.sous("m_lfos", 40, lfo())
         self.serrer(False)
         self.points["m_ctl"] = (P_CTL, None)
         self.points["m_echange"] = (0, None)
@@ -717,7 +753,7 @@ class Moteur(T.Tranches):
         self.echange()
         self.entree("m_ctl", P_CTL)
         self.serrer(True)                     # (peu souvent, ou peu à faire : le moins d'octets possible)
-        for bloc in (VEILLE, son_nouveau(), note_neuve(), relache()):
+        for bloc in (VEILLE, son_nouveau(), A.SORTIR % A.valeurs(sys.modules[__name__]), note_neuve(), relache()):
             self.controle(bloc)
         self.serrer(False)
         self._place(3)
@@ -741,6 +777,7 @@ class Moteur(T.Tranches):
         self.appels = False
         self.alarmes()
         self.depart()
+        A.accords(self, sys.modules[__name__])
         self.entree("m_ecran", P_CTL)
         ecran(self)
 
@@ -845,6 +882,8 @@ mo_1:   ld a,l                  ;   et une onde muette
         ld (hl),0
         ld a,127
         ld (m_fin),a
+        xor a                   ; (après un enregistrement, la puce est à refaire)
+        ld (poly),a
         exx
         ld hl,#%02X00
         ld bc,#F680
@@ -880,7 +919,7 @@ def ecrire(ecran=E.ecran):
                 + lignes(T.noyau_rst(False)) + "\n        assert $ <= #%02X\n        ds #%02X-$\n" % (T.RST_ATTENTE, T.RST_ATTENTE)
                 + lignes(T.ATTENTE) + "\n        ds #40-$\n"
                 + ENTREE % (PILE, LIEN, LIEN, LIEN) + "\n".join(c.bas) + "\nm_fin_bas:\n        assert $ <= #%04X\n        org #%04X\n" % (VARS, VARS)
-                + VARIABLES + E.VARIABLES + variables_son() + "        assert $ <= #%04X\n        org #%04X\n" % (VARS + 0x100, F.FENETRE)
+                + VARIABLES + A.VARIABLES + E.VARIABLES + variables_son() + "        assert $ <= #%04X\n        org #%04X\n" % (VARS + 0x100, F.FENETRE)
                 + "\n".join(c.fen) + "\nm_fin_fen:\n        assert $ <= #%04X\n        org #%04X\nm_haut:\n" % (F.TEXTES, HAUT)
                 + "\n".join(c.haut) + "\nm_fin_haut:\n        assert $ <= #%04X\n        org #%04X\n" % (FIN_HAUT, COURBES)
                 + "\n".join(c.courbes) + "\nm_fin_courbes:\n        assert $ <= #%04X\n" % FIN_COURBES)

@@ -1,5 +1,5 @@
 /* ============================================================================
-   CPC-MIDI v2.0 - le Pro Micro entre le module MIDI (6N138) et le CPC
+   CPC-MIDI v3.0 - le Pro Micro entre le module MIDI (6N138) et le CPC
    (licence MIT)
 
    Un seul programme, deux façons de parler au CPC.  Il choisit tout seul :
@@ -8,6 +8,8 @@
    - CPC-SERUM : le CPC demande chaque bit par une impulsion sur STROBE, sans
      arrêter le son.  Seize impulsions régulières font passer dans ce mode ;
      sans impulsion pendant 0,6 s, retour au premier.
+     Un son riche n'a qu'une voix : on dit la dernière note.  Pour un son à
+     accords, on dit chaque touche ; c'est le CPC qui annonce le genre du son.
 
    Carte à choisir dans l'IDE Arduino : « Arduino Leonardo »
    (Pro Micro 5 V / 16 MHz, puce ATmega32U4).
@@ -27,7 +29,7 @@
      « c » donne les compteurs.
    ========================================================================= */
 
-const byte VERSION_PM = 2;              // annoncée à CPC-SERUM
+const byte VERSION_PM = 3;              // annoncée à CPC-SERUM
 
 // Rythme d'envoi, réglé sur le récepteur de MIDITEST v1.1.  Après le dernier
 // octet reçu, le CPC attend 0,45 ms, traite (moins de 1 ms), puis écoute sans
@@ -45,6 +47,7 @@ const byte REVEIL = 0x80;
 const byte SERIE  = 12;
 
 struct Message { byte statut, d1, d2; };       // (avant la première fonction)
+struct Touche { byte note, etat; };
 
 unsigned long recus = 0, envoyes = 0, regroupes = 0, perdus = 0;
 unsigned long horloge = 0, timecode = 0;
@@ -108,13 +111,16 @@ void eteindre() {
 //   1re impulsion     bas : un message suit ; haut : rien à dire
 //   24 impulsions     le message, bit de poids fort d'abord
 //   la dernière       le CPC accuse réception ; sinon le message est redonné
+//   une de plus       le CPC joue un son à accords (aucune : un son riche)
 // Trois octets :
-//   0nnnnnnn  gttvvvvv  contrôle    note n, enfoncée ou non (g), vélocité v ;
-//                                   t change à chaque note jouée
+//   0nnnnnnn  gttvvvvv  contrôle    note n, enfoncée ou non (g), vélocité v
 //   1kkkkkkk  valeur    contrôle    réglage k
-// On ne donne que le dernier état : rien ne s'accumule, même en jouant très vite.
+// Son riche, une seule voix : on ne donne que le dernier état ; rien ne s'accumule,
+// même en jouant très vite.  Le compteur t change à chaque note jouée.
+// Son à accords : chaque touche, enfoncée ou relâchée, dans l'ordre ; t change à
+// chaque message.
 enum { MOLETTE, MODULATION, PROGRAMME, VOLUME, COUPURE, RESONANCE, ATTAQUE, RELACHE, CARTE, REGLAGES };
-const byte RIEN = 0xFF, NOTE = 0xFE, FIN_NOTE = 0xFD;       // ce que dit le message (ou un réglage)
+const byte NOTE = 0xFE, FIN_NOTE = 0xFD, TOUCHE = 0xFC;     // ce que dit le message (ou un réglage)
 
 #define LIGNE_HAUTE() (PORTD |= _BV(PD3))
 #define LIGNE_BASSE() (PORTD &= ~_BV(PD3))
@@ -126,10 +132,21 @@ volatile unsigned int derniere = 0;     // instant de la dernière impulsion
 volatile byte rang = 0;                 // 0 : au repos ; 1 à 24 : bit suivant ; 25 : l'accusé
 volatile byte pret[3];                  // le message qui attend, s'il y en a un
 volatile bool aDonner = false, donne = false;
+const byte EN_COURS = 0xFF;
+volatile byte enPlus = EN_COURS;        // les impulsions venues après la fin de l'échange
+volatile bool accords = false;          // le CPC joue un son à accords
+volatile byte attendre = 0;             // un autre son : les échanges à laisser finir pour savoir son genre
 volatile unsigned long impulsions = 0;
 bool enSynthe = false;                  // la ligne BUSY est à nous
-byte sujet = RIEN;                      // ce que dit le message prêt
+byte sujet = 0;                         // ce que dit le message prêt
 unsigned long donnes = 0, redonnes = 0, vue = 0;
+
+inline void conclure() {                // plus rien depuis 0,24 ms : l'échange est fini
+  if (enPlus == EN_COURS) return;
+  if (enPlus < 2) accords = enPlus;     // (davantage : le CPC lisait à l'aveugle)
+  if (attendre) attendre--;
+  enPlus = EN_COURS;
+}
 
 ISR(INT1_vect) {
   static byte a, b, c;                  // les bits qui restent à donner
@@ -137,13 +154,14 @@ ISR(INT1_vect) {
   derniere = t;
   impulsions++;
   if (!synthe) {                        // seize impulsions à 64 µs : CPC-SERUM est là
-    if (ecart >= 10 && ecart <= 40) { if (++suite == 16) synthe = true; }
+    if (ecart >= 10 && ecart <= 40) { if (++suite == 16) { synthe = true; enPlus = 2; } }
     else suite = 0;
     return;
   }
-  if (ecart > SILENCE) rang = 0;
+  if (ecart > SILENCE) { rang = 0; conclure(); }
   if (rang == 0) {
-    if (!aDonner) { LIGNE_HAUTE(); return; }
+    if (enPlus != EN_COURS) { if (enPlus < 2) enPlus++; return; }
+    if (!aDonner) { LIGNE_HAUTE(); enPlus = 0; return; }
     LIGNE_BASSE();
     a = pret[0]; b = pret[1]; c = pret[2];
     rang = 1;
@@ -158,13 +176,11 @@ ISR(INT1_vect) {
     rang = 0;
     aDonner = false;
     donne = true;
+    enPlus = 0;
+    if (pret[0] == (0x80 | PROGRAMME)) attendre = 2;    // celui-ci, puis un échange à vide
   }
 }
 
-// L'état de la voix : la dernière note jouée.  La relâcher arrête le son, même
-// si d'autres touches restent enfoncées (elles ne reviennent pas).
-byte note = 60, velocite = 0, declic = 0;
-bool noteADire = false, finADire = false, pedale = false, tenue = false;
 byte reglages[REGLAGES] = { 128, 0, 0, 127, 64, 64, 64, 64, VERSION_PM };
 unsigned int reglagesADire = 0;         // un bit par réglage
 
@@ -174,9 +190,68 @@ void regler(byte k, byte v) {
   reglagesADire |= 1 << k;
 }
 
+// Un son riche : la dernière note jouée.  La relâcher arrête le son, même si
+// d'autres touches restent enfoncées (elles ne reviennent pas).
+byte note = 60, velocite = 0;
+byte compteur = 0;                      // celui du dernier message de note reçu par le CPC
+bool noteADire = false, finADire = false, pedale = false, tenue = false;
+
+// Un son à accords : les touches qui restent à dire.  La file se remplit aussi
+// pendant un son riche ; chaque note dite la vide de ce qui précède.  Si le genre
+// du son change, rien n'est oublié.
+const byte TOUCHES = 64;
+Touche touches[TOUCHES];
+byte premiere = 0, combien = 0;
+byte couvertes = 0;                     // combien le message prêt en dit
+byte retenues[16], aLacher[16];         // un bit par note : relâchée mais tenue par la pédale ; à relâcher
+byte dernieres[4];                      // les dernières notes enfoncées
+
+inline byte bitDe(byte n) { return 1 << (n & 7); }
+
+void toutLacher() {                     // le CPC relâche tout quand la carte s'annonce
+  combien = couvertes = 0;
+  memset(aLacher, 0, sizeof aLacher);
+  memset(retenues, 0, sizeof retenues);
+  reglagesADire |= _BV(CARTE);
+}
+
+void pousser(byte n, byte etat) {
+  if (combien == TOUCHES) {             // 64 touches en retard : on repart de zéro
+    if (accords) toutLacher();
+    combien = couvertes = 0;
+  }
+  Touche &t = touches[(premiere + combien) % TOUCHES];
+  t.note = n;
+  t.etat = etat;
+  combien++;
+}
+
+void enfoncer(byte n, byte force) {
+  retenues[n >> 3] &= ~bitDe(n);
+  aLacher[n >> 3] &= ~bitDe(n);
+  for (byte i = 3; i; i--) dernieres[i] = dernieres[i - 1];
+  dernieres[0] = n;
+  pousser(n, 0x80 | force);
+}
+
 void lacher() {
   tenue = false;
   finADire = true;
+}
+
+void leverPedale() {
+  for (byte i = 0; i < 4; i++) {        // les dernières notes d'abord : ce sont elles qui sonnent
+    byte n = dernieres[i];
+    if (retenues[n >> 3] & bitDe(n)) {
+      retenues[n >> 3] &= ~bitDe(n);
+      pousser(n, 0);
+    }
+  }
+  for (byte i = 0; i < 16; i++) {       // les autres quand il n'y aura rien de plus pressé
+    if (accords) aLacher[i] |= retenues[i];
+    retenues[i] = 0;
+  }
+  if (tenue) lacher();
 }
 
 void jouer(byte statut, byte d1, byte d2) {
@@ -186,26 +261,30 @@ void jouer(byte statut, byte d1, byte d2) {
     case 0x90:
       note = d1;
       velocite = d2 >> 2;
-      declic = (declic + 1) & 3;
       noteADire = true;
       finADire = tenue = false;
+      enfoncer(d1, velocite);
       break;
     case 0x80:
-      if (d1 != note) break;
-      if (pedale) tenue = true;
-      else lacher();
+      if (pedale) {
+        retenues[d1 >> 3] |= bitDe(d1);
+        if (d1 == note) tenue = true;
+      } else {
+        pousser(d1, 0);
+        if (d1 == note) lacher();
+      }
       break;
     case 0xB0:
       switch (d1) {
         case 1:  regler(MODULATION, d2); break;
         case 7:  regler(VOLUME, d2); break;
-        case 64: pedale = d2 >= 64; if (!pedale && tenue) lacher(); break;
+        case 64: pedale = d2 >= 64; if (!pedale) leverPedale(); break;
         case 71: regler(RESONANCE, d2); break;
         case 72: regler(RELACHE, d2); break;
         case 73: regler(ATTAQUE, d2); break;
         case 74: regler(COUPURE, d2); break;
         case 120:                                       // tout couper
-        case 123: pedale = false; lacher(); break;
+        case 123: pedale = false; lacher(); toutLacher(); break;
       }
       break;
     case 0xC0: regler(PROGRAMME, d1); break;
@@ -223,33 +302,47 @@ byte controle(byte a, byte b) {         // CRC-8 (0x07) ; 00 00 00 et FF FF FF s
 }
 
 void preparer() {                       // le message le plus pressé
-  byte a, b, s;
-  if (reglagesADire & _BV(CARTE)) s = CARTE;            // « me voici » : le CPC oublie la note d'avant
-  else if (noteADire) s = NOTE;
-  else if (finADire) s = FIN_NOTE;
+  byte a, b, s, suivant = (compteur + 1) & 3;
+  bool genre = accords;
+  if (genre && !combien) {              // après les touches, une de celles que la pédale tenait
+    for (byte i = 0; i < 16; i++) if (aLacher[i]) {
+      byte n = i << 3;
+      while (!(aLacher[i] & bitDe(n))) n++;
+      aLacher[i] &= ~bitDe(n);
+      pousser(n, 0);
+      break;
+    }
+  }
+  if (reglagesADire & _BV(CARTE)) s = CARTE;            // « me voici » : le CPC oublie les notes d'avant
+  else if (attendre) return;                            // à accords ou non ? on le saura bientôt
+  else if (reglagesADire & _BV(PROGRAMME)) s = PROGRAMME;     // avant les notes : elles sont pour ce son-là
+  else if (genre && combien) s = TOUCHE;
+  else if (!genre && noteADire) s = NOTE;
+  else if (!genre && finADire) s = FIN_NOTE;
   else if (reglagesADire) for (s = 0; !(reglagesADire >> s & 1); s++) ;
   else return;
-  if (s >= FIN_NOTE) {
-    a = note;
-    b = (s == NOTE ? 0x80 : 0) | declic << 5 | velocite;
-  } else {
-    a = 0x80 | s;
-    b = reglages[s];
+  switch (s) {
+    case TOUCHE:   a = touches[premiere].note; b = touches[premiere].etat | suivant << 5; break;
+    case NOTE:     a = note; b = 0x80 | suivant << 5 | velocite; break;
+    case FIN_NOTE: a = note; b = compteur << 5 | velocite; break;
+    default:       a = 0x80 | s; b = reglages[s];
   }
   if (aDonner && a == pret[0] && b == pret[1]) return;
   byte c = controle(a, b);
   noInterrupts();
-  if (rang == 0 && !donne) {            // (sinon le CPC lit le précédent : au tour suivant)
+  if (rang == 0 && !donne && genre == accords) {        // (sinon le CPC lit le précédent : au tour suivant)
     pret[0] = a; pret[1] = b; pret[2] = c;
     sujet = s;
+    couvertes = s == TOUCHE ? 1 : s >= FIN_NOTE ? combien : 0;
     aDonner = true;
   }
   interrupts();
 }
 
 void appeler() {                        // une note attend : BUSY descend, le CPC vient
+  if (accords ? !combien : !noteADire) return;
   noInterrupts();                       // (pas juste après une impulsion : il lit la réponse)
-  if (rang == 0 && aDonner && sujet == NOTE && TCNT1 - derniere > 15) LIGNE_BASSE();
+  if (rang == 0 && (aDonner || attendre) && TCNT1 - derniere > 15) LIGNE_BASSE();
   interrupts();
 }
 
@@ -258,12 +351,20 @@ void messageDonne() {                   // le CPC a accusé réception
   donnes++;
   allumerTX();
   byte a = pret[0], b = pret[1];
-  if (sujet == NOTE) {
-    if ((b >> 5 & 3) == declic) noteADire = false;
+  if (a & 0x80) {
+    if (reglages[a & 0x7F] == b) reglagesADire &= ~(1 << (a & 0x7F));
+    return;
+  }
+  compteur = b >> 5 & 3;
+  premiere = (premiere + couvertes) % TOUCHES;          // (0 si tout a été relâché entre-temps)
+  combien -= couvertes;
+  couvertes = 0;
+  if (sujet == TOUCHE) {
+    if (!combien) noteADire = finADire = false;         // tout est dit
   } else if (sujet == FIN_NOTE) {
     finADire = false;
-  } else if (reglages[a & 0x7F] == b) {
-    reglagesADire &= ~(1 << (a & 0x7F));
+  } else if (a == note && (b & 31) == velocite) {       // (sinon une autre note est arrivée depuis)
+    noteADire = false;
   }
 }
 
@@ -274,9 +375,13 @@ void entrerSynthe() {
   DDRD |= _BV(PD3);
   nb = 0;
   noteADire = finADire = tenue = pedale = false;
+  toutLacher();
   reglagesADire = _BV(CARTE) | _BV(MOLETTE) | _BV(MODULATION);
-  aDonner = donne = false;
-  rang = 0;
+  noInterrupts();
+  aDonner = donne = accords = false;
+  attendre = rang = 0;
+  enPlus = 2;                           // (l'appel du CPC continue peut-être)
+  interrupts();
   vue = millis();
   enSynthe = true;
 }
@@ -297,10 +402,13 @@ void donner() {
   noInterrupts();
   unsigned int ecart = TCNT1 - derniere;
   unsigned long n = impulsions;
-  if (rang && ecart > SILENCE + 15) {   // échange abandonné : le message attend encore
-    rang = 0;
-    redonnes++;
-    LIGNE_HAUTE();
+  if (ecart > SILENCE + 15) {
+    if (rang) {                         // échange abandonné : le message attend encore
+      rang = 0;
+      redonnes++;
+      LIGNE_HAUTE();
+    }
+    conclure();
   }
   interrupts();
   if (n != avant) { avant = n; vue = millis(); }
@@ -344,7 +452,7 @@ void compteurs() {
   noInterrupts();
   unsigned long n = impulsions;
   interrupts();
-  Serial.print(enSynthe ? F("CPC-SERUM : ") : F("MIDITEST ; STROBE : "));
+  Serial.print(!enSynthe ? F("MIDITEST ; STROBE : ") : accords ? F("CPC-SERUM, accords : ") : F("CPC-SERUM : "));
   Serial.print(n);
   Serial.print(F(" impulsions, "));
   Serial.print(donnes);

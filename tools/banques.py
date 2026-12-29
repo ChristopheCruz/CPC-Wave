@@ -211,13 +211,34 @@ VOIX_FX = [
         lfo_forme="descend", lforet=1, vol=2.25, amp=(1, 9000, 1, 60), sub=9, bruit=8, brp=5, brd=40),
 ]
 
+# Trois notes à la fois : des carrés, que l'enveloppe, le bruit et le motif transforment
+ACCORDS = [
+    son("Trio", "Trio", "Trío", accords=1, vol=10.5),
+    son("Harmonium", "Harmonium", "Armonio", accords=1, desac=2, vol=11.25, amp=(1, 12000, 0, 30), trem=2, lfo=6.3, vib=.05, vamp=8),
+    son("Piano puce", "Chip Piano", "Piano chip", accords=1, vol=9, amp=(1, 1300, 40, 130), souffle=1, brp=1, brd=6, vamp=28),
+    son("Virginale", "Virginal", "Virginal", accords=1, motif=1, motif_hz=25, vol=11.25, amp=(1, 900, 45, 80), vamp=10),
+    son("Quatuor", "Quartet", "Cuarteto", accords=1, desac=2, vol=10.5, amp=(180, 10000, 3, 500), vib=.09, lfo=5.2, fondu=300),
+    son("Velours", "Velvet", "Terciopelo", accords=1, desac=2, vol=9, amp=(700, 12000, 2, 1400), trem=5, lfo=.6, lfo_forme="triangle"),
+    son("Fanfare", "Fanfare", "Fanfarria", accords=1, saut=-2, saut_ms=90, vol=9, amp=(35, 1200, 7, 110), vib=.05, fondu=600, vamp=26),
+    son("Bandonéon", "Bandoneon", "Bandoneón", accords=1, desac=4, vol=9, amp=(30, 9000, 1, 80), trem=2.5, lfo=7.0),
+    son("Lyre", "Lyre", "Lira", accords=1, vol=7.5, amp=(1, 1500, 48, 700), vamp=30),
+    son("Manège", "Carousel", "Carrusel", accords=1, transp=24, vol=10.5, amp=(1, 1100, 48, 900), souffle=1, brp=0, brd=4, vamp=24),
+    son("Galop", "Gallop", "Galope", accords=1, motif=1, motif_hz=6.0, vol=9.75, amp=(1, 1500, 9, 120)),
+    son("Médiéval", "Medieval", "Medieval", accords=1, motif=3, motif_hz=12.5, vol=11.25, amp=(1, 2500, 9, 150)),
+    son("Arp mineur", "Minor Arp", "Arp menor", accords=1, motif=4, motif_hz=12.5, vol=11.25, amp=(1, 3000, 8, 150)),
+    son("Arp majeur", "Major Arp", "Arp mayor", accords=1, motif=5, motif_hz=12.5, vol=11.25, amp=(1, 3000, 8, 150)),
+    son("Rave", "Rave Stab", "Rave", accords=1, desac=3, saut=12, saut_ms=45, souffle=1, brp=4, brd=25, vol=11.25, amp=(1, 330, 30, 160), vamp=14),
+    son("Tambours", "Tom-toms", "Tambores", accords=1, transp=-12, saut=20, saut_ms=160, souffle=2, brp=12, brd=18, vol=9, amp=(1, 320, 48, 200), vamp=30),
+]
+
 # Une place libre : un son simple, bon point de départ pour l'éditeur
 LIBRE = son("Libre", "Empty", "Libre", SCIES_2, derive=.6, q=4, coupure=18, c_env=6, c_vel=3, c_mol=4, suivi=.5, vibmol=.4, lfo=5.0, amp=(3, 4000, 8, 150),
             env2=(1, 400, 14, 150))
 
 RICHES = [SONS, BASSES, SOLOS, NAPPES, CLAVIERS, VOIX_FX]                    # les banques à tables d'ondes
-BANQUES = RICHES + [SONS, [LIBRE] * 16]
+BANQUES = RICHES + [ACCORDS, [LIBRE] * 16]
 assert all(len(b) == 16 for b in BANQUES)
+assert len({s["nom"] for b in BANQUES[:7] for s in b}) == 112, "un nom sert deux fois"
 
 
 def tous():

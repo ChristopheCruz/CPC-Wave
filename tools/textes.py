@@ -172,6 +172,7 @@ GAINS = [t("bas", "low", "bajo"), t("moyen", "mid", "medio"), t("fort", "high", 
 OCTAVES = ["0", "+1"]
 SOUS_OCTAVES = ["0", "-1"]
 MOTIFS = [t("non", "off", "no"), "8", "8 8", "5 8", t("mineu", "minor", "menor"), t("majeu", "major", "mayor"), "8 -8", t("trill", "trill", "trino")]
+SOUFFLES = [NON, t("avec", "with", "con"), t("seul", "only", "solo")]
 RIEN = "-"
 
 # --- la page du son : des actions (12 lettres) et des messages (13) ------------------------------------------
@@ -217,7 +218,7 @@ if __name__ == "__main__":
         l.octets()
     for n, x in REGLAGES.items():
         coder(x, 7)
-    for l in (FAMILLES, FORMES, TYPES, LFO, GAINS, OCTAVES, SOUS_OCTAVES, MOTIFS, [NON, OUI, RIEN]):
+    for l in (FAMILLES, FORMES, TYPES, LFO, GAINS, OCTAVES, SOUS_OCTAVES, MOTIFS, SOUFFLES, [NON, OUI, RIEN]):
         for x in l:
             coder(x, 5)
     for x in ACTIONS:

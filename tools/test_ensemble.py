@@ -5,6 +5,8 @@ lu sur la disquette ; la puce sonore reçoit ses points.
     parties        un jeu au hasard, jusqu'à 400 notes par minute : accords, trilles, molettes,
                    pédale, programmes, horloge MIDI mêlée au reste
     plaqués        trois à huit touches enfoncées d'un coup : la dernière joue, et elle seule l'arrête
+    accords        les sons à accords : chaque touche arrive, dans l'ordre, et les trois voix suivent le modèle
+    programmes     un changement de son et un accord dans le même souffle, d'un genre à l'autre
     débranché      le Pro Micro perd son alimentation en plein jeu, puis la retrouve
     sans clavier   il joue do mi sol tout seul : de quoi vérifier le montage
 
@@ -19,7 +21,9 @@ from multiprocessing import Pool
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import banc  # noqa: E402
+import banques as B  # noqa: E402
 import promicro as P  # noqa: E402
+import test_accords  # noqa: E402
 import test_disque  # noqa: E402
 import test_ecran  # noqa: E402
 import test_liaison  # noqa: E402
@@ -127,6 +131,86 @@ def plaques(graine, fois=40):
     return "%d accords de trois à huit touches : la dernière enfoncée joue, elle seule arrête le son" % fois
 
 
+class Accords(Ensemble):
+    """La même chaîne, avec le modèle des trois voix ; et ce que le programme du CPC a compris de chaque touche."""
+    def __init__(self, *a):
+        super().__init__(*a)
+        self.dites, self.programmes = [], []
+        self.suivi = test_accords.Suivi(self.b)
+        suite = self.b.arrets[self.b.sym["M_TOUCHE"]]
+
+        def touche():
+            de = self.b.c.m.de
+            n, d = de & 255, de >> 8
+            self.dites.append((self.b.c.t, (n, 0, 0) if d == 64 else ("tout",) if d == 65 else (n, 1, d - 32)))
+            suite()
+        self.b.arrets[self.b.sym["M_TOUCHE"]] = touche
+
+    def suivre(self, fin):
+        """Joue jusque-là ; -> quand chaque voix s'est mise à sonner."""
+        k0 = len(self.b.puce)
+        self.b.jouer(fin)
+        return self.b.puce[k0:]
+
+    def verifier(self):
+        test_accords.verifier(self.b)
+        assert not self.b.erreurs, self.b.erreurs[:3]
+
+
+def accords(graine, vite, duree=2.5e6):
+    rng = random.Random(3000 + graine)
+    e = Accords(rng.uniform(20, 900) * MS)
+    b, modele = e.b, test_liaison.Touches()
+    e.relie()
+    b.jouer(e.midi(b.c.t + 1 * MS, (0xC0, 96)) + 100 * MS)             # (le son le plus simple : attaque immédiate)
+    assert b.v("poly") and b.v("son") == 96
+    e.dites.clear()
+    base = b.c.t + 10 * MS
+    J = [(base + a, base + z, m, o) for a, z, m, o in test_liaison.jeu(rng, duree, vite) if m[0] != 0xC0]
+    for a, _, _, o in J:
+        e.midi(a, o)
+    connues = {}
+    for _, z, m, _ in J:
+        modele.message(*m)
+        if m[0] == 0x90 and m[-1]:
+            connues.setdefault((m[1], m[2] >> 2), []).append(z)
+    b.jouer(J[-1][1] + 500 * MS)
+    faux = test_liaison.suivre(modele.ordre, [x for _, x in e.dites])
+    assert faux is None, faux
+    assert test_accords.muette(b) and not modele.sonne
+    retards = sorted((t - connues[x[0], x[2]].pop(0)) / MS for t, x in e.dites if x[1])
+    e.verifier()
+    return "%3d touches (une toutes les %4.1f ms), toutes jouées dans l'ordre ; de la touche à la voix %.1f ms, 9 fois sur 10 sous %.1f, au pire %.1f" % (
+        len(retards), vite / 1000 + .5, retards[len(retards) // 2], retards[len(retards) * 9 // 10], retards[-1])
+
+
+def programmes(graine):
+    """Les 128 programmes au hasard, chacun suivi d'un accord dans le même envoi MIDI."""
+    rng = random.Random(4000 + graine)
+    e, n = Accords(), [0, 0]
+    b = e.b
+    e.relie()
+    genres = [bool(s.get("accords")) for s in B.tous()]
+    for k in range(26):
+        prog = rng.choice([i for i in range(128) if genres[i] == bool(rng.random() < .55)])
+        notes = rng.sample(range(40, 90), 3)
+        e.dites.clear(), e.departs.clear()
+        t = e.midi(b.c.t + rng.uniform(1, 12) * MS, [0xC0, prog, 0x90] + [x for n_ in notes for x in (n_, 100)])
+        b.jouer(t + 90 * MS)
+        assert b.v("son") == prog and bool(b.v("poly")) == genres[prog], (k, prog, b.v("son"))
+        if genres[prog]:
+            assert [x for _, x in e.dites if x[0] != "tout"] == [(x, 1, 25) for x in notes], (k, prog, notes, e.dites)
+            assert {v["note"] for v in b.suivi_voix() if v["et"] in (1, 2)} == set(notes)
+        else:
+            assert b.v("porte") and b.v("v_note") == notes[-1] == e.departs[-1][1], (k, prog, notes, e.departs)
+        n[genres[prog]] += 1
+        t = e.midi(b.c.t, [0x90] + [x for n_ in notes for x in (n_, 0)])
+        b.jouer(t + 50 * MS)
+        assert not b.v("porte") and not any(v["et"] in (1, 2) for v in b.suivi_voix()), (k, prog)
+    e.verifier()
+    return "%d changements de son suivis aussitôt d'un accord (%d à accords) : rien de perdu" % (sum(n), n[1])
+
+
 def debranche():
     e = Ensemble()
     b = e.b
@@ -148,7 +232,18 @@ def debranche():
         assert not b.v("porte")
     assert r == [55, 60, 64] and b.v("lien_ok"), r
     test_moteur.verifier(b)
-    return "Pro Micro coupé en plein jeu puis rallumé : reconnu, les notes suivantes passent"
+    b.jouer(e.midi(b.c.t + 1 * MS, (0xC0, 100)) + 100 * MS)           # la même chose sur un accord
+    e.midi(b.c.t + 1 * MS, (0x90, 48, 100, 52, 100, 55, 100))
+    b.jouer(b.c.t + 100 * MS)
+    voix = lambda: [x for x in (b.c.mem[test_accords.A.VOIX + 32 * k + 1] for k in range(3)) if x in (1, 2)]     # noqa: E731
+    assert len(voix()) == 3
+    e.pm.rebrancher()
+    b.jouer(b.c.t + 900 * MS)
+    assert not voix(), "l'accord d'avant reste tenu"
+    e.midi(b.c.t + 1 * MS, (0x90, 50, 100, 53, 100))
+    b.jouer(b.c.t + 60 * MS)
+    assert len(voix()) == 2
+    return "Pro Micro coupé en plein jeu puis rallumé, sur une note et sur un accord : reconnu, les notes suivantes passent"
 
 
 def sans_clavier():
@@ -160,7 +255,9 @@ def sans_clavier():
 
 
 ESSAIS = dict([("partie %d" % g, lambda g=g, v=v: partie(g, v)) for g, v in enumerate((8000, 8000, 8000, 2000, 2000, 30000, 30000, 80000, 80000, 15000))]
-              + [("plaqués %d" % g, lambda g=g: plaques(g)) for g in range(2)] + [("débranché", debranche), ("sans clavier", sans_clavier)])
+              + [("plaqués %d" % g, lambda g=g: plaques(g)) for g in range(2)] + [("débranché", debranche), ("sans clavier", sans_clavier)]
+              + [("accords %d" % g, lambda g=g, v=v: accords(g, v)) for g, v in enumerate((8000, 8000, 3000, 30000, 80000))]
+              + [("programmes %d" % g, lambda g=g: programmes(g)) for g in range(2)])
 
 
 def lancer(nom):

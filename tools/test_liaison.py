@@ -1,8 +1,15 @@
 """test_liaison.py : le vrai programme du Pro Micro face à un CPC simplifié.
 
+    parties      un son riche : le dernier état, toujours juste, même quand un échange est coupé
+    accords      un son à accords : chaque touche, une seule fois, dans l'ordre ; la pédale
+    programmes   un changement de son et un accord dans le même souffle : rien ne se perd
+    débordement  le CPC n'écoute plus pendant une demi-seconde de jeu ; « tout couper »
+    débranché    le Pro Micro perd son alimentation, ou le CPC s'en va
+
 Le CPC de cet essai fait ce que fait le programme : il regarde BUSY toutes les
 0,13 ms pendant ses calculs, demande une fois par ligne s'il y a du nouveau, et
-vient tout de suite quand la ligne tombe.  Ici ses temps sont tirés au hasard.
+vient tout de suite quand la ligne tombe.  Ici ses temps sont tirés au hasard ;
+entre deux échanges, au moins 0,5 ms (0,64 dans le vrai programme).
 (L'essai avec le vrai programme du CPC : tools/test_ensemble.py.)
 
     AVR8JS=... PROMICRO_HEX=... python tools/test_liaison.py
@@ -16,6 +23,9 @@ from multiprocessing import Pool
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import promicro as P  # noqa: E402
+
+
+REPOS = 500                    # µs, au moins, entre deux échanges
 
 
 class Voix:
@@ -131,7 +141,7 @@ def partie(arg):
         connaitre(t)
         p.impulsion(t)
         if p.busy(t + lecture):
-            return t + 64, None
+            return t + REPOS, None
         v = 0
         for i in range(24):
             if i == coupe:
@@ -150,16 +160,16 @@ def partie(arg):
         if a & 0x80:
             regl[a & 127] = b
         else:
-            neuve = b >> 7 and b >> 5 & 3 != declic
+            neuve = b >> 7 and (b >> 5 & 3, a) != declic
             etat.update(note=a, porte=b >> 7)
-            declic = b >> 5 & 3
+            declic = b >> 5 & 3, a
             if neuve:
                 jouees += 1
                 while notes_en_cours and notes_en_cours[0][1] != a:
                     notes_en_cours.pop(0)              # dépassée par une plus récente
                 assert notes_en_cours, "note inventée : %d" % a
                 retards.append(t - notes_en_cours.pop(0)[0])
-        return t + 64, True
+        return t + REPOS, True
 
     fin = attente[-1][1] + 400_000
     while t < fin:
@@ -184,6 +194,188 @@ def partie(arg):
     p.finir()
     notes = sum(1 for _, _, m, _ in attente if m[0] == 0x90 and m[-1])
     return notes, jouees, lus, faux, coupes, retards
+
+
+class CPC:
+    """Un CPC simplifié qui suit la règle des genres : un son à accords pour les programmes 8 et plus."""
+    def __init__(self, rng, coupures=0.0):
+        self.p, self.rng, self.coupures = P.ProMicro(), rng, coupures
+        self.accords, self.dit, self.recus, self.reglages, self.coupes = False, None, [], {}, 0
+        self.t = self.p.avancer(20_000)
+        for _ in range(4):                             # l'appel, sans regarder les réponses
+            P.echange(self.p, self.t, force=True, accords=self.accords)
+            self.t += 6000
+        self.recus.clear()
+
+    def lire(self):
+        coupe = self.rng.randrange(24) if self.rng.random() < self.coupures else None
+        m, bon, self.t = P.echange(self.p, self.t, coupe=coupe, accords=self.accords)
+        self.coupes += not bon
+        self.t += 400 if not bon else 0
+        if not (m and bon) or m[:2] == self.dit:
+            return m
+        if m[0] & 0x80:
+            self.reglages[m[0] & 127] = m[1]
+            if m[0] == 0x82:
+                self.accords = m[1] >= 8
+            self.recus.append((self.t, "programme" if m[0] == 0x82 else "carte" if m[0] == 0x88 else "reglage", m[1]))
+        else:
+            self.dit = m[:2]
+            self.recus.append((self.t, "touche", (m[0], m[1] >> 7, m[1] & 31)))
+        return m
+
+    def vivre(self, fin, lent=(2000, 8000)):
+        """Une demande à chaque passage ; si un message arrive, on en prend jusqu'à six d'affilée ; BUSY surveillé."""
+        while self.t < fin:
+            for _ in range(6):
+                if not self.lire():
+                    break
+                self.t += self.rng.uniform(REPOS, 1200)
+            self.t += self.rng.uniform(REPOS, 1500)
+            bout = self.t + self.rng.uniform(*lent)
+            while self.t < bout and self.p.busy(self.t):
+                self.t += self.rng.choice((128, 256))
+            self.t += 64
+
+    def touches(self, depuis=0):
+        r = [x for _, genre, x in self.recus[depuis:] if genre == "touche"]
+        return r
+
+
+class Touches:
+    """Ce qui doit être dit pour un son à accords : ordre, et l'ensemble des notes qui sonnent."""
+    def __init__(self):
+        self.ordre, self.sonne, self.retenues, self.pedale = [], set(), set(), False
+
+    def message(self, s, a, b=0):
+        t = s & 0xF0
+        if t == 0x90 and b:
+            self.ordre.append((a, 1, b >> 2))
+            self.sonne.add(a)
+            self.retenues.discard(a)
+        elif t in (0x80, 0x90):
+            if self.pedale:
+                self.retenues.add(a)
+            else:
+                self.ordre.append((a, 0, 0))
+                self.sonne.discard(a)
+        elif t == 0xB0 and a == 64:
+            self.pedale = b >= 64
+            if not self.pedale:
+                self.ordre.append(("pédale", frozenset(self.retenues), 0))
+                self.sonne -= self.retenues
+                self.retenues = set()
+
+
+def suivre(ordre, dites):
+    """Les touches dites sont-elles celles de « ordre », dans l'ordre ?  Celles que la pédale tenait viennent quand elles veulent."""
+    i, permises, faux = 0, [], None
+    for k, d in enumerate(dites + [None]):
+        while i < len(ordre) and ordre[i][0] == "pédale":
+            permises.append(set(ordre[i][1]))
+            i += 1
+        if d is None:
+            break
+        if i < len(ordre) and d == ordre[i]:
+            i += 1
+        elif not d[1] and any(d[0] in x for x in permises):
+            for x in permises:
+                x.discard(d[0])
+        else:
+            faux = k, d, ordre[i:i + 3]
+            break
+    return faux if faux or i == len(ordre) else ("jamais dites", ordre[i:i + 4], len(ordre) - i)
+
+
+def accords(arg):
+    graine, vite, coupures = arg
+    rng = random.Random(1000 + graine)
+    c = CPC(rng, coupures)
+    c.p.midi(c.t, (0xC0, 9))
+    c.vivre(c.t + 60_000)
+    assert c.accords and c.reglages[2] == 9 and not c.touches(), c.recus
+    base, modele = c.t + 5000, Touches()
+    J = [x for x in jeu(rng, 2.5e6, vite) if x[2][0] != 0xC0]
+    for a, _, _, o in J:
+        c.p.midi(base + a, o)
+    c.vivre(base + J[-1][1] + 500_000)
+    connues = {}
+    for _, z, m, _ in J:
+        n = len(modele.ordre)
+        modele.message(*m)
+        if m[0] == 0x90 and m[-1]:
+            connues.setdefault((m[1], m[2] >> 2), []).append(base + z)
+        assert len(modele.ordre) <= n + 1
+    faux = suivre(modele.ordre, c.touches())
+    assert faux is None, faux
+    assert not modele.sonne and all(c.reglages.get(r) == v for r, v in {**{r: v for x in [Voix()] for _, _, m, _ in J if not x.message(*(list(m) + [0])[:3])
+                                                                          for r, v in x.reglages.items()}}.items())
+    retards = sorted(t - connues[x[0], x[2]].pop(0) for t, g, x in c.recus if g == "touche" and x[1])
+    c.p.finir()
+    sonne = sum(1 for x in modele.ordre if x[1] == 1)
+    return ("%3d touches enfoncées (une toutes les %4.1f ms), toutes dites, dans l'ordre%s ; connues en %.1f ms (pire %.1f)"
+            % (sonne, vite / 1000 + .5, ", malgré %d échanges coupés" % c.coupes if coupures else "", retards[len(retards) // 2] / 1000, retards[-1] / 1000))
+
+
+def programmes(graine):
+    """Un programme, puis un accord collé derrière : à accords, trois touches ; riche, la dernière."""
+    rng = random.Random(2000 + graine)
+    c, n = CPC(rng), 0
+    c.vivre(c.t + 50_000)
+    for k in range(40):
+        prog, notes, k0 = rng.randrange(16), rng.sample(range(36, 97), 3), len(c.recus)
+        octets = [0xC0, prog, 0x90] + [x for n_ in notes for x in (n_, 100)]
+        t = c.t + rng.uniform(0, 8000)
+        c.p.midi(t, octets)
+        c.vivre(t + 60_000, lent=(2000, 20_000))
+        r = [(g, x) for _, g, x in c.recus[k0:]]
+        assert r[0] == ("programme", prog) and [g for g, _ in r].count("programme") == 1, r
+        dites = [x for g, x in r if g == "touche"]
+        if prog >= 8:
+            assert dites == [(x, 1, 25) for x in notes], (k, notes, dites)
+            n += 1
+        else:
+            assert dites[-1] == (notes[-1], 1, 25) and len(dites) <= 3, (k, notes, dites)
+        k0 = len(c.recus)
+        c.p.midi(c.t, [0x90] + [x for n_ in notes for x in (n_, 0)])
+        c.vivre(c.t + 40_000)
+        dites = c.touches(k0)
+        assert dites == ([(x, 0, 0) for x in notes] if prog >= 8 else [(notes[-1], 0, 25)]), (k, notes, dites)
+    c.p.finir()
+    return "40 changements de son suivis aussitôt d'un accord (%d à accords) : rien de perdu" % n
+
+
+def debordement():
+    """Le CPC se tait une demi-seconde pendant que l'on joue ; puis « tout couper »."""
+    c = CPC(random.Random(5))
+    c.p.midi(c.t, (0xC0, 12))
+    c.vivre(c.t + 60_000)
+    t, k0 = c.t, len(c.recus)
+    for i in range(90):                                # 90 touches, 180 événements : la file en garde 64
+        t = c.p.midi(t, (0x90, 30 + i % 60, 90, 30 + i % 60, 0))
+    c.t = t + 2000
+    c.vivre(c.t + 400_000)
+    r = [(g, x) for _, g, x in c.recus[k0:]]
+    assert ("carte", 3) in r, r[:5]                    # (le CPC relâche tout)
+    etat = {}
+    for g, x in r:
+        etat = {} if g == "carte" else {**etat, x[0]: x[1]} if g == "touche" else etat
+    assert not any(etat.values()), etat
+    for notes in (60, 64, 67), (50, 53, 57):
+        k0 = len(c.recus)
+        c.p.midi(c.t, [0x90] + [x for n in notes for x in (n, 100)])
+        c.vivre(c.t + 40_000)
+        assert c.touches(k0) == [(n, 1, 25) for n in notes]
+        k0 = len(c.recus)
+        c.p.midi(c.t, (0xB0, 64, 127, 0xB0, 123, 0))   # (la pédale est oubliée aussi)
+        c.vivre(c.t + 40_000)
+        assert [x for _, g, x in c.recus[k0:] if g == "carte"] == [3] and not c.touches(k0), c.recus[k0:]
+        k0 = len(c.recus)
+        c.p.midi(c.t, [0x90] + [x for n in notes for x in (n, 0)])
+        c.vivre(c.t + 40_000)
+        assert c.touches(k0) == [(n, 0, 0) for n in notes], c.recus[k0:]
+    c.p.finir()
+    return "180 touches sans être écouté : tout est relâché, la suite est juste ; « tout couper » aussi"
 
 
 def debranche():
@@ -231,7 +423,8 @@ def main():
     taches = [(g, v, l, c) for g, (v, l, c) in enumerate(
         [(8000, 40, 0)] * 3 + [(2000, 40, 0)] * 3 + [(30000, 40, 0)] * 2 + [(8000, 40, 0.3)] * 2 + [(8000, 20, 0)] * 2)]
     with Pool(min(12, (os.cpu_count() or 2))) as pool:
-        d = pool.apply_async(debranche)
+        d = [pool.apply_async(f, a) for f, a in [(debranche, ()), (debordement, ())] + [(programmes, (g,)) for g in range(3)]
+             + [(accords, ((g, v, c),)) for g, (v, c) in enumerate([(8000, 0), (8000, .3), (2000, 0), (2000, 0), (3000, .2), (30000, 0), (15000, 0)])]]
         R = pool.map(partie, taches, chunksize=1)
         for (g, v, l, c), (notes, jouees, lus, faux, coupes, ret) in zip(taches, R):
             ret.sort()
@@ -239,7 +432,8 @@ def main():
                   "récente ; %4d messages, %d faux%s ; bits lus à %d µs ; note connue en %.1f ms (pire %.1f)"
                   % (g, notes, v / 1000 + .5, jouees, lus, faux, ", %d échanges coupés" % coupes if coupes else "", l,
                      ret[len(ret) // 2] / 1000, ret[-1] / 1000))
-        print("OK   ", d.get())
+        for x in d:
+            print("OK   ", x.get())
     print("TOUT EST BON (%.0f s)" % (time.time() - t0))
 
 

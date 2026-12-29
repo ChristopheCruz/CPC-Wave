@@ -21,6 +21,7 @@ import gen_screen as gs  # noqa: E402
 import lecteur  # noqa: E402
 import reglages as R  # noqa: E402
 import sons as S  # noqa: E402
+import test_accords  # noqa: E402
 import test_ecran  # noqa: E402
 import test_moteur  # noqa: E402
 import textes as X  # noqa: E402
@@ -271,24 +272,28 @@ def mettre(b, dsk, **options):
 
 
 def regler(b, son, place, q):
-    """Choisir un son, régler sa résonance, aller sur « Enregistrer » avec cette place."""
-    E = test_ecran
+    """Choisir un son, en changer un réglage, aller sur « Enregistrer » avec cette place."""
+    E, poly = test_ecran, son // 16 == 6
     b.pm.reglage(b.c.t, 2, son)
     E.attendre(b, 60)
     E.frapper(b, "RETURN")
     assert b.v("mode") == 1 and b.v("son") == son, (b.v("mode"), b.v("son"))
-    b.c.poke(b.sym["S_Q"], [q])
-    E.frapper(b, "F7", "BAS")
-    while b.v("place") != place:
+    b.c.poke(b.sym["S_VAMP" if poly else "S_Q"], [q])
+    E.frapper(b, "F5" if poly else "F7", "BAS")        # (la dernière page)
+    for _ in range(99):
+        if b.v("place") == place:
+            break
         E.frapper(b, "DROITE" if b.v("place") < place else "GAUCHE")
-    while R.SON[b.v("sel") - 1] != "enregistrer":
+    for _ in range(9):
+        if R.SON[b.v("sel") - 1] == "enregistrer":
+            return
         E.frapper(b, "BAS")
+    raise AssertionError("« Enregistrer » introuvable")
 
 
 def enregistrer(b, limite=20_000):
     """RETURN, puis attendre ; -> (le message, la durée du silence en ms)"""
     c, t = b.c, b.c.t
-    b.points.clear()
     c.keys = {8 * 2 + 2}
     while not b.v("enreg"):
         b.jouer(c.t + 500)
@@ -301,7 +306,7 @@ def enregistrer(b, limite=20_000):
         c.step()
         assert c.t < t + limite * MS, ("l'enregistrement ne finit pas, PC = #%04X" % c.m.pc, c.fdc.journal[-3:])
     fin = c.t
-    coupe = (fin - b.points[-4][0]) / MS               # (les trois derniers : la puce se tait)
+    coupe = (fin - b.coups[-1]) / MS
     assert [c.ay[r] for r in (8, 9, 10)] == [0, 0, 0] and not b.v("enreg"), "la puce ne se tait pas"
     b.recommencer()
     while not b.v("lien_ok") and c.t < fin + 900 * MS:   # (le Pro Micro a cru le CPC parti : il se fait connaître à nouveau)
@@ -331,13 +336,14 @@ def sauver(graine):
                 amsdsk.remove_file(dsk, "F%d.BIN" % i)
             amsdsk.add_file(dsk, gd.MOI, moi, load=gd.PAQUET, exec_addr=gd.PAQUET)
         b, r = pret(dsk), []
-        c = b.c
+        c, suivi = b.c, test_accords.Suivi(b)
         b.jouer(c.t + 50 * MS)
         test_ecran.tenir_tout(b)
         f = mettre(b, dsk, rates={(p, s): rng.randrange(4) for p in range(40) for s in range(0xC1, 0xCA)} if graine > 1 else None)
         moi = amsdsk.read_file(dsk, gd.MOI)
         for essai in range(2):
-            son, place, q = rng.randrange(112), rng.randrange(16), rng.randrange(15)
+            poly = essai == graine // 2                # un son riche, et un son à accords
+            son, place, q = 96 + rng.randrange(16) if poly else rng.randrange(96), rng.randrange(16), rng.randrange(15)
             regler(b, son, place, q)
             bloc = b.lire(b.sym["S_" + S.CHAMPS[0].upper()], S.LG)
             nom = b.lire(b.sym["S_NOM"], S.LG_NOM)
@@ -359,14 +365,18 @@ def sauver(graine):
             vu = [b.v(k) for k in ("son", "modif", "porte", "lien_ok")]
             assert vu == [112 + place, 0, 0, 1], (vu, son, place)
             test_ecran.calme(b)
-            b.pm.note(c.t, 57, 100)                    # et le synthé joue
+            assert bool(b.v("poly")) == poly == b.pm.accords
+            for n in (57, 60) if poly else (57,):      # et le synthé joue
+                b.pm.note(c.t, n, 100)
             b.jouer(c.t + 200 * MS)
-            assert b.v("porte") and len(b.ondes) > 5
-            b.pm.relache(c.t)
+            assert sorted(v["note"] for v in b.suivi_voix() if v["et"] in (1, 2)) == [57, 60] if poly else b.v("porte") and len(b.ondes) > 5
+            for n in (57, 60) if poly else (None,):
+                b.pm.relache(c.t, n)
             b.jouer(c.t + 100 * MS)
             test_ecran.frapper(b, "ESC")
             test_ecran.calme(b)
             test_moteur.verifier(b)
+            assert not suivi.fautes, suivi.fautes[:3]
             r.append(coupe)
         b = pret(image_)                               # le CPC redémarre avec cette disquette
         assert b.lire(gd.PERSO, 1024) == moi
@@ -374,7 +384,7 @@ def sauver(graine):
         test_ecran.tenir_tout(b)
         b.pm.reglage(b.c.t, 2, 112 + place)
         test_ecran.attendre(b, 60)
-        assert b.lire(b.sym["S_" + S.CHAMPS[0].upper()], S.LG) == bloc
+        assert b.lire(b.sym["S_" + S.CHAMPS[0].upper()], S.LG) == bloc and bool(b.v("poly")) == poly
         test_ecran.calme(b, 3000)
         test_moteur.verifier(b)
     return "enregistré, relu, rejoué après redémarrage%s%s ; silence %s" % (

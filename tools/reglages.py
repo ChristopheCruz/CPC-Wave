@@ -32,7 +32,7 @@ MOTIFS = [(0, 0, 0, 0), (0, 12, 0, 12), (0, 12, 24, 12), (0, 7, 12, 7), (0, 3, 7
 assert len(FAMILLES) == len(X.FAMILLES) and len(MOTIFS) == len(X.MOTIFS)
 
 MOTS = dict(non_oui=[X.NON, X.OUI], octave=X.OCTAVES, sous=X.SOUS_OCTAVES, forme=X.FORMES, type=X.TYPES, lfo=X.LFO, gain=X.GAINS, motif=X.MOTIFS,
-            famille=X.FAMILLES)
+            famille=X.FAMILLES, souffle=X.SOUFFLES)
 RANG_MOTS, _n = {}, 0
 for _k, _v in MOTS.items():
     RANG_MOTS[_k] = _n
@@ -64,7 +64,7 @@ REGLAGES = dict(
     bruit=dict(f="N", mini=0, maxi=15), brp=dict(f="N", mini=0, maxi=31), brd=dict(f="T", arg=SANS),
     # les accords : d'autres réglages, aux mêmes places
     motif=mots("motif", "abase"), motifv=dict(f="H", champ="amax", mini=32, maxi=H_MAX, arg=0), saut=dict(f="S", champ="bbase", mini=-24, maxi=24),
-    sautv=dict(f="T", champ="bmax"), desac=dict(f="N", champ="phase", mini=0, maxi=15), souffle=mots("non_oui", "bruit"),
+    sautv=dict(f="T", champ="bmax"), desac=dict(f="N", champ="phase", mini=0, maxi=15), souffle=mots("souffle", "bruit"),
     # la page du son
     nom=dict(f="M"), place=dict(f="L", mini=0, maxi=15), contenu=dict(f="O"), enregistrer=dict(f="K", arg=0), retablir=dict(f="K", arg=1))
 for _k, _r in REGLAGES.items():

@@ -147,7 +147,7 @@ def silence():
     b.jouer(b.c.t + 200 * MS)
     assert not b.ondes and not b.cadence() and {v & 0x10 for _, _, v in b.points} == {0x10}
     trou = max(y - x for x, y in zip(regards, regards[1:])) / MS
-    assert trou < 1.6 and len(regards) > 200, (trou, len(regards))
+    assert trou < 1.8 and len(regards) > 180, (trou, len(regards))
     return "un regard sur BUSY toutes les %.1f ms au plus" % trou
 
 

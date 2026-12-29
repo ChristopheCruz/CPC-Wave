@@ -11,6 +11,7 @@ sys.path.insert(0, HERE)
 import banques as B  # noqa: E402
 import courbes as K  # noqa: E402
 import dessin as D  # noqa: E402
+import gen_accords as A  # noqa: E402
 import gen_ecran as E  # noqa: E402
 import gen_fenetre as F  # noqa: E402
 import gen_moteur as G  # noqa: E402
@@ -80,7 +81,7 @@ def zones(liste=None):
     z = {(0, G.SORTIE0 << 8): sorties(), (0, G.FORME0 << 8): formes(), (0, G.CRC << 8): K.table_crc(), (0, G.SONS): sons(liste),
          (0, G.Q0 << 8): b"".join(O.table_q(i) for i in range(O.NQ)),
          (5, 0x4000): b"".join(b"".join(O.table_f(i)) for i in range(O.NF)), (7, 0x4000): banque7()}
-    z.update({(0, a): d for a, d in list(E.zones().items()) + list(F.zones().items())})
+    z.update({(0, a): d for g in (E, F, A) for a, d in g.zones().items()})
     z[0, F.AFFICHE] = P.affiche(P.depart(liste))
     for b, images in O.banques().items():
         z[b, 0x4000] = b"".join(O.octets(i) for i in images)

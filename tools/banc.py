@@ -27,12 +27,17 @@ PUCE = (7, 0x1E), (8, 0), (9, 0), (10, 0), (11, 1), (12, 0), (13, 0)
 
 
 class FauxProMicro:
-    """Le protocole de promicro.ino, sans les délais du microcontrôleur."""
-    def __init__(self):
+    """Le protocole de promicro.ino, sans les délais du microcontrôleur.
+
+    accords : le CPC le demande par un coup de plus après chaque échange ; à partir de la version 3, chaque
+    touche enfoncée ou relâchée est alors dite, dans l'ordre."""
+    def __init__(self, version=3):
+        self.version = version
         self.attente = []                     # (instant, octets, urgent) : messages à donner
         self.derniere, self.rang, self.bits, self.niveau = -10**9, 0, 0, 1
         self.donnes, self.t_coup, self.impulsions = [], 0, 0
         self.synthe, self.suite, self.branche = True, 0, True
+        self.accords, self.en_plus, self.signaux = False, None, []
 
     # --- ce que joue le musicien
     def note(self, t, n, v=100):
@@ -40,9 +45,16 @@ class FauxProMicro:
         self.derniere_note = n, v >> 2
         self.attente.append((t, [n, 0x80 | self.t_coup << 5 | v >> 2], True))
 
-    def relache(self, t):
-        n, v = self.derniere_note
-        self.attente.append((t, [n, self.t_coup << 5 | v], False))
+    def relache(self, t, n=None):
+        """n : pour les accords, une touche précise."""
+        if n is None:
+            n, v = self.derniere_note
+            self.attente.append((t, [n, self.t_coup << 5 | v], False))
+        elif self.version >= 3:
+            self.t_coup = (self.t_coup + 1) & 3
+            self.attente.append((t, [n, self.t_coup << 5], True))
+        elif n == self.derniere_note[0]:      # (l'ancien programme ne dit que la dernière note)
+            self.attente.append((t, [n, self.t_coup << 5 | self.derniere_note[1]], False))
 
     def reglage(self, t, k, v):
         self.attente.append((t, [0x80 | k, v], False))
@@ -67,15 +79,22 @@ class FauxProMicro:
             self.suite = self.suite + 1 if 40 <= ecart <= 160 else 0
             self.synthe = self.suite >= 16
             if self.synthe:                   # « me voici » : la version de la carte, avant tout le reste
-                self.attente.insert(0, (t, [0x88, 2], True))
+                self.attente.insert(0, (t, [0x88, self.version], True))
                 self.t_coup, self.rang, self.niveau = 0, 0, 1
             return
-        if ecart > 240:
-            self.rang = 0
+        if ecart > 240:                       # un nouvel échange ; combien de coups après la fin du précédent ?
+            if self.en_plus in (0, 1):        # (davantage : le CPC lisait à l'aveugle)
+                if self.accords != bool(self.en_plus):
+                    self.signaux.append((t, bool(self.en_plus)))
+                self.accords = bool(self.en_plus)
+            self.rang, self.en_plus = 0, None
         if self.rang == 0:
+            if self.en_plus is not None and self.version >= 3:
+                self.en_plus += 1
+                return
             p = self.pret(t)
             if not p:
-                self.niveau = 1
+                self.niveau, self.en_plus = 1, 0
                 return
             self.message = next((m for m in p if m[1][0] == 0x88), None) or next((m for m in p if m[2]), p[0])
             a, b = self.message[1]
@@ -84,7 +103,7 @@ class FauxProMicro:
             self.niveau = self.bits >> (24 - self.rang) & 1
             self.rang += 1
         else:
-            self.niveau, self.rang = 1, 0
+            self.niveau, self.rang, self.en_plus = 1, 0, 0
             self.attente.remove(self.message)
             self.donnes.append((t, self.message))
 
@@ -117,6 +136,7 @@ class Banc:
         c.firmware = False
         c.strict = [(0, 0x2000), (F.FENETRE, F.TEXTES), (G.HAUT, G.FIN_HAUT), (G.COURBES, G.FIN_COURBES)]
         self.points, self.puce, self.ondes, self.erreurs = [], [], [], []
+        self.coups, self.heure = [], None     # toutes les écritures du noyau (pendant les accords, dans le registre 15)
         c.on_ay = self._ay
         self.controler = controler
         c.m.pc = self.sym["MOTEUR"]
@@ -130,9 +150,14 @@ class Banc:
         return int.from_bytes(self.lire(self.sym[nom.upper()], n), "little")
 
     def _ay(self, t, reg, val):
-        if reg == 9:
+        if self.heure is None:
+            self.heure = t                    # (la première est du noyau)
+        noyau = (t - self.heure) % 64 in (0, T.RETARD_AY, T.RETARD_TOUCHES)     # (les autres viennent 30 µs plus tard)
+        if noyau:
+            self.coups.append(t + 4)
+        if noyau and reg == 9:
             self.points.append((t + 4, self.c.m.l, val))
-        else:
+        elif not noyau:
             self.puce.append((t + 4, reg, val))
 
     def _page(self, p, banque=None):
@@ -185,8 +210,9 @@ class Banc:
 
     def recommencer(self):
         """Le moteur redémarre (après un enregistrement) : ce qui suit se contrôle depuis zéro."""
-        for l in (self.points, self.puce, self.ondes):
+        for l in (self.points, self.puce, self.ondes, self.coups):
             l.clear()
+        self.heure = None
 
     def jouer(self, fin):
         """Jusqu'à cet instant (µs)."""
@@ -204,6 +230,7 @@ class Banc:
                 for vu in [self.c.bank_peek(b, a, len(data))] if vu != data for i in range(len(data)) if vu[i] != data[i]]
 
     def cadence(self):
-        """Un point toutes les 64 µs ?  -> liste des écarts anormaux"""
-        t0 = self.points[0][0]
-        return [(n, t - t0 - 64 * n) for n, (t, _, _) in enumerate(self.points) if t - t0 - 64 * n not in (0, T.RETARD_AY, T.RETARD_TOUCHES)]
+        """Un coup du noyau toutes les 64 µs, quel que soit le genre du son ?  -> liste des écarts anormaux"""
+        r = [t - 64 * n for n, t in enumerate(self.coups)]
+        juste = min(r)
+        return [(n, x - juste) for n, x in enumerate(r) if x - juste not in (0, T.RETARD_AY, T.RETARD_TOUCHES)]

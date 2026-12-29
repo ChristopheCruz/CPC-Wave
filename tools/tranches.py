@@ -574,9 +574,10 @@ class Tranches:
     # --- la puce et le clavier -----------------------------------------------------------
     def poser_sous_puce(self, reg=9):
         """m_ay : registre C de la puce <- D (perd A, B, E, F).
-        m_touches : E = #40 + ligne -> A = la ligne E du clavier (perd B à L)."""
+        m_touches : E = #40 + ligne -> A = la ligne E du clavier (perd B à L).
+        Tous deux reviennent au registre où écrit le noyau : m_ayr+1 et m_tor+1."""
         def ay():
-            self.dire(["ld b,#F4", "ld e,%d" % reg])
+            self.dire(["ld b,#F4", "&m_ayr ld e,%d" % reg])
             self.vers_debut(impair=False)
             self.noyau()
             self.dire(ECRIT_AY)
@@ -588,7 +589,7 @@ class Tranches:
             self.dire(["ld d,#92", "ld hl,#82C0", "ld bc,#F40E"])
             self.vers_debut(impair=False)
             self.noyau()
-            self.dire(LIT_TOUCHES)
+            self.dire(["&m_tor " + LIT_TOUCHES[0]] + LIT_TOUCHES[1:])
             assert self.t % TRANCHE == RETARD_TOUCHES + 1
             self._noyau(True, entre=False)
             self.dire(["ld a,e"])

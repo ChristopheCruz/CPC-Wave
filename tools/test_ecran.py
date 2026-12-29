@@ -4,6 +4,7 @@
               à partir des réglages en mémoire : rien d'oublié, rien en trop
     courbes   chaque tiret à la bonne hauteur : oscillateurs, filtre, onde de sortie
     repos     au silence aussi, les cadres montrent le son choisi
+    accords   les trois voix dans leurs cadres, leur mélange, trois touches au piano
     touches   les 32 touches de notes, les flèches, ESPACE, ESC
 
 La cadence du son est vérifiée dans chaque essai.
@@ -21,7 +22,9 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import banc  # noqa: E402
+import banques as B  # noqa: E402
 import dessin as D  # noqa: E402
+import gen_accords as A  # noqa: E402
 import gen_donnees  # noqa: E402
 import gen_ecran as E  # noqa: E402
 import gen_fenetre as F  # noqa: E402
@@ -160,7 +163,7 @@ def repos():
     b, vus = preparer(), set()
     for i in [0] + random.Random(1).sample(range(1, 16), 15) + [0]:
         b.pm.reglage(b.c.t, 2, i)
-        attendre(b, 130)
+        attendre(b, 130 if vus else 250)               # (au départ, tous les textes s'écrivent d'abord)
         assert b.v("aff_son") == i and b.v("muet") and not b.ondes
         r = dict(zip(S.CHAMPS, S.bloc(S.SONS[i])))
         for o, base, old in (("a", E.BASE_A, E.OLD_A), ("b", E.BASE_B, E.OLD_B)):
@@ -363,10 +366,62 @@ def bloc(b):
     return b.lire(b.sym["S_" + S.CHAMPS[0].upper()], S.LG)
 
 
-def editeur(k):
+def accords(k):
+    """Des accords au hasard, et des sons riches entre eux : l'écran entier, puis les cadres des voix et leur mélange."""
+    rng, b, n = random.Random(k), preparer(), 0
+    b.pm.reglage(b.c.t, 8, 3)
+    tenir_tout(b)
+    b.pm.reglage(b.c.t, 2, 96 + rng.randrange(16))
+    attendre(b, 300)
+    tenues = []
+    for i in range(30):
+        t, x = b.c.t, rng.random()
+        if x < .08:                                    # un autre son, d'un genre ou de l'autre
+            b.pm.reglage(t, 2, rng.randrange(96, 112) if rng.random() < .7 else rng.randrange(16))
+            attendre(b, 200)
+        if b.v("poly") and tenues and rng.random() < .5:
+            b.pm.relache(t, tenues.pop(rng.randrange(len(tenues))))
+        else:
+            tenues.append(rng.randrange(30, 100))
+            b.pm.note(t, tenues[-1], rng.randrange(1, 128))
+        attendre(b, rng.choice((40, 60, 90, 200)))
+        n += comparer(b)
+    # un accord tenu, au son le plus simple : tout ce que les cadres doivent montrer
+    b.pm.reglage(b.c.t, 2, 5)
+    attendre(b, 200)
+    b.pm.reglage(b.c.t, 2, 96)
+    attendre(b, 100)
+    notes = sorted(rng.sample(range(36, 97), 3))
+    for x in notes:
+        b.pm.note(b.c.t, x, 100)
+    attendre(b, 1200)
+    assert comparer(b) and sorted(b.lire(b.sym["AFF_N"], 3)) == notes
+    melange = [0] * 48
+    for v, (base, old) in enumerate(((E.BASE_A, E.OLD_A), (E.BASE_B, E.OLD_B), (E.BASE_F, E.OLD_F))):
+        m = dict(zip(A.CHAMPS, b.lire(A.VOIX + 32 * v, 32)))
+        assert m["veut"] == b.c.ay[8 + v] > 0
+        pas = max(5, ((m["hal"] | m["hah"] << 8) * 5 >> 6) - 34)
+        h = 3 * (m["veut"] + 1) >> 3
+        carre = [(pas * (x + 1) >> 7 & 1) for x in range(48)]
+        vu = [hauteur_de(a, base, x, 13) for x, a in enumerate(mots(b, old, 24))]
+        assert vu == [6 - h + 2 * h * c for c in carre[:24]], (v, vu)
+        melange = [x + min(5, h) * c for x, c in zip(melange, carre)]
+        assert 1 <= sum(x != y for x, y in zip(carre, carre[1:])) <= 34, (notes, pas)
+    vu = [hauteur_de(a, E.BASE_S, x, 17) for x, a in enumerate(mots(b, E.OLD_S, 48))]
+    assert vu == [round(p / 15 * 16) for p in melange], vu
+    verifier(b)
+    return "%d images identiques, trois voix et leur mélange" % n
+
+
+def editeur(k, poly=False):
     """Des réglages au hasard : chaque touche fait ce que dit le modèle, l'écran le montre, le moteur suit."""
     rng, b, n = random.Random(k), preparer(), 0
-    b.pm.reglage(b.c.t, 2, rng.randrange(16))
+    b.pm.reglage(b.c.t, 8, 3)
+    if poly:
+        tenir_tout(b)
+    b.pm.reglage(b.c.t, 2, rng.randrange(16) + 96 * poly)
+    pages = R.PAGES_ACCORDS if poly else R.PAGES_RICHE
+    attendre(b, 200)
     tenir_tout(b)
     calme(b)
     frapper(b, "RETURN")
@@ -377,15 +432,15 @@ def editeur(k):
         x = rng.random()
         page, sel, avant = b.v("ed_page"), b.v("sel"), bloc(b)
         if x < .12:
-            t = rng.choice(["TAB", "F1", "F2", "F3", "F4", "F5", "F6"])
+            t = rng.choice(["TAB", "F1", "F2", "F3", "F4", "F5", "F6"][:len(pages)])
             frapper(b, t)
-            assert b.v("ed_page") == ((page + 1) % 7 if t == "TAB" else int(t[1]) - 1) and b.v("sel") == 1
+            assert b.v("ed_page") == ((page + 1) % len(pages) if t == "TAB" else int(t[1]) - 1) and b.v("sel") == 1
         elif x < .4:
-            t, m = rng.choice(["HAUT", "BAS"]), len(R.PAGES_RICHE[page])
+            t, m = rng.choice(["HAUT", "BAS"]), len(pages[page])
             frapper(b, t)
             assert b.v("sel") == (sel - 1 + (1 if t == "BAS" else -1)) % m + 1
         else:
-            nom, t = R.PAGES_RICHE[page][sel - 1], rng.choice(["GAUCHE", "DROITE", "DROITE"])
+            nom, t = pages[page][sel - 1], rng.choice(["GAUCHE", "DROITE", "DROITE"])
             frapper(b, t)
             if R.REGLAGES[nom]["f"] not in "MOK":
                 veut = R.modifier(nom, avant, 1 if t == "DROITE" else -1) if nom != "place" else avant
@@ -393,14 +448,14 @@ def editeur(k):
                 vus.add(nom)
         if rng.random() < .3:
             b.pm.note(b.c.t, rng.randrange(36, 90), 100)
-        elif rng.random() < .5 and b.v("porte"):
-            b.pm.relache(b.c.t)
+        elif rng.random() < .5 and (b.v("porte") or poly and hasattr(b.pm, "derniere_note")):
+            b.pm.relache(b.c.t, b.pm.derniere_note[0] if poly else None)
         n += comparer(b)
     calme(b)
-    b.pm.reglage(b.c.t, 2, 5)                          # un autre son : l'éditeur montre le nouveau
+    b.pm.reglage(b.c.t, 2, 5 + 96 * poly)              # un autre son : l'éditeur montre le nouveau
     attendre(b, 40)
     calme(b, 3000)
-    assert b.v("son") == 5 and bloc(b) == S.bloc(S.SONS[5]) and not b.v("modif")
+    assert b.v("son") == 5 + 96 * poly and bloc(b) == S.bloc(B.tous()[b.v("son")]) and not b.v("modif")
     frapper(b, "ESC")
     calme(b)
     assert b.v("mode") == P.JOUER
@@ -440,7 +495,8 @@ def nommer():
 ESSAIS = dict([("repos", repos)] + [("image %d" % k, lambda k=k: image(k)) for k in range(6)] + [("courbes %d" % k, lambda k=k: courbes(k)) for k in range(12)]
               + [("modulations", modulations), ("touches sans MIDI", lambda: touches(False)), ("touches avec MIDI", lambda: touches(True)),
                  ("commandes", commandes), ("quitter", quitter), ("nommer", nommer)]
-              + [("editeur %d" % k, lambda k=k: editeur(k)) for k in range(8)])
+              + [("editeur %d" % k, lambda k=k: editeur(k)) for k in range(8)] + [("accords %d" % k, lambda k=k: accords(k)) for k in range(6)]
+              + [("éditeur d'accords %d" % k, lambda k=k: editeur(50 + k, True)) for k in range(4)])
 
 
 def lancer(nom):

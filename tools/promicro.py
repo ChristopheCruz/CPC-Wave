@@ -13,7 +13,7 @@ import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-HEX = os.environ.get("PROMICRO_HEX", os.path.join(ROOT, "promicro", "promicro-v2.0.hex"))
+HEX = os.environ.get("PROMICRO_HEX", os.path.join(ROOT, "promicro", "promicro-v3.0.hex"))
 NODE = os.environ.get("NODE") or shutil.which("node") or "node"
 OCTET = 320                   # µs par octet MIDI
 
@@ -66,12 +66,15 @@ class ProMicro:
         return r
 
 
-def echange(p, t, force=False, coupe=None):
+def echange(p, t, force=False, coupe=None, accords=False):
     """Un échange, comme le fait le CPC : (message ou None, bon, instant de la fin).
-    force : lit les 24 bits quoi que dise la première réponse.  coupe : abandonne après n bits."""
+    force : lit les 24 bits quoi que dise la première réponse.  coupe : abandonne après n bits.
+    accords : une impulsion de plus à la fin (le CPC joue un son à accords)."""
     p.impulsion(t)
     if p.busy(t + 40) and not force:
-        return None, True, t + 64
+        if accords:
+            p.impulsion(t + 128)
+        return None, True, t + 64 + 128 * accords
     v = 0
     for i in range(24):
         if i == coupe:
@@ -83,4 +86,6 @@ def echange(p, t, force=False, coupe=None):
     if controle(m[0], m[1]) != m[2]:
         return m, False, t + 64
     p.impulsion(t + 128)
-    return m, True, t + 192
+    if accords:
+        p.impulsion(t + 192)
+    return m, True, t + 192 + 64 * accords
