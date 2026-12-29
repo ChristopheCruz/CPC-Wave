@@ -33,7 +33,7 @@ El Z80 calcula la onda mientras tocas: dos osciladores, un filtro resonante, dos
 | ![El editor, página del filtro](docs/img/reglages-es.png) | ![La página que guarda un sonido](docs/img/enregistrer-es.png) |
 | **Un editor.** RETURN lo abre, y cada cambio se oye mientras tocas. | **Tus sonidos en el disco.** Dieciséis lugares, en un banco propio. |
 
-- **Responde rápido:** unos 13 ms entre la tecla y el sonido, 4 a 5 ms en los acordes (medidas en simulación).
+- **Responde rápido:** de 11 a 14 ms entre la tecla y el sonido, de 3 a 5 ms en los acordes (valores medianos, en simulación).
 - **Sigue a tu teclado:** fuerza de pulsación, ruedas de tono y de modulación, pedal, programas 1 a 128.
 - **También se toca sin material**, con las teclas del CPC.
 - **Existe en tres idiomas:** español, inglés y francés.

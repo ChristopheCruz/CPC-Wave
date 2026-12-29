@@ -33,7 +33,7 @@ Le Z80 calcule l'onde pendant que tu joues : deux oscillateurs, un filtre réson
 | ![L'éditeur, page du filtre](docs/img/reglages-fr.png) | ![La page qui enregistre un son](docs/img/enregistrer-fr.png) |
 | **Un éditeur.** RETURN l'ouvre, et chaque changement s'entend pendant que tu joues. | **Tes sons sur la disquette.** Seize places, dans une banque à toi. |
 
-- **Il répond vite :** environ 13 ms entre la touche et le son, 4 à 5 ms pour les accords (mesures en simulation).
+- **Il répond vite :** 11 à 14 ms entre la touche et le son, 3 à 5 ms pour les accords (valeurs médianes, en simulation).
 - **Il suit ton clavier :** force de frappe, molettes de hauteur et de modulation, pédale, programmes 1 à 128.
 - **Il se joue aussi sans matériel**, avec les touches du CPC.
 - **Il existe en trois langues :** français, anglais, espagnol.

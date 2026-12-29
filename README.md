@@ -33,7 +33,7 @@ The Z80 computes the wave while you play: two oscillators, a resonant filter, tw
 | ![The editor, filter page](docs/img/reglages-en.png) | ![The page that saves a sound](docs/img/enregistrer-en.png) |
 | **An editor.** RETURN opens it, and you hear every change while you play. | **Your sounds on the disk.** Sixteen slots, in a bank of your own. |
 
-- **It answers quickly:** about 13 ms from key to sound, 4 to 5 ms for chords (measured in simulation).
+- **It answers quickly:** 11 to 14 ms from key to sound, 3 to 5 ms for chords (median values, in simulation).
 - **It follows your keyboard:** velocity, pitch and modulation wheels, pedal, programs 1 to 128.
 - **It also plays without any hardware**, from the CPC's own keys.
 - **It comes in three languages:** English, French and Spanish.
