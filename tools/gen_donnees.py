@@ -8,6 +8,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import banques as B  # noqa: E402
 import courbes as K  # noqa: E402
 import dessin as D  # noqa: E402
 import gen_ecran as E  # noqa: E402
@@ -62,7 +63,7 @@ def sons(liste):
 
 def toute(liste=None):
     """Les 128 sons (liste : d'autres, pour les essais ; elle se répète)."""
-    liste = liste or S.SONS
+    liste = liste or B.tous()
     return [liste[i % len(liste)] for i in range(G.NB_SONS)]
 
 

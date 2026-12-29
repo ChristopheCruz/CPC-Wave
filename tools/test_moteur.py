@@ -19,6 +19,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import banc  # noqa: E402
+import banques as B  # noqa: E402
 import courbes as K  # noqa: E402
 import gen_moteur as G  # noqa: E402
 import sons as S  # noqa: E402
@@ -81,7 +82,9 @@ def verifier(b):
         if avant is not None:
             i0, r0 = avant
             d = (r.deb & 127) | i & 128
-            if i == i0:
+            if i == i0 == d and r.etape == 1 and r0 is not r:
+                genre, tenue, doute = "depart", 0, None          # (la note part de la case même où en était l'onde d'avant)
+            elif i == i0:
                 genre, tenue = "tenue", tenue + 1
                 assert tenue < 2, "à %.2f ms : point %d tenu trois fois" % (t / MS, i)
                 if not (r.demi or r.etape == 1 or r0 is not r):
@@ -427,7 +430,7 @@ def un_son(k):
             b.pm.relache(b.c.t)
             b.jouer(b.c.t + 20 * MS)
     verifier(b)
-    return "%-11s %d ondes" % (S.SONS[k]["nom"], len(b.ondes))
+    return "%-11s %d ondes" % (B.tous()[k]["nom"], len(b.ondes))
 
 
 ESSAIS = dict([(f.__name__, f) for f in (silence, retard, suivi, molettes, glisse, programmes, branchement, durees)]
@@ -436,7 +439,7 @@ ESSAIS = dict([(f.__name__, f) for f in (silence, retard, suivi, molettes, gliss
               + [("réglages %d" % k, lambda k=k: jeu(100 + k, sons=[dict(amp=(5, 900, 20, 200), q=9, vibmol=.5, c_mol=5, gliss=3 * (k & 1), legato=k & 1),
                                                                     dict(a=(0, 10, 20), b=(4, 4, 31), p_lfo=4, vib=.3, trem=3, sub=9, bruit=5, brd=80,
                                                                          boct=1, coupure=14, c_env=6, c_lfo=4, phlfo=.2, suivi=.6)], bouger=True)) for k in range(3)]
-              + [("son %d" % k, lambda k=k: un_son(k)) for k in range(16)])
+              + [("son %d" % k, lambda k=k: un_son(k)) for k in range(16 * len(B.RICHES))])
 
 
 def lancer(nom):

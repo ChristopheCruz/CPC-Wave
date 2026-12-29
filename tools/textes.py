@@ -23,12 +23,13 @@ NOM = "CPC-WAVE"                              # le nom affiché : à un seul end
 LANCEUR = "WAVE"                              # RUN"WAVE
 
 LARGEUR = 13                                  # lettres d'une ligne du panneau
-ESPAGNOL = {"á": "08107c067ec67e00", "í": "0810003818187e00", "ó": "08107cc6c6c67c00", "ú": "0810c6c6c6c67e00", "ñ": "3458fcc6c6c6c600"}
+ESPAGNOL = {"á": "08107c067ec67e00", "í": "0810003818187e00", "ó": "08107cc6c6c67c00", "ú": "0810c6c6c6c67e00", "ñ": "3458fcc6c6c6c600",
+            "Á": "0810386cc6fec600", "Ó": "08107cc6c6c67c00"}
 FLECHES = dict(zip("↑↓←→", (0x98, 0x99, 0x9A, 0x9B)))
 
 # Les lettres, dans l'ordre de leurs numéros : l'espace, les chiffres, A à Z, a à z, puis le reste
 CHIFFRES, MAJUSCULES, MINUSCULES = "0123456789", "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"
-ACCENTS = dict(fr="éèêâàçôû", en="", es="áéíóúñ")
+ACCENTS = dict(fr="éèêâàçôû", en="", es="áéíóúñÁÓ")
 NB_LETTRES = 86                               # (la même place dans les trois langues)
 
 
