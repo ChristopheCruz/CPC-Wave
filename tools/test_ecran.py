@@ -415,10 +415,15 @@ def nommer():
     frapper(b, "RETURN", "F7", "RETURN")
     assert b.v("mode") == P.ECRIRE
     calme(b)
-    frapper(b, *"BELLE", "ESPACE", *"XZ", "DEL", "7", "GAUCHE", "8", "F3")
+    nom = lambda: X.decoder(b.lire(b.sym["S_NOM"], 10))    # noqa: E731
+    frapper(b, "B")
+    assert nom() == "B" + " " * 9, nom()               # (la première lettre efface l'ancien nom)
+    frapper(b, *"ELLE", "ESPACE", *"XZ", "DEL", "7", "GAUCHE", "8", "F3")
     calme(b)
-    vu = X.decoder(b.lire(b.sym["S_NOM"], 10))
-    assert vu == "Belle x83 ", repr(vu)
+    assert nom() == "Belle x83 ", nom()
+    frapper(b, "RETURN", "RETURN", "DROITE", "O")      # (une flèche d'abord : on corrige)
+    assert nom() == "Bolle x83 ", nom()
+    calme(b)
     frapper(b, "RETURN")
     assert b.v("mode") == P.REGLER and b.v("modif")
     calme(b)

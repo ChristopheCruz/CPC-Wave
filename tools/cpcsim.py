@@ -52,10 +52,17 @@ KEY_D, KEY_RETURN = 61, 18
 PIANO_KEYS = [71, 60, 63, 61, 62, 55, 52, 54, 44, 46, 45, 38,
               67, 65, 59, 57, 58, 50, 49, 51, 48, 43, 41, 42]
 
+# Ce que les touches 0 à 79 écrivent sans SHIFT (\xff : rien ; les flèches et f0 à f9 : des codes à partir de 128)
+QWERTY = ("\xf0\xf3\xf1\x89\x86\x83\r\x8a" "\xf2\xe0\x87\x88\x85\x81\x82\x80" "\x10[\r]\x84\xff\\\xff" "^-@p;:/." "09oilkm," "87uyhjn "
+          "65rtgfbv" "43ewsdcx" "12\xfcq\ta\xfdz" "\x0b\n\x08\tXZ\xff\x7f")
+AZERTY = ("\xf0\xf3\xf1\x89\x86\x83\r\x8a" "\xf2\xe0\x87\x88\x85\x81\x82\x80" "\x10*\r#\x84\xff$\xff" "-)^p|m=:" "\\{oilk,;" "!]uyhjn "
+          "][rtgfbv" "'\"ezsdcx" "&~\xfca\tq\xfdw" "\x0b\n\x08\tXZ\xff\x7f")
+assert len(QWERTY) == len(AZERTY) == 80
+
 # Adresses du firmware (voir src/firmware.asm)
 FW = {
-    0xBB06: "KM_WAIT_CHAR", 0xBB09: "KM_READ_CHAR", 0xBB1E: "KM_TEST_KEY",
-    0xBB5A: "TXT_OUTPUT", 0xBB75: "TXT_SET_CURSOR", 0xBB66: "TXT_WIN_ENABLE",
+    0xBB06: "KM_WAIT_CHAR", 0xBB09: "KM_READ_CHAR", 0xBB1E: "KM_TEST_KEY", 0xBB2A: "KM_GET_TRANSLATE",
+    0xBB54: "TXT_VDU_ENABLE", 0xBB57: "TXT_VDU_DISABLE", 0xBB5A: "TXT_OUTPUT", 0xBB75: "TXT_SET_CURSOR", 0xBB66: "TXT_WIN_ENABLE",
     0xBB6C: "TXT_CLEAR_WINDOW", 0xBB81: "TXT_CUR_ON", 0xBB84: "TXT_CUR_OFF",
     0xBB90: "TXT_SET_PEN", 0xBB96: "TXT_SET_PAPER", 0xBC0E: "SCR_SET_MODE",
     0xBC32: "SCR_SET_INK", 0xBC38: "SCR_SET_BORDER", 0xBC77: "CAS_IN_OPEN",
@@ -221,6 +228,8 @@ class CPC:
         self.key_reads = 0
         self.on_key_read = None               # fonction appelée à chaque lecture
         self.chars = []                       # frappes rendues par KM_WAIT_CHAR
+        self.clavier = QWERTY                 # les 80 touches, dans l'ordre de leurs numéros
+        self.muet = False                     # TXT_VDU_DISABLE
         self.disk = None                      # image .dsk (lecture de secteurs)
         self.disk_path = None                 #   et son fichier (use_disk)
         self.sector_reads = []
@@ -242,6 +251,7 @@ class CPC:
         self.stopped = False
         self.imprimante, self.tops, self.busy, self.pro_micro = 0, 0, 0, None
         self.ligne_busy = None                # fonction (instant) -> 0 ou 1
+        self.fdc = None                       # le contrôleur de disquette (tools/lecteur.py)
         self.di_spans = []                    # (début, fin) interruptions coupées
         self._di_since = None
         self.m.set_output_callback(self._out)
@@ -305,7 +315,9 @@ class CPC:
                 self.busy = self.pro_micro(self) if self.pro_micro else 0
             self.imprimante = value           #   présente le bit suivant
             hi |= 0x10
-        if hi == 0xF4:
+        if hi in (0xFA, 0xFB) and self.fdc:
+            self.fdc.ecrit(port, value, self.t)
+        elif hi == 0xF4:
             self.ppi_a = value
         elif hi == 0xF6:
             self.ppi_c = value
@@ -389,6 +401,8 @@ class CPC:
         if hi == 0xF5:
             busy = self.ligne_busy(self.t) if self.ligne_busy else self.busy
             return 0xBE | busy << 6 | (self.t % 19968 < 512)        # bit 0 : retour de trame
+        if hi == 0xFB and self.fdc:
+            return self.fdc.lit(port, self.t)
         return 0xFF
 
     # --- exécution -----------------------------------------------------------
@@ -507,6 +521,10 @@ class CPC:
         self.m.c = (0x20 if KEY_SHIFT in self.keys else 0) | (0x80 if KEY_CTRL in self.keys else 0)
         self._zero(not pressed)              # NZ = touche enfoncée
 
+    def fw_KM_GET_TRANSLATE(self):           # ce qu'écrit la touche A, sans SHIFT
+        self.m.a = ord(self.clavier[self.m.a])
+        self.m.hl = JUNK * 257
+
     def fw_KM_READ_CHAR(self):               # retenue : une touche attendait
         attendait = bool(self.chars)
         self.m.a = self.chars.pop(0) if attendait else JUNK
@@ -560,7 +578,17 @@ class CPC:
         m.pc = (pc + 3) & 0xFFFF
         self.t += 2000
 
+    def fw_TXT_VDU_ENABLE(self):
+        self.muet = False
+        self._corrupt("af")
+
+    def fw_TXT_VDU_DISABLE(self):
+        self.muet = True
+        self._corrupt("af")
+
     def fw_TXT_OUTPUT(self):                  # tous les registres préservés
+        if self.muet:
+            return
         col, row = self.cur
         if col > 40:
             col, row = 1, row + 1
@@ -680,6 +708,11 @@ class CPC:
         data = self.files.get(name)
         if data is None:
             self._corrupt("af", "bc", "de", "hl")
+            self.m.a = 0x92                   # n'existe pas ; bit 7 : AMSDOS l'a déjà dit à l'écran
+            for x in name + " not found":
+                self.m.a = ord(x)
+                self.fw_TXT_OUTPUT()
+            self.m.a = 0x92
             self._carry(False)
             return
         self.cas_in = data

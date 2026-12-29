@@ -61,6 +61,8 @@ class FauxProMicro:
     def impulsion(self, t):
         self.impulsions += 1
         ecart, self.derniere = t - self.derniere, t
+        if self.synthe and ecart > 600_000 and self.impulsions > 1:
+            self.synthe, self.suite = False, 0            # le CPC est parti (il enregistre) : tout recommence
         if not self.synthe:
             self.suite = self.suite + 1 if 40 <= ecart <= 160 else 0
             self.synthe = self.suite >= 16
@@ -180,6 +182,11 @@ class Banc:
             self.erreurs.append("onde %d : %s" % (len(self.ondes), [k for k in range(len(obtenu)) if obtenu[k] != attendu[k]][:5]))
         if r.deborde:
             self.erreurs.append("onde %d : %d débordements" % (len(self.ondes), r.deborde))
+
+    def recommencer(self):
+        """Le moteur redémarre (après un enregistrement) : ce qui suit se contrôle depuis zéro."""
+        for l in (self.points, self.puce, self.ondes):
+            l.clear()
 
     def jouer(self, fin):
         """Jusqu'à cet instant (µs)."""

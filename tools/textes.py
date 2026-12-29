@@ -176,13 +176,22 @@ RIEN = "-"
 # --- la page du son : des actions (12 lettres) et des messages (13) ------------------------------------------
 ACTIONS = [t("Enregistrer", "Save", "Guardar"), t("Rétablir", "Undo edits", "Deshacer")]
 MESSAGES = ["", t("Disque...", "Disk...", "Disco..."), t("Enregistré !", "Saved!", "¡Guardado!"[1:]), t("Pas de disque", "No disk", "Sin disco"),
-            t("Protégé", "Protected", "Protegido"), t("Sans PERSO", "No PERSO.BNK", "Sin PERSO"), t("Erreur disque", "Disk error", "Error disco")]
+            t("Protégé", "Protected", "Protegido"), t("Sans ", "No ", "Sin ") + "USER.BNK", t("Erreur disque", "Disk error", "Error disco")]
 RIEN_MSG, ECRIT_MSG, BON_MSG, ABSENT_MSG, PROTEGE_MSG, FICHIER_MSG, ERREUR_MSG = range(7)
+
+# --- l'image de chargement (20 lettres) ---------------------------------------------------------------------------
+IMAGE_HAUT = t("TABLES D'ONDES", "WAVETABLE SYNTH", "TABLAS DE ONDAS")
+IMAGE_BAS = t("AU CLAVIER MIDI", "MIDI KEYBOARD", "TECLADO MIDI")
 
 # --- le chargeur (il écrit avec le jeu de lettres du CPC : pas d'accents) ----------------------------------------
 TXT_128 = t("Il faut un CPC de 128 Ko (6128).", "This program needs a 128K CPC (6128).", "Hace falta un CPC de 128 KB (6128).")
 TXT_LECTURE = t("Fichier illisible ou abime.", "This file cannot be read or is damaged.", "Archivo ilegible o danado.")
 TXT_GOTEK = t("Gotek : choisir a nouveau l'image.", "Gotek: select the image again.", "Gotek: elegir la imagen otra vez.")
+
+
+def signes():
+    """Pour le démarrage : (ce qu'écrit une touche, son numéro de lettre), sans les lettres ni les chiffres."""
+    return b"".join(bytes([ord(c), CODE[c]]) for c in "+-*.,!'/:")
 
 
 def decimal(texte):

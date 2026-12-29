@@ -33,6 +33,8 @@ CHAMPS = """banque apage abase amax bpage bbase bmax bsuit boct derive phase phl
 coupe cenv clfo cmol cvel csuivi plfo penv pmol psuivi vib vibmol trem att dec sus rel att2 dec2 sus2 rel2
 lfov lfof lforet fondu vamp vol sub suboct bruit brp brd transp gliss legato""".split()
 LG, LG_NOM = len(CHAMPS), 10                          # puis son nom ; 64 octets en tout
+VERSION = 1                                           # du format : avant-dernier octet de la banque de l'utilisateur
+GRAINE = 0xA5                                         # le dernier ajuste la somme (comme pour tous les fichiers : src/loader.asm)
 
 DEFAUT = dict(banque=BANQUE_4, a=(0, 0, 0), b=(0, 0, 0), bsuit=0, boct=0, derive=0, phase=0, phlfo=0, forme=DROITE, type=BAS, q=2,
               gain=FORT, coupure=27, c_env=0, c_lfo=0, c_mol=0, c_vel=0, suivi=0, p_lfo=0, p_env=0, p_mol=0, p_suivi=0, vib=0, vibmol=0, trem=0,
@@ -80,6 +82,20 @@ def bloc(son):
     assert r["boct"] in (0, 1) and r["suboct"] in (0, 1) and 0 <= r["q"] <= 14 and 0 <= r["gain"] <= 2
     assert 0 <= r["vamp"] <= 63 and 0 <= r["vib"] <= 63 and 0 <= r["vibmol"] <= 63 and 0 <= r["sub"] <= 15 and 0 <= r["bruit"] <= 15
     return bytes(r[c] & 255 for c in CHAMPS)
+
+
+def somme(d):
+    """La somme des fichiers, contrôlée par le chargeur (src/loader.asm, lire)."""
+    s = GRAINE
+    for x in d:
+        s = s + x & 255
+        s = (s << 1 | s >> 7) & 255
+    return s
+
+
+def signer(d):
+    """Le fichier et son dernier octet : la somme tombe à zéro."""
+    return d + bytes([-somme(d) & 255])
 
 
 # Les scies de la banque 6 : à l'endroit, à l'envers

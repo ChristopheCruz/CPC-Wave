@@ -143,7 +143,8 @@ RECU = """                              ; un message juste : C = octet 1, H = oc
           .appel m_reglages
         .sinon                          ; une note : 0nnnnnnn pttvvvvv
           ld a,b : and #60 : ld hl,coup : ld e,(hl) : ld (hl),a
-          xor e : ld e,a                ; E : change à chaque note enfoncée
+          xor e : ld e,a                ; change à chaque note enfoncée, mais ne compte que
+          ld a,(note) : xor c : or e : ld e,a       ;   jusqu'à quatre : une autre hauteur est neuve aussi
           ld a,b : and 128 : ld (porte),a
           .si nz
             ld a,e : or a

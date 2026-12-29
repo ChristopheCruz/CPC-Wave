@@ -679,7 +679,7 @@ ACTIONS = dict(
         .appel m_fiche
         ld a,(ix+10) : cp %(F_NOM)d
         .si z
-          ld a,2 : ld (mode),a : xor a : ld (curseur),a : ld a,(sel)
+          ld a,2 : ld (mode),a : ld (vierge),a : xor a : ld (curseur),a : ld a,(sel)
           .appel m_marque
     """ + AIDE + """
           .saut m_echange
@@ -860,14 +860,28 @@ ACTIONS = dict(
         .saut m_n_ecrire
     """,
     m_n_ecrire="""
-        ld c,a : ld a,(curseur) : ld e,a : ld d,0 : ld hl,s_nom : add hl,de : ld (hl),c : cp 9
+        ld c,a : ld a,(vierge) : or a
+        .si nz                          ; la première frappe efface l'ancien nom (une flèche d'abord : on le corrige)
+          ld hl,s_nom : xor a
+          ld (hl),a : inc hl
+          ld (hl),a : inc hl
+          ld (hl),a : inc hl
+          ld (hl),a : inc hl
+          ld (hl),a : inc hl
+          ld (hl),a : inc hl
+          ld (hl),a : inc hl
+          ld (hl),a : inc hl
+          ld (hl),a : inc hl
+          ld (hl),a : inc hl
+        .fin
+        ld a,(curseur) : ld e,a : ld d,0 : ld hl,s_nom : add hl,de : ld (hl),c : cp 9
         .court c
           inc a
         .fin
         ld (curseur),a : ld a,1 : ld (modif),a
         .saut m_n_montre
     """,
-    m_n_montre="ld hl,sale+2 : ld a,(hl) : or #%(LISTE_SAC)02X : ld (hl),a : ld a,(sel)\n.appel m_marque" + VERS_ECHANGE,
+    m_n_montre="xor a : ld (vierge),a : ld hl,sale+2 : ld a,(hl) : or #%(LISTE_SAC)02X : ld (hl),a : ld a,(sel)\n.appel m_marque" + VERS_ECHANGE,
     m_n_finir="ld a,1 : ld (mode),a\n" + AIDE + "ld a,(sel)\n.appel m_marque" + VERS_ECHANGE,
 )
 
@@ -1044,6 +1058,7 @@ mode:     db 0                  ; 0 : jouer ; 1 : régler ; 2 : écrire un nom ;
 ed_page:  db 0                  ; la page de réglages,
 sel:      db 1                  ;   et la ligne choisie
 curseur:  db 0                  ; dans le nom
+vierge:   db 0                  ; pas encore touché
 place:    db 0                  ; dans la banque de l'utilisateur
 message:  db 0
 modif:    db 0                  ; 1 : le son a changé depuis qu'il a été lu
@@ -1135,7 +1150,7 @@ def fenetre(c, modulations):
     c.entree("m_c_quitter", P)
     c.controle("jp m_quitter")
     c.entree("m_j_disque", P)
-    pose("xor a : ld (enreg),a" + VERS_ECHANGE)
+    c.controle("jp m_disque")
     c.fen += ["m_actions:"] + ["        dw " + ",".join((l + ["m_c_rien"] * 6)[i] for i in range(16)) for l in TABLE_ACTIONS]
     c.fen += ["m_formats: dw " + ",".join("m_v_" + CHANGER[f] if f in CHANGER else "m_c_rien" for f in R.FORMATS),
               "m_ecritures: dw " + ",".join("m_f_" + ECRIRE[f] for f in R.FORMATS)]

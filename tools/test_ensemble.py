@@ -4,6 +4,7 @@ lu sur la disquette ; la puce sonore reçoit ses points.
 
     parties        un jeu au hasard, jusqu'à 400 notes par minute : accords, trilles, molettes,
                    pédale, programmes, horloge MIDI mêlée au reste
+    plaqués        trois à huit touches enfoncées d'un coup : la dernière joue, et elle seule l'arrête
     débranché      le Pro Micro perd son alimentation en plein jeu, puis la retrouve
     sans clavier   il joue do mi sol tout seul : de quoi vérifier le montage
 
@@ -94,13 +95,36 @@ def partie(graine, vite, duree=3e6):
     for r, v in voix.reglages.items():
         assert b.c.mem[b.sym["CTL"] + r] == v, ("réglage", r)
     if 2 in voix.reglages:
-        assert b.v("son") == voix.reglages[2] & 15
+        assert b.v("son") == voix.reglages[2] & 127
     test_moteur.verifier(b)
     test_ecran.comparer(b)
     retards.sort()
     return ("%3d notes (une toutes les %5.1f ms), %3d parties, les autres dépassées aussitôt ; de la touche au son %.1f ms, 9 fois sur 10 "
             "sous %.1f, au pire %.1f ; reconnu en %.0f ms" % (len(demandes), vite / 1000 + .5, len(retards), retards[len(retards) // 2] + .96,
                                                              retards[len(retards) * 9 // 10] + .96, retards[-1] + .96, lien))
+
+
+def plaques(graine, fois=40):
+    """Jusqu'à huit notes pendant un seul échange : le compteur de la liaison (deux bits) a fait le tour."""
+    rng = random.Random(graine)
+    e = Ensemble()
+    b = e.b
+    e.relie()
+    for k in range(fois):
+        notes = rng.sample(range(36, 97), rng.randrange(3, 9))
+        octets = [0x90] + [x for n in notes for x in (n, 100)]            # (statut implicite : deux octets par note)
+        t = e.midi(b.c.t + rng.uniform(1, 9) * MS, octets)
+        b.jouer(t + 45 * MS)
+        assert b.v("porte") and b.v("v_note") == notes[-1] == e.departs[-1][1], (k, notes, b.v("v_note"), e.departs[-1])
+        for n in notes[:-1]:
+            t = e.midi(b.c.t, (0x80, n, 0))
+            b.jouer(t)
+        assert b.v("porte"), (k, "arrêtée par une autre touche")
+        t = e.midi(b.c.t + 1 * MS, (0x80, notes[-1], 0))
+        b.jouer(t + 40 * MS)
+        assert not b.v("porte"), (k, "pas relâchée")
+    test_moteur.verifier(b)
+    return "%d accords de trois à huit touches : la dernière enfoncée joue, elle seule arrête le son" % fois
 
 
 def debranche():
@@ -136,7 +160,7 @@ def sans_clavier():
 
 
 ESSAIS = dict([("partie %d" % g, lambda g=g, v=v: partie(g, v)) for g, v in enumerate((8000, 8000, 8000, 2000, 2000, 30000, 30000, 80000, 80000, 15000))]
-              + [("débranché", debranche), ("sans clavier", sans_clavier)])
+              + [("plaqués %d" % g, lambda g=g: plaques(g)) for g in range(2)] + [("débranché", debranche), ("sans clavier", sans_clavier)])
 
 
 def lancer(nom):

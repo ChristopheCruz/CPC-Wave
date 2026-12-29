@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import dessin as D  # noqa: E402
 import ondes as O  # noqa: E402
+import sons as S  # noqa: E402
 
 PILE, ONDE = 0xC000, 0x3D                     # comme dans gen_moteur.py
 ECRAN = 0xC000
@@ -283,10 +284,17 @@ QUITTE = """
 m_quitter:                      ; ESC : silence, puis le CPC redémarre
         ld sp,#%04X
         ld hl,qu_puce
-qu_1:   ld a,(hl)
+        call puce_met
+        ld bc,#7FC0             ; la mémoire normale, puis la ROM du bas
+        out (c),c
+        ld bc,#7F89
+        out (c),c
+        jp 0
+puce_met:                       ; HL = registre, valeur... #FF
+        ld a,(hl)
         inc hl
         cp #FF
-        jr z,qu_2
+        ret z
         ld b,#F4
         out (c),a
         ld bc,#F6C0
@@ -299,12 +307,7 @@ qu_1:   ld a,(hl)
         ld bc,#F680
         out (c),c
         out (c),0
-        jr qu_1
-qu_2:   ld bc,#7FC0             ; la mémoire normale, puis la ROM du bas
-        out (c),c
-        ld bc,#7F89
-        out (c),c
-        jp 0
+        jr puce_met
 qu_puce: db 7,#3F, 8,0, 9,0, 10,0, #FF
 """ % PILE
 
@@ -337,7 +340,10 @@ def ecran(c):
         c.entree(nom, q)
         c.controle(texte)
     c.l = bas
-    c.haut += QUITTE.split("\n")
+    with open(os.path.join(os.path.dirname(HERE), "src", "disque.asm"), encoding="utf-8") as f:
+        disque = "DQ_PERSO  equ #%04X\nDQ_LG     equ %d\nDQ_TAMPON equ #%04X\nDQ_GRAINE equ #%02X\nDQ_TITRE  equ %d\n" % (
+            F.SONS + 7 * 1024, S.LG + S.LG_NOM, ONDE << 8, S.GRAINE, F.LISTE_SAC) + f.read()
+    c.haut += (QUITTE + disque).split("\n")
 
 
 if __name__ == "__main__":

@@ -55,8 +55,9 @@ def banque7():
 
 def sons(liste):
     """64 octets par son : ses réglages, son nom."""
-    assert len(liste) == G.NB_SONS and S.LG + S.LG_NOM <= 64
-    return b"".join((S.bloc(s) + X.coder(s["nom"], S.LG_NOM)).ljust(64, b"\0") for s in liste)
+    assert len(liste) == G.NB_SONS and S.LG + S.LG_NOM <= 62
+    d = b"".join((S.bloc(s) + X.coder(s["nom"], S.LG_NOM)).ljust(64, b"\0") for s in liste)
+    return d[:-1024] + S.signer(d[-1024:-2] + bytes([S.VERSION]))       # (la dernière banque : comme dans USER.BNK)
 
 
 def toute(liste=None):

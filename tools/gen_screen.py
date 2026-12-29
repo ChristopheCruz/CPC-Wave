@@ -3,11 +3,10 @@
 Une vraie table d'ondes du synthé, vue en perspective : chaque crête est une de
 ses 32 images, de la première (au fond) à la dernière (devant).
 
-    build/serum.scr          l'image compressée (src/loader.asm la décompresse)
     src/loader_inks.asm      sa palette
-    docs/img/chargement.png  un aperçu
+    docs/img/chargement.png  un aperçu (docs/img/chargement-en.png... dans une autre langue)
 
-    python tools/gen_screen.py
+    LANGUE=fr python tools/gen_screen.py       (gen_disque.py la compresse et la met sur la disquette)
 """
 import math
 import os
@@ -20,10 +19,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import ondes  # noqa: E402
-from lz import lz_pack, lz_unpack  # noqa: E402
+import textes as X  # noqa: E402
 
 W, H = 160, 200
-# En haut de l'image.  Un nouveau numéro, et un nouveau nom de fichier (serum-v3.dsk), pour chaque
+# En haut de l'image.  Un nouveau numéro, et un nouveau nom de fichier (...-v4-fr.dsk), pour chaque
 # disquette à essayer : un Gotek HxC retient la place d'une image sur la clé, pas son nom ; une
 # image remplacée par une autre du même nom se lit de travers.
 VERSION = "V4"
@@ -131,12 +130,12 @@ def draw():
             for yy in range(min(y, y0 + (y > y0)), max(y, y0 - (y < y0)) + 1):
                 img.px(x, yy, c)
             avant = y
-    img.centre("CPC-SERUM", 10, lambda j: [PALE, PALE, JAUNE, JAUNE, ORANGE, ORANGE, ROSE, MAGENTA][int(j)], 2, 3, ombre=MARINE)
-    img.centre("TABLES D'ONDES", 42, CYAN)
+    img.centre(X.NOM, 10, lambda j: [PALE, PALE, JAUNE, JAUNE, ORANGE, ORANGE, ROSE, MAGENTA][int(j)], 2, 3, ombre=MARINE)
+    img.centre(X.IMAGE_HAUT, 42, CYAN)
     for y in range(186, H):
         for x in range(W):
             img.px(x, y, NOIR)
-    img.centre("AU CLAVIER MIDI", 190, CIEL)
+    img.centre(X.IMAGE_BAS, 190, CIEL)
     img.texte(VERSION, W - 8 * len(VERSION) - 1, 1, CIEL)
     return img.p
 
@@ -172,19 +171,15 @@ def write_png(path, img, sx=4, sy=2):
 
 
 def main():
+    """-> les 16 Ko de l'écran"""
     assert len(INKS) == 16
     img = draw()
-    scr = to_scr(img)
-    paq = lz_pack(scr)
-    assert lz_unpack(paq) == scr
-    with open(os.path.join(ROOT, "build", "serum.scr"), "wb") as fh:
-        fh.write(paq)
-    write_png(os.path.join(ROOT, "docs", "img", "chargement.png"), img)
+    write_png(os.path.join(ROOT, "docs", "img", "chargement%s.png" % ("" if X.LANGUE == "fr" else "-" + X.LANGUE)), img)
     with open(os.path.join(ROOT, "src", "loader_inks.asm"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write("; Fichier généré par tools/gen_screen.py - ne pas modifier à la main.\n"
                  "; Les 16 encres de l'image de chargement (couleurs du firmware), puis la bordure.\n"
                  "loader_inks:\n        db %s\n        db %d\n" % (",".join("%2d" % n for n in INKS), BORDER))
-    print("OK : build/serum.scr (%d octets), src/loader_inks.asm, docs/img/chargement.png" % len(paq))
+    return to_scr(img)
 
 
 if __name__ == "__main__":
