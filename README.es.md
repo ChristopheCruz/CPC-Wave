@@ -1,42 +1,53 @@
 <div align="center">
 
-![CPC-WAVE: un mar de ondas bajo una puesta de sol](docs/img/chargement-es.png)
+# CPC-Wave
 
-```
-Ready
-RUN"WAVE
-█
-```
+**Un sintetizador de tablas de ondas para el Amstrad CPC 6128**
 
-**Un sintetizador de tablas de ondas para el Amstrad CPC 6128, tocado con un teclado MIDI.**
-El Z80 calcula la onda mientras tocas: dos osciladores, un filtro resonante, dos envolventes y un LFO. Trae 112 sonidos listos para usar y un editor para crear los tuyos.
+Se toca con un teclado MIDI, o con las teclas del CPC.
+Trae 112 sonidos listos para tocar, acordes de tres notas y un editor para crear los tuyos.
 
-![Plataforma](https://img.shields.io/badge/Amstrad-CPC%206128-000080?style=flat-square&labelColor=FFFF00)
-![Motor](https://img.shields.io/badge/15%20625%20puntos-por%20segundo-000080?style=flat-square&labelColor=00FFFF)
-![Sonidos](https://img.shields.io/badge/112%20sonidos-listos%20para%20tocar-000080?style=flat-square&labelColor=FF8000)
-![Lenguaje](https://img.shields.io/badge/Z80-ensamblador%20rasm-000080?style=flat-square&labelColor=00FF00)
-![Firmware](https://img.shields.io/badge/firmware-Pro%20Micro%20v3.0-000080?style=flat-square&labelColor=FF00FF)
+<img src="docs/img/chargement-es.png" width="50%" alt="La imagen de carga: un mar de ondas bajo una puesta de sol"> <img src="docs/img/jeu-es.png" width="48%" alt="El sintetizador mientras se toca: las dos ondas, el filtro, las envolventes, la salida y un piano">
+
+🎧 **[Escuchar los 112 sonidos](https://christophecruz.github.io/CPC-Wave/es/#sounds)** · 💾 **[Descargar el disco](https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-es.dsk)** · 📖 **[Leer la guía de uso](docs/guide.es.md)**
 
 🇪🇸 Español · [🇬🇧 English](README.md) · [🇫🇷 Français](README.fr.md)
 
-📖 **[La guía de uso](docs/guide.es.md)** · 🎵 [Los 112 sonidos](docs/sounds.es.md) · 🎛️ [Los ajustes del editor](docs/settings.es.md)
-
 </div>
 
-> **¿En qué punto está?** El sintetizador se toca en un CPC 6128 real desde el 29 de diciembre de 2026. Los bancos de sonidos, el editor y los acordes llegaron después: por ahora solo han funcionado en simulación ([las pruebas](#pruebas)).
+## 🧰 Lo que necesitas
+
+| Para… | Necesitas |
+|---|---|
+| **escucharlo** | nada: todos los sonidos suenan en [la web](https://christophecruz.github.io/CPC-Wave/es/) |
+| **tocarlo con las teclas del CPC** | un CPC 6128, con un Gotek o su lector de discos |
+| **tocarlo con un teclado MIDI** | lo mismo, más un módulo MIDI 6N138, un Pro Micro de 5 V, dos resistencias de 470 Ω y un conector para el puerto de impresora |
+
+> **Funciona en un CPC 6128 real**, con los bancos, el editor y los acordes ([las pruebas](#pruebas)). **Algunos sonidos todavía chisporrotean:** se está mejorando.
+
+## 💾 Empezar
+
+1. **Disco.** Copia [`cpc-wave-es.dsk`](https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-es.dsk) en tu Gotek o en un disco real. También existe en [inglés](https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-en.dsk) y en [francés](https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-fr.dsk).
+2. **Arranque.** Escribe `RUN"WAVE`. El sintetizador aparece al cabo de unos veinte segundos.
+3. **A tocar.** La fila inferior del teclado toca las notas blancas. `f1` a `f8` eligen un banco, `↑` `↓` un sonido, `RETURN` abre el editor.
+
+**Para tocar con un teclado MIDI**, haz antes esto:
+
+1. **Cableado.** Conecta el módulo y el Pro Micro al puerto de impresora, como se ve [más abajo](#wiring). El CPC ni se abre ni se modifica.
+2. **Firmware.** Abre [`promicro.ino`](promicro/promicro.ino) en el IDE de Arduino, elige la placa «Arduino Leonardo» y súbelo. Los acordes necesitan la versión 3.0.
+3. **Alimentación.** Enciende el Pro Micro y escribe `RUN"WAVE`. El indicador MIDI, arriba a la derecha de la pantalla, se llena.
+
+En un Gotek con el firmware HxC, [da siempre un nombre nuevo a cada disco nuevo](docs/guide.es.md#gotek): si no, la carga puede fallar.
 
 ## 🎹 Lo que sabe hacer
 
-| ![Un sonido rico mientras se toca: las dos ondas, el filtro, las envolventes, la salida](docs/img/jeu-es.png) | ![Un sonido de acordes: tres voces, tres notas](docs/img/accords-es.png) |
-|---|---|
-| **Sonidos ricos, una nota a la vez.** La pantalla muestra las ondas, el filtro y las envolventes tal como se calculan. | **Acordes de tres notas**, con las ondas cuadradas del chip, un motivo y un vibrato. |
-| ![El editor, página del filtro](docs/img/reglages-es.png) | ![La página que guarda un sonido](docs/img/enregistrer-es.png) |
-| **Un editor.** RETURN lo abre, y cada cambio se oye mientras tocas. | **Tus sonidos en el disco.** Dieciséis lugares, en un banco propio. |
+| ![Un sonido de acordes: tres voces, tres notas](docs/img/accords-es.png) | ![El editor, página del filtro](docs/img/reglages-es.png) | ![La página que guarda un sonido](docs/img/enregistrer-es.png) |
+|---|---|---|
+| **Acordes de tres notas**, con las ondas cuadradas del chip. | **Un editor.** Cada cambio se oye mientras tocas. | **Tus propios sonidos**, guardados en el disco: dieciséis lugares. |
 
-- **Responde rápido:** de 11 a 14 ms entre la tecla y el sonido, de 3 a 5 ms en los acordes (valores medianos, en simulación).
+- **Sonidos ricos, una nota a la vez:** dos osciladores de tablas de ondas, una saturación, un filtro resonante, dos envolventes y un LFO.
 - **Sigue a tu teclado:** fuerza de pulsación, ruedas de tono y de modulación, pedal, programas 1 a 128.
-- **También se toca sin material**, con las teclas del CPC.
-- **Existe en tres idiomas:** español, inglés y francés.
+- **Responde rápido:** de 11 a 14 ms entre la tecla y el sonido, de 3 a 5 ms en los acordes (valores medianos, en simulación).
 
 ## 🎵 Los bancos de sonidos
 
@@ -51,11 +62,13 @@ El Z80 calcula la onda mientras tocas: dos osciladores, un filtro resonante, dos
 | `f7` | Acordes | tres notas a la vez |
 | `f8` | Usuario | tus propios sonidos |
 
-La lista completa, con el efecto de la rueda en cada uno: [los 112 sonidos](docs/sounds.es.md).
+Dos páginas de referencia: [los 112 sonidos](docs/sounds.es.md), con el efecto de la rueda en cada uno, y [los ajustes del editor](docs/settings.es.md).
 
-## 🔌 El montaje
+<a id="wiring"></a>
 
-Es el de [CPC-MIDI](https://cpc-midi.slr-ai.com/es/tutorial.html), **más el cable STROBE**, que aquí es imprescindible.
+## 🔌 El cableado
+
+![Esquema de cableado: teclado MIDI, módulo 6N138, Pro Micro y puerto de impresora del CPC 6128](docs/img/cablage-es.png)
 
 | De | A | |
 |---|---|---|
@@ -66,21 +79,13 @@ Es el de [CPC-MIDI](https://cpc-midi.slr-ai.com/es/tutorial.html), **más el cab
 | Pro Micro **TXO** (pin 1) | CPC **11** (BUSY), con 470 Ω | las notas, cuando el CPC las pide |
 | CPC **1** (STROBE), con 470 Ω | Pro Micro **2** | **la petición del CPC** |
 
-## 💾 Empezar
-
-1. **Firmware.** Pon [`promicro/promicro.ino`](promicro/promicro.ino) en el Pro Micro con el IDE de Arduino (placa «Arduino Leonardo»). Los acordes necesitan la versión 3.0.
-2. **Disco.** Copia [`cpc-wave-es.dsk`](build/cpc-wave-es.dsk) en tu Gotek o en un disco real. También existe en [inglés](build/cpc-wave-en.dsk) y en [francés](build/cpc-wave-fr.dsk). En un Gotek con el firmware HxC, [dale siempre un nombre nuevo](docs/guide.es.md#gotek).
-3. **Arranque.** Alimenta el Pro Micro y escribe `RUN"WAVE`.
-4. **A tocar.** `f1` a `f8` eligen un banco, `↑` `↓` un sonido.
-
-📖 **[La guía de uso](docs/guide.es.md)** detalla cada paso y las averías posibles.
+Es el montaje de [CPC-MIDI](https://cpc-midi.slr-ai.com/es/tutorial.html), cuyo tutorial muestra cada paso. **El cable STROBE, opcional allí, aquí es imprescindible.**
 
 ## 🧠 Cómo funciona
 
 El chip de sonido del CPC solo sabe hacer ondas cuadradas y ruido. Pero tiene un control de volumen: cambiándolo 15 625 veces por segundo, se dibuja la onda que se quiera.
 
-- **Todo se calcula en directo.** Mientras suena una onda, el Z80 calcula la siguiente, filtro incluido. No falta ni un punto, aunque la pantalla se mueva.
-- **Sin soplo.** Cada onda contiene un número entero de ciclos de la nota y suena en bucle.
+- **Todo se calcula en directo.** Mientras suena una onda, el Z80 calcula la siguiente, filtro incluido.
 - **Es el CPC quien pide las notas.** No puede escuchar una línea MIDI mientras toca. El Pro Micro las guarda y las entrega cuando el CPC envía un impulso por STROBE.
 
 Para saber más (en francés): [el motor de sonido](docs/moteur.md) y [la conexión con el Pro Micro](docs/liaison.md).
@@ -93,11 +98,13 @@ Para saber más (en francés): [el motor de sonido](docs/moteur.md) y [la conexi
 |---|---|---|
 | 1 | [El motor](docs/essai-1/README.md), con seis demos calculadas de antemano | 🟢 el mismo sonido que la simulación (24 de diciembre de 2026) |
 | 2 | El sintetizador con un teclado MIDI, dieciséis sonidos | 🟢 funciona (29 de diciembre de 2026) |
-| 3 | [Los bancos, el editor, los acordes](docs/essai.md) | ⚪ por hacer |
+| 3 | [Los bancos, el editor, los acordes](docs/essai.md) | 🟢 funciona, pero algunos sonidos chisporrotean (30 de diciembre de 2026) |
 
 Las pruebas automáticas comparan el Z80 simulado con un modelo escrito aparte, punto por punto. El disco real también funciona en el emulador Caprice32, con las ROM originales.
 
-## 🛠️ Compilar y probar
+<a id="dev"></a>
+
+## 🛠️ Para desarrolladores
 
 Hacen falta [RASM](https://github.com/EdouardBERGE/rasm), Python con `numpy` y `z80`, y el proyecto [CPC-DISK](https://github.com/ChristopheCruz/CPC-DISK) en la carpeta de al lado.
 
@@ -113,24 +120,29 @@ python tools/test_disque.py       # el disco, desde RUN"WAVE hasta guardar un so
 python tools/test_liaison.py      # el firmware, en un Pro Micro simulado
 python tools/test_ensemble.py     # toda la cadena: bytes MIDI, Pro Micro, disco, CPC
 python tools/test_docs.py         # los enlaces, las imágenes, las páginas de referencia
+python tools/test_site.py         # la web
 ```
 
 `test_liaison` y `test_ensemble` necesitan también `node` y `avr8js` (`npm install avr8js`, y `AVR8JS` = su carpeta).
 
-## 📁 Organización
+La web se fabrica con este repositorio: `tools/gen_audio.py` graba los 112 sonidos con el motor real, `tools/gen_site.py` escribe las páginas.
 
 | Carpeta | Contenido |
 |---|---|
 | `build/` | los discos listos para usar, uno por idioma |
 | `promicro/` | el firmware del Pro Micro (Arduino) |
 | `src/` | el programa del CPC (ensamblador Z80, rasm); `moteur.asm` lo escribe `tools/gen_moteur.py` |
-| `tools/` | los sonidos, lo que fabrica el disco, el CPC simulado y las pruebas |
-| `docs/` | la guía de uso, las referencias, las notas técnicas |
+| `tools/` | los sonidos, lo que fabrica el disco y la web, el CPC simulado y las pruebas |
+| `docs/` | la guía de uso, las referencias, las notas técnicas y la web |
 
-Ver también [CPC-MIDI](https://github.com/ChristopheCruz/CPC-MIDI), la interfaz MIDI, [SEQ-16](https://github.com/ChristopheCruz/CPC-SEQ-16), el secuenciador chiptune, y [CPC-DISK](https://github.com/ChristopheCruz/CPC-DISK), el editor de discos.
+## 🔗 Ver también
+
+- [CPC-MIDI](https://cpc-midi.slr-ai.com/es/): la interfaz MIDI que se usa aquí.
+- [SEQ-16](https://seq16.slr-ai.com/es/): el secuenciador chiptune.
+- [CPC-DISK](https://github.com/ChristopheCruz/CPC-DISK): el editor de discos.
 
 ## 📜 Licencia
 
-[MIT](LICENSE). Las letras del título vienen de Press Start 2P, con licencia [OFL](docs/OFL-PressStart2P.txt).
+[MIT](LICENSE). Los títulos usan la tipografía Press Start 2P y la web usa también VT323, ambas con licencia OFL ([1](docs/OFL-PressStart2P.txt), [2](docs/OFL-VT323.txt)).
 
 La idea viene de los sintetizadores de tablas de ondas como Serum, un producto de Xfer Records. Este proyecto no tiene ninguna relación con ellos ni contiene nada de su programa. Amstrad, Schneider, CPC y Arduino son marcas de sus respectivos propietarios.

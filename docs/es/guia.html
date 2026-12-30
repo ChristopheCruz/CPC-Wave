@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPC-Wave · Guía de uso</title>
+<meta name="description" content="La guía de uso de CPC-Wave: el material, el disco en un Gotek, tocar con un teclado MIDI o con las teclas del CPC, los acordes, el editor, guardar sonidos y resolver problemas.">
+<meta name="theme-color" content="#000080">
+<link rel="canonical" href="https://christophecruz.github.io/CPC-Wave/es/guia.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://christophecruz.github.io/CPC-Wave/es/guia.html">
+<meta property="og:site_name" content="CPC-Wave">
+<meta property="og:title" content="CPC-Wave · Guía de uso">
+<meta property="og:description" content="La guía de uso de CPC-Wave: el material, el disco en un Gotek, tocar con un teclado MIDI o con las teclas del CPC, los acordes, el editor, guardar sonidos y resolver problemas.">
+<meta property="og:image" content="https://christophecruz.github.io/CPC-Wave/assets/img/og-cpc-wave.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="La imagen de CPC-Wave: un mar de ondas bajo una puesta de sol">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://christophecruz.github.io/CPC-Wave/guide.html">
+<link rel="alternate" hreflang="fr" href="https://christophecruz.github.io/CPC-Wave/fr/guide.html">
+<link rel="alternate" hreflang="es" href="https://christophecruz.github.io/CPC-Wave/es/guia.html">
+<link rel="alternate" hreflang="x-default" href="https://christophecruz.github.io/CPC-Wave/guide.html">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon.png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/PressStart2P-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script>document.documentElement.className+=" js";</script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="site-header">
+<div class="wrap">
+<a class="logo" href="../es/index.html" aria-label="CPC-Wave, página de inicio">CPC<span>-</span>Wave</a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menú</button>
+<nav aria-label="Principal" class="nav-wrap">
+<ul class="nav" id="nav"><li><a href="../es/index.html#sounds">Escuchar</a></li><li><a href="../es/index.html#wiring">Cableado</a></li><li><a href="../es/index.html#download">Descargar</a></li><li><a href="../es/guia.html" aria-current="page">Guía de uso</a></li><li><a href="../es/ajustes.html">Ajustes</a></li></ul>
+</nav>
+<ul class="langs" aria-label="Idioma"><li><a href="../guide.html" hreflang="en" lang="en" title="English" aria-label="English">EN</a></li><li><a href="../fr/guide.html" hreflang="fr" lang="fr" title="Français" aria-label="Français">FR</a></li><li><span aria-current="true" title="Español">ES</span></li></ul>
+</div>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="hero court" aria-labelledby="top-title">
+<div class="wrap">
+<p class="tag">CPC-WAVE, PASO A PASO</p>
+<h1 id="top-title">Guía de uso</h1>
+<p class="lead">CPC-Wave es un sintetizador para el Amstrad CPC 6128. Se toca con un teclado MIDI o con las teclas del CPC.</p>
+<nav aria-label="Índice"><ul class="toc"><li><a href="#1-el-material">1. El material</a></li><li><a href="#2-actualizar-el-pro-micro">2. Actualizar el Pro Micro</a></li><li><a href="#3-poner-el-disco-en-un-gotek">3. Poner el disco en un Gotek</a></li><li><a href="#4-arrancar">4. Arrancar</a></li><li><a href="#5-elegir-un-sonido">5. Elegir un sonido</a></li><li><a href="#6-tocar-con-el-teclado-midi">6. Tocar con el teclado MIDI</a></li><li><a href="#7-tocar-acordes">7. Tocar acordes</a></li><li><a href="#8-tocar-con-las-teclas-del-cpc">8. Tocar con las teclas del CPC</a></li><li><a href="#9-ajustar-un-sonido">9. Ajustar un sonido</a></li><li><a href="#10-guardar-un-sonido">10. Guardar un sonido</a></li><li><a href="#11-la-pantalla">11. La pantalla</a></li><li><a href="#12-si-no-funciona">12. Si no funciona</a></li></ul></nav>
+</div>
+</section>
+
+<section class="doc" aria-label="Guía de uso">
+<div class="wrap">
+<figure class="crt-fig"><div class="crt"><img src="../img/jeu-es.png" width="1032" height="672" alt="El sintetizador mientras se toca" loading="lazy" decoding="async"></div></figure>
+<h2 id="1-el-material">1. El material</h2>
+<ul>
+<li>Un CPC 6128: hacen falta los 128 KB.</li>
+<li>El montaje de <a href="https://cpc-midi.slr-ai.com/es/tutorial.html">CPC-MIDI</a>: un módulo MIDI y un Pro Micro, en el puerto de impresora.</li>
+<li><strong>El cable STROBE es imprescindible aquí:</strong> pin 1 del puerto de impresora, resistencia de 470 Ω, pin 2 del Pro Micro. MIDITEST podía funcionar sin él.</li>
+</ul>
+<p>Sin este montaje, el sintetizador también funciona: las teclas del CPC tocan las notas.</p>
+<h2 id="2-actualizar-el-pro-micro">2. Actualizar el Pro Micro</h2>
+<p><strong>Los acordes con el teclado MIDI necesitan la versión 3.0.</strong> Con la 2.0 funciona todo lo demás, pero un sonido de acordes solo toca una nota a la vez. MIDITEST funciona con las dos.</p>
+<ol class="steps">
+<li>Conecta el Pro Micro al PC por USB.</li>
+<li>Abre <a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/promicro/promicro.ino">promicro/promicro.ino</a> en el IDE de Arduino.</li>
+<li>En <strong>Herramientas</strong>, elige la placa <strong>Arduino Leonardo</strong> y su puerto.</li>
+<li>Haz clic en <strong>Subir</strong>.</li>
+<li>Abre el monitor serie y escribe <code>c</code>. La respuesta debe empezar por <code>CPC-MIDI v3.0</code>.</li>
+</ol>
+<p>Con <code>arduino-cli</code>, sustituye COM10 por tu puerto:</p>
+<pre>arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro/promicro-v3.0.hex</pre>
+<p>Si el IDE no ve la placa, une RST con GND dos veces seguidas: espera un programa durante 8 segundos.</p>
+<h2 id="3-poner-el-disco-en-un-gotek"><span id="gotek"></span>3. Poner el disco en un Gotek</h2>
+<p>El disco existe en tres idiomas: <code>cpc-wave-es.dsk</code>, <code>cpc-wave-en.dsk</code> y <code>cpc-wave-fr.dsk</code>.</p>
+<p>Con el firmware HxC, el Gotek recuerda <strong>el lugar</strong> de cada imagen en la memoria USB, no su nombre. Si sustituyes una imagen por otra con el mismo nombre, la lectura se vuelve imprevisible: un programa puede funcionar y otro no (<a href="https://github.com/keirf/flashfloppy/wiki/Image-Navigation-Modes">explicación, en inglés</a>).</p>
+<ol class="steps">
+<li>Copia el disco en la memoria USB <strong>con un nombre nuevo</strong>, sin sobrescribir el anterior.</li>
+<li>En el CPC, abre el cargador HxC: <code>RUN"HXC</code>.</li>
+<li>Elige una casilla con Ctrl + flecha izquierda o derecha.</li>
+<li>Ve a la nueva imagen y pulsa ESPACIO.</li>
+<li>Pulsa ESC, y después Y cuando pregunte «Save ?».</li>
+</ol>
+<p>Si aun así has sustituido una imagen, repite los pasos 2 a 5 antes de usarla.</p>
+<h2 id="4-arrancar">4. Arrancar</h2>
+<ol class="steps">
+<li>Alimenta el Pro Micro.</li>
+<li>Escribe <code>RUN"WAVE</code>. Aparece la imagen de abajo y después el sintetizador, al cabo de unos veinte segundos. El número de versión está arriba a la derecha, y una barra avanza bajo la imagen.</li>
+<li>Mira el testigo <strong>MIDI</strong>, arriba a la derecha. Se llena en cuanto responde el Pro Micro.</li>
+</ol>
+<figure class="crt-fig"><div class="crt"><img src="../img/chargement-es.png" width="640" height="400" alt="La imagen de carga" loading="lazy" decoding="async"></div></figure>
+<p>Si un archivo no se puede leer, el cargador lo intenta cuatro veces y después muestra su nombre y el error. Con un Gotek, elige entonces la imagen otra vez (<a href="#gotek">parte 3</a>).</p>
+<p>Mientras el Pro Micro no reciba nada del teclado MIDI, toca do, mi, sol cada 4 segundos. Es normal, y práctico para comprobar el montaje.</p>
+<h2 id="5-elegir-un-sonido">5. Elegir un sonido</h2>
+<p>El sintetizador tiene <strong>112 sonidos listos para usar</strong>, en siete bancos de dieciséis. El octavo es para los tuyos.</p>
+<div class="table-wrap reglages"><table>
+<thead><tr><th scope="col">Tecla</th><th scope="col">Banco</th><th scope="col">Programas MIDI</th></tr></thead>
+<tbody>
+<tr><td data-label="Tecla" class="wrapok">f1</td><td data-label="Banco" class="wrapok">Esenciales</td><td data-label="Programas MIDI" class="wrapok">1 a 16</td></tr>
+<tr><td data-label="Tecla" class="wrapok">f2</td><td data-label="Banco" class="wrapok">Bajos</td><td data-label="Programas MIDI" class="wrapok">17 a 32</td></tr>
+<tr><td data-label="Tecla" class="wrapok">f3</td><td data-label="Banco" class="wrapok">Solos</td><td data-label="Programas MIDI" class="wrapok">33 a 48</td></tr>
+<tr><td data-label="Tecla" class="wrapok">f4</td><td data-label="Banco" class="wrapok">Fondos</td><td data-label="Programas MIDI" class="wrapok">49 a 64</td></tr>
+<tr><td data-label="Tecla" class="wrapok">f5</td><td data-label="Banco" class="wrapok">Teclados</td><td data-label="Programas MIDI" class="wrapok">65 a 80</td></tr>
+<tr><td data-label="Tecla" class="wrapok">f6</td><td data-label="Banco" class="wrapok">Voces y FX</td><td data-label="Programas MIDI" class="wrapok">81 a 96</td></tr>
+<tr><td data-label="Tecla" class="wrapok">f7</td><td data-label="Banco" class="wrapok">Acordes</td><td data-label="Programas MIDI" class="wrapok">97 a 112</td></tr>
+<tr><td data-label="Tecla" class="wrapok">f8</td><td data-label="Banco" class="wrapok">Usuario</td><td data-label="Programas MIDI" class="wrapok">113 a 128</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>En el CPC:</strong> f1 a f8 (el teclado numérico) eligen el banco, TAB pasa al siguiente, ↑ y ↓ eligen el sonido.</li>
+<li><strong>En el teclado MIDI:</strong> los programas 1 a 128.</li>
+</ul>
+<p>La lista completa, con el efecto de la rueda en cada sonido: <a href="../es/index.html#sounds">los 112 sonidos</a>.</p>
+<h2 id="6-tocar-con-el-teclado-midi">6. Tocar con el teclado MIDI</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Gesto</th><th scope="col">Efecto</th></tr></thead>
+<tbody>
+<tr><td data-label="Gesto" class="wrapok">Una tecla</td><td data-label="Efecto" class="wrapok">La nota. Cuanto más fuerte tocas, más fuerte es el sonido, y a menudo más brillante.</td></tr>
+<tr><td data-label="Gesto" class="wrapok">Una segunda tecla sin soltar la primera</td><td data-label="Efecto" class="wrapok">La nueva nota ocupa su lugar. Algunos sonidos se deslizan de una a otra.</td></tr>
+<tr><td data-label="Gesto" class="wrapok">Rueda de tono</td><td data-label="Efecto" class="wrapok">Dos semitonos hacia arriba o hacia abajo.</td></tr>
+<tr><td data-label="Gesto" class="wrapok">Rueda de modulación</td><td data-label="Efecto" class="wrapok">Abre el filtro, cambia la onda o añade vibrato, según el sonido.</td></tr>
+<tr><td data-label="Gesto" class="wrapok">Pedal</td><td data-label="Efecto" class="wrapok">Mantiene las notas.</td></tr>
+</tbody></table></div>
+<p>Al soltar la última tecla el sonido se para, aunque haya otras pulsadas. Los acordes son la excepción: cada nota tiene su propia voz.</p>
+<p>Si tu teclado tiene mandos, también funcionan: volumen (controlador 7), resonancia (71), relajación (72), ataque (73), corte del filtro (74). Se escuchan todos los canales MIDI.</p>
+<h2 id="7-tocar-acordes">7. Tocar acordes</h2>
+<figure class="crt-fig"><div class="crt"><img src="../img/accords-es.png" width="1032" height="672" alt="Tres voces, tres notas" loading="lazy" decoding="async"></div></figure>
+<p>Los sonidos del banco 7 tocan <strong>hasta tres notas a la vez</strong>, una por canal del chip. Una cuarta tecla ocupa el lugar de la nota más antigua.</p>
+<p>Estos sonidos son más sencillos que los demás: ondas cuadradas, sin tablas de ondas ni filtro. Tienen su envolvente, un vibrato, un pequeño motivo que se repite, un salto de altura al principio y ruido en el ataque.</p>
+<h2 id="8-tocar-con-las-teclas-del-cpc">8. Tocar con las teclas del CPC</h2>
+<ul>
+<li><strong>Fila de abajo del teclado:</strong> las notas blancas, a partir de un do. La fila de encima hace las negras.</li>
+<li><strong>Fila bajo los números:</strong> la octava siguiente. Los números hacen las negras.</li>
+<li><strong>← y →:</strong> una octava más abajo, una octava más arriba.</li>
+<li><strong>ESPACIO:</strong> corta el sonido.</li>
+<li><strong>ESC:</strong> sale. El sintetizador pide confirmación: ESC otra vez para reiniciar el CPC, ESPACIO para quedarte.</li>
+</ul>
+<h2 id="9-ajustar-un-sonido">9. Ajustar un sonido</h2>
+<figure class="crt-fig"><div class="crt"><img src="../img/reglages-es.png" width="1032" height="672" alt="El editor, página del filtro" loading="lazy" decoding="async"></div></figure>
+<p><strong>RETURN</strong> abre el editor con el sonido actual. Puedes seguir tocando: cada cambio se oye al momento.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Tecla</th><th scope="col">Efecto</th></tr></thead>
+<tbody>
+<tr><td data-label="Tecla" class="wrapok">↑ ↓</td><td data-label="Efecto" class="wrapok">elegir un ajuste</td></tr>
+<tr><td data-label="Tecla" class="wrapok">← →</td><td data-label="Efecto" class="wrapok">cambiar su valor; más deprisa si mantienes la tecla</td></tr>
+<tr><td data-label="Tecla" class="wrapok">f1 a f7, o TAB</td><td data-label="Efecto" class="wrapok">cambiar de página (f1 a f5 para un sonido de acordes)</td></tr>
+<tr><td data-label="Tecla" class="wrapok">ESC</td><td data-label="Efecto" class="wrapok">cerrar el editor</td></tr>
+</tbody></table></div>
+<p>Una estrella después del nombre recuerda que el sonido ha cambiado. Se queda así hasta que elijas otro.</p>
+<p>Cada ajuste está explicado en <a href="../es/ajustes.html">los ajustes del editor</a>.</p>
+<h2 id="10-guardar-un-sonido">10. Guardar un sonido</h2>
+<figure class="crt-fig"><div class="crt"><img src="../img/enregistrer-es.png" width="1032" height="672" alt="La página «Sonido»" loading="lazy" decoding="async"></div></figure>
+<ol class="steps">
+<li>Deja el disco del sintetizador en la unidad A. No debe estar protegido contra escritura.</li>
+<li>En el editor, ve a la última página (<strong>f7</strong>, o <strong>f5</strong> para un sonido de acordes).</li>
+<li>Para cambiar el nombre, pulsa RETURN en la primera línea, escribe y pulsa RETURN. Diez letras como máximo.</li>
+<li>Elige un <strong>lugar</strong>, de 1 a 16. La línea de abajo muestra lo que ya hay ahí, y que será reemplazado.</li>
+<li>Ve a <strong>Guardar</strong> y pulsa RETURN.</li>
+</ol>
+<p>El sonido se corta de tres a seis segundos, el tiempo de escribir. El mensaje «Guardado!» lo confirma. El sonido está ahora en el banco 8, y ahí seguirá la próxima vez que arranques.</p>
+<p>Los sonidos originales no cambian nunca. <strong>Deshacer</strong> anula tus ajustes.</p>
+<p>Para llevar tus sonidos a una nueva versión del sintetizador, copia el archivo <code>USER.BNK</code> de un disco a otro.</p>
+<h2 id="11-la-pantalla">11. La pantalla</h2>
+<ul>
+<li><strong>Osc A, Osc B:</strong> el cuadro que lee cada oscilador. Cambia cuando el sonido recorre sus ondas.</li>
+<li><strong>Filtro:</strong> lo que pasa, de los graves a la izquierda a los agudos a la derecha. El pico es la resonancia.</li>
+<li><strong>Vol, Env, LFO:</strong> el volumen, la segunda envolvente y el LFO, uno sobre otro.</li>
+<li><strong>Salida:</strong> la onda enviada al chip.</li>
+<li><strong>Voz 1, 2, 3:</strong> en un sonido de acordes, la onda cuadrada de cada voz; sus volúmenes están en el cuarto cuadro.</li>
+<li><strong>Piano:</strong> las notas que suenan.</li>
+</ul>
+<h2 id="12-si-no-funciona">12. Si no funciona</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Lo que ves</th><th scope="col">Qué comprobar</th></tr></thead>
+<tbody>
+<tr><td data-label="Lo que ves" class="wrapok">«Archivo ilegible o danado.»</td><td data-label="Qué comprobar" class="wrapok">En un Gotek HxC, elige la imagen otra vez (<a href="#gotek">parte 3</a>).</td></tr>
+<tr><td data-label="Lo que ves" class="wrapok">El testigo MIDI sigue vacío</td><td data-label="Qué comprobar" class="wrapok">¿El Pro Micro está alimentado? ¿Tiene la versión 3.0? ¿El cable STROBE está bien conectado?</td></tr>
+<tr><td data-label="Lo que ves" class="wrapok">El testigo está lleno, pero no suena ninguna nota</td><td data-label="Qué comprobar" class="wrapok">¿Parpadea el led RX del Pro Micro cuando tocas? Si no, es el módulo MIDI o su cable.</td></tr>
+<tr><td data-label="Lo que ves" class="wrapok">Un sonido de acordes solo toca una nota</td><td data-label="Qué comprobar" class="wrapok">El Pro Micro aún tiene la versión 2.0 (<a href="#2-actualizar-el-pro-micro">parte 2</a>).</td></tr>
+<tr><td data-label="Lo que ves" class="wrapok">«Protegido» al guardar</td><td data-label="Qué comprobar" class="wrapok">Quita la protección del disco, o de la imagen en la memoria USB.</td></tr>
+<tr><td data-label="Lo que ves" class="wrapok">«Sin disco»</td><td data-label="Qué comprobar" class="wrapok">La unidad A está vacía, o no hay ninguna imagen elegida en el Gotek.</td></tr>
+<tr><td data-label="Lo que ves" class="wrapok">«Sin USER.BNK»</td><td data-label="Qué comprobar" class="wrapok">No es el disco del sintetizador.</td></tr>
+<tr><td data-label="Lo que ves" class="wrapok">«Error disco»</td><td data-label="Qué comprobar" class="wrapok">La escritura ha fallado. Inténtalo otra vez, o con una copia del disco.</td></tr>
+<tr><td data-label="Lo que ves" class="wrapok">«Hace falta un CPC de 128 KB (6128).»</td><td data-label="Qué comprobar" class="wrapok">El programa no funciona en un 464 ni en un 664.</td></tr>
+</tbody></table></div>
+<p>Para estar seguro del cable STROBE: mientras el sintetizador funciona, escribe <code>c</code> varias veces en el monitor serie. El número de impulsos (<code>impulsions</code>) debe aumentar.</p>
+</div>
+</section>
+
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>Hecho con <span class="heart" aria-label="amor">♥</span> para el CPC · <a href="https://github.com/ChristopheCruz/CPC-Wave">CPC-Wave en GitHub</a> · mira también <a href="https://cpc-midi.slr-ai.com/es/">CPC-MIDI</a>, la interfaz MIDI, <a href="https://seq16.slr-ai.com/es/">SEQ-16</a>, el secuenciador chiptune, y <a href="https://github.com/ChristopheCruz/CPC-DISK">CPC DISK</a>, el editor de discos.</p>
+<p>CPC-Wave se publica bajo <a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/LICENSE">licencia MIT</a>. La idea viene de los sintetizadores de tablas de ondas como Serum, un producto de Xfer Records; este proyecto no tiene relación con ellos ni contiene nada de su programa. Amstrad, Schneider, CPC y Arduino son marcas de sus respectivos propietarios.</p>
+</div>
+</footer>
+</body>
+</html>

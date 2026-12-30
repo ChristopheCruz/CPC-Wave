@@ -15,6 +15,7 @@ LANGUES = "en", "fr", "es"
 PAGES = {"README": "", "guide": "docs", "sounds": "docs", "settings": "docs"}
 AUTRES = ["docs/moteur.md", "docs/liaison.md", "docs/essai.md", "docs/essai-1/README.md", "docs/release-notes.md"]
 LIEN = re.compile(r"!?\[[^\[\]]*(?:!\[[^\]]*\]\([^)]*\))?[^\[\]]*\]\(([^)\s]+)\)")
+IMAGE = re.compile(r'<img src="([^"]+)" width="\d+%" alt="[^"]+">')
 
 
 def chemin(page, langue):
@@ -42,7 +43,7 @@ def liens():
     n, images, web = 0, set(), set()
     for f in TOUTES:
         texte = lire(f)
-        for cible in LIEN.findall(texte):
+        for cible in LIEN.findall(texte) + IMAGE.findall(texte):
             n += 1
             if cible.startswith("http"):
                 web.add(cible)
@@ -55,7 +56,7 @@ def liens():
             if vers.endswith(".png"):
                 images.add(vers.replace(os.sep, "/"))
     suivis = subprocess.run(["git", "ls-files", "docs"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
-    seules = {x for x in suivis if x.endswith(".png")} - images
+    seules = {x for x in suivis if x.endswith(".png") and not x.startswith("docs/assets/")} - images      # assets/ : le site (test_site.py)
     assert not seules, "images dont personne ne se sert : %s" % sorted(seules)
     if "--web" in sys.argv:
         for u in sorted(web):
@@ -115,8 +116,9 @@ def prive():
     for f in fichiers:
         with open(os.path.join(ROOT, f), "rb") as h:
             texte = h.read().decode("latin-1")
-        texte = texte.replace("cody@zone38.net", "")   # l'auteur de la police : sa licence demande de le citer
-        m = motif.search(texte) if not f.endswith((".png", ".dsk")) else None
+        for auteur in ("cody@zone38.net", "peter.hull@oikoi.com"):      # les auteurs des deux polices : leur licence demande de les citer
+            texte = texte.replace(auteur, "")
+        m = motif.search(texte) if not f.endswith((".png", ".dsk", ".mp3", ".woff2")) else None
         assert not m, (f, m[0])
     return "%d fichiers suivis, rien de personnel" % len(fichiers)
 

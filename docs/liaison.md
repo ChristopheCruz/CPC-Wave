@@ -66,4 +66,4 @@ En simulation, avec le vrai programme (`promicro/promicro-v3.0.hex`) dans une pu
 - **Les 128 programmes** suivis aussitôt d'un accord : rien de perdu.
 - **MIDITEST :** les mêmes notes et les mêmes programmes, dans le même ordre, qu'avec la version 1.1 du programme.
 
-La version 2 a été essayée sur un vrai CPC ([essai n° 2](essai.md#les-essais-précédents)). La version 3 attend l'[essai n° 3](essai.md).
+Les versions 2 et 3 marchent sur un vrai CPC ([essais n° 2 et 3](essai.md)).

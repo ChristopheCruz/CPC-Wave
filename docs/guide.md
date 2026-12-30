@@ -2,7 +2,7 @@
 
 **English** · [Français](guide.fr.md) · [Español](guide.es.md)
 
-CPC-WAVE is a synthesizer for the Amstrad CPC 6128. You play it with a MIDI keyboard, or with the CPC's own keys.
+CPC-Wave is a synthesizer for the Amstrad CPC 6128. You play it with a MIDI keyboard, or with the CPC's own keys.
 
 ![The synth while playing](img/jeu-en.png)
 
