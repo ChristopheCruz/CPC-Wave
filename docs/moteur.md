@@ -11,7 +11,7 @@ La technique est connue pour rejouer des sons enregistrés. Ici, le Z80 **calcul
 Une onde fait 20 à 127 points. Elle contient un nombre entier de périodes de la note, et tourne en boucle.
 
 - **Justesse :** 4 centièmes de demi-ton d'écart en moyenne, 12,5 au pire, molette et vibrato compris. En dessous de la note MIDI 50 (un ré grave), les points sont deux fois moins nombreux : 7 812 par seconde.
-- **Pas de souffle :** la même onde se répète à l'identique, donc les erreurs d'arrondi tombent sur les harmoniques de la note, pas à côté.
+- **Un bruit d'arrondi qui change avec l'onde :** tant que la même onde se répète, ses erreurs d'arrondi tombent sur les harmoniques de la note et s'entendent peu. Mais chaque nouvelle onde change leur dessin, 35 à 110 fois par seconde : c'est le grésillement des sons riches. La sortie, plus bas, est faite pour le réduire.
 
 Pendant qu'une onde joue, la suivante se calcule. Elle prend sa place à la fin d'un cycle, sans saut.
 
@@ -27,7 +27,7 @@ oscillateur B ─┘
 - **Saturation :** une table de 256 valeurs, quatre formes au choix.
 - **Filtre :** passe-bas ou passe-bande, à deux intégrateurs. Pour chaque point : `bas += f × bande`, `haut = entrée − bas − q × bande`, `bande += f × haut`. Les multiplications sont des tables : 31 coupures (plus « ouvert ») et 15 résonances (plus « aucune »).
 - **Le frein du filtre :** le calcul tient sur 8 bits et ne doit jamais déborder. Quand la résonance devient forte, l'amortissement augmente, comme avec les diodes d'un filtre analogique.
-- **Sortie :** le volume le plus proche parmi les 16, qui ne sont pas régulièrement espacés. L'erreur est ajoutée au point suivant.
+- **Sortie :** le volume le plus proche parmi les 16, qui ne sont pas régulièrement espacés. La moitié de l'erreur est ensuite retranchée du point suivant : le bruit d'arrondi descend vers le grave, où la note le couvre. Jusqu'à la V4, l'erreur entière était ajoutée au point suivant, et le bruit montait entre 4 et 8 kHz, là où il grésille. À volume égal, le bruit audible a baissé d'environ un tiers, en simulation (réglages dans `tools/ondes.py`).
 
 ## Ce qui fait vivre une note
 
@@ -117,11 +117,11 @@ Les interruptions sont coupées et les ROM absentes : le moteur a toute la machi
 - **Justesse** de toutes les notes de 21 à 108 : 10 centièmes de demi-ton d'écart au pire.
 - **Dans Caprice32, avec les ROM d'origine :** les trois disquettes, jouées au hasard avec des sons riches et des accords, donnent exactement les mêmes écritures dans la puce que le simulateur, à la microseconde près. L'éditeur et l'enregistrement y marchent aussi : le son enregistré est toujours là après un redémarrage.
 - **Les accords** ont leur propre modèle, écrit à part : mêmes registres, au même passage, sur des parties jouées au hasard.
-- **Sur un vrai CPC 6128 :** la première version du moteur, avec des démos calculées d'avance ([essai n° 1](essai-1/README.md)). Puis le synthé joué au clavier MIDI, et enfin les banques, l'éditeur et les accords ([essais n° 2 et 3](essai.md)). Beaucoup de sons riches grésillent encore.
+- **Sur un vrai CPC 6128 :** la première version du moteur, avec des démos calculées d'avance ([essai n° 1](essai-1/README.md)). Puis le synthé joué au clavier MIDI, et enfin les banques, l'éditeur et les accords ([essais n° 2 et 3](essai.md)). Beaucoup de sons riches grésillaient : la V5, qui réduit ce bruit, reste à essayer.
 
 ## Ses limites
 
 - Un son riche joue une seule note à la fois. Un accord doit être rangé dans la table d'ondes, avec des intervalles fixes.
 - Un son à accords joue trois notes, mais avec les carrés de la puce.
-- 16 niveaux de volume : un peu de grain, surtout sur les sons doux.
+- 16 niveaux de volume : du grain, surtout sur les sons doux et sur ceux dont le timbre bouge vite.
 - Rien au-dessus de 7,8 kHz, et de 3,9 kHz pour les notes graves.

@@ -648,7 +648,7 @@ class Moteur(T.Tranches):
     def filtre(self):
         """Un point en deux tranches.  IX = passe-bande, IY = passe-bas (8 bits après la virgule) :
              bas += f x bande ; haut = entrée - bas - q x bande ; bande += f x haut
-        puis le niveau de la puce ; l'erreur d'arrondi (A') passe au point suivant."""
+        puis le niveau de la puce ; une part de l'erreur d'arrondi (A') passe au point suivant (ondes.table_sortie)."""
         self.etiquette("m_flt")
         self.tranche(["ld a,ixh", "ld l,a", "&m_fl1 ld h,0", "ld c,(hl)", "inc h", "ld b,(hl)", "add iy,bc",
                       "&m_flq ld h,0", "ld a,(de)", "sub iyh", "add a,(hl)",

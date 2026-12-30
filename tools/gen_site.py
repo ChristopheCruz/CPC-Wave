@@ -494,9 +494,9 @@ def accueil(p):
                                       "<strong>It works on a real CPC 6128</strong>, sound banks, editor and chords included, since 30 December 2026.",
                                       "<strong>Funciona en un CPC 6128 real</strong>, con los bancos, el editor y los acordes, desde el 30 de diciembre de 2026.") +
         '<div class="callout"><p>%s</p></div>\n' % tr(
-            "<strong>Des sons grésillent encore.</strong> C'est la prochaine amélioration du moteur. Les disquettes et les extraits de cette page suivront.",
-            "<strong>Some sounds still crackle.</strong> This is the next improvement to the engine. The disks and the clips on this page will follow.",
-            "<strong>Algunos sonidos todavía chisporrotean.</strong> Es la próxima mejora del motor. Los discos y los extractos de esta página se actualizarán después.") +
+            "<strong>Des sons grésillent encore.</strong> La disquette « %s » en retire environ un tiers, d'après la simulation. La suite est en préparation.",
+            "<strong>Some sounds still crackle.</strong> The “%s” disk removes about a third of it, according to the simulation. The next step is being prepared.",
+            "<strong>Algunos sonidos todavía chisporrotean.</strong> El disco «%s» elimina cerca de un tercio, según la simulación. El siguiente paso está en preparación.") % version() +
         table((tr("Date", "Date", "Fecha"), tr("Essai sur le vrai CPC", "Test on the real CPC", "Prueba en el CPC real"), tr("Résultat", "Result", "Resultado")), [
             ("<strong>%s</strong>" % tr("24 déc. 2026", "24 Dec. 2026", "24 dic. 2026"), tr("Le moteur, avec six démos calculées d'avance", "The engine, with six demos computed beforehand", "El motor, con seis demos calculadas de antemano"),
              verdict(tr("Même son", "Same sound", "Mismo sonido")) + " " + tr("que la simulation", "as the simulation", "que la simulación")),

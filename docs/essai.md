@@ -4,13 +4,20 @@
 |---|---|---|---|
 | [n° 1](essai-1/README.md) | 24 décembre 2026 | le moteur, avec six démos calculées d'avance (étiquette `essai-1`) | bon : le même son que la simulation |
 | n° 2 | 29 décembre 2026 | le synthé au clavier MIDI, seize sons (étiquette `essai-2`) | bon |
-| n° 3 | 30 décembre 2026 | les 112 sons, l'éditeur, l'enregistrement et les accords | **bon, mais beaucoup de sons grésillent** |
+| n° 3 | 30 décembre 2026 | les 112 sons, l'éditeur, l'enregistrement et les accords (disquette « V4 ») | **bon, mais beaucoup de sons grésillent** |
+| n° 4 | à faire | les mêmes sons avec moins de grésillement (disquette « V5 »), et un test de la puce | |
 
 ## L'essai n° 3
 
 La disquette « V4 » marche sur un vrai CPC 6128, avec un clavier MIDI, un Pro Micro (version 3.0) et un Gotek. C'est un avis d'ensemble : les points de la liste ci-dessous n'ont pas été notés un par un.
 
-**Le défaut à corriger : beaucoup de sons riches grésillent.** C'est la prochaine amélioration du moteur.
+**Le défaut : beaucoup de sons riches grésillent.** La V5 le réduit : voir la suite.
+
+## L'essai n° 4, à faire
+
+**La disquette « V5 ».** Seule la dernière étape du calcul change, celle qui choisit un des 16 volumes de la puce ([le détail](moteur.md#le-calcul-dune-onde)). En simulation, le bruit audible baisse d'environ un tiers, à volume égal. Les sons les plus parlants : Voix (banque 1), Acoustique (banque 2) et Brume (banque 4).
+
+**Le test de la puce.** Une petite disquette à part demande à la vraie puce si elle accepte d'être écrite plus directement. Si elle répond oui, le moteur pourra envoyer deux volumes par point au lieu d'un : en simulation, il resterait moins de la moitié du bruit de la V4.
 
 ## Ce qu'il faut essayer sur une nouvelle disquette
 
