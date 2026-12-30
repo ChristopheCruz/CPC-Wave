@@ -17,6 +17,7 @@ dessine, une vingtaine de lettres à chaque passage.
 
 Les noyaux sont appelés par RST : un octet au lieu de dix-huit.
 """
+import courbes as K
 import dessin as D
 import gen_ecran as E
 import reglages as R
@@ -31,8 +32,10 @@ TAMPON = 0xAEC0                               # le texte en préparation (64 oct
 P = 32                                        # phase où commencent les morceaux
 E_SOUS = 36                                   # et les sous-programmes
 DELAI, INTERVALLE = 1560, 280                 # répétition des touches, en pas de 256 µs : 0,4 s puis 14 fois par seconde
-REBOND, COURTE, LONGUE = 40, 13, 24           # un rebond ; un passage au silence, sans rien à tracer ou avec un morceau de courbe (même unité)
-BUDGET, ENCORE = 54, 24                       # paires de tranches pour un passage de texte ; et pour commencer une autre zone
+REBOND, SILENCE = 40, 8                       # un rebond ; une ligne au silence, sans ce que prend l'écran (même unité)
+BUDGET, BUDGET_J, BUDGET_A, BUDGET_C = 54, 40, 20, 30       # paires de tranches pour un passage de texte : au silence, pendant une note, pendant un accord ;
+                                              #   au silence encore, quand il n'y a pas de page à écrire
+AUTRE, ENCORE = 12, 24                        # pour une touche du piano, une commande ; ce qu'il faut pour commencer une autre zone de texte
 LETTRE_P, BLANCS_P = 32, 32                   # le calage le plus rapide de ces deux boucles (essayés tous)
 
 # --- les zones, dans l'ordre où elles sont redessinées ----------------------------------------------------
@@ -65,8 +68,13 @@ def touches_piano():
 
 
 # --- les tables : dans la fenêtre (le programme a ce qui reste), et ailleurs ----------------------------------
+# Les adresses que le programme connaît sont les mêmes dans les trois langues : un seul moteur pour trois disquettes
+TEXTES, PLACE_NOMS = 0x545C, 400              # où commencent les textes, au plus bas ; les noms des réglages, au plus long
+L_SON = X.ligne(1, 0, (X.C_CYAN, X.MOT_SON), (X.C_JAUNE, "00 ")) + bytes(10) + bytes([X.C_ROSE, 0, X.FIN])       # (le programme y écrit le numéro, le nom)
+
+
 def tables():
-    """(première adresse dans la fenêtre, {nom : (adresse, octets)})"""
+    """{nom : (adresse, octets)}"""
     numeros, textes = X.chaines()
     longs = {n: len(d) if isinstance(d, bytes) else len(d[0]) + 3 for n, d in textes.items()}
     police = SONS - 16 * X.NB_LETTRES         # (les lettres 37 à 62 n'existent plus : de la place pour deux tables)
@@ -87,14 +95,16 @@ def tables():
             ou[n] = (PAGE_2 << 8) + place
         else:
             reste.append(n)
-    noms = police - len(R.table_noms()[0])
+    noms = police - PLACE_NOMS
+    assert len(R.table_noms()[0]) <= PLACE_NOMS, len(R.table_noms()[0])
     fiches = noms - 7 * len(R.NOMS)
     numeros_ = fiches - 2 * len(numeros)
-    a = numeros_
+    a = numeros_ - len(L_SON)
+    r["L_SON"] = a, L_SON
     for n in reste:
         a -= longs[n]
         ou[n] = a
-    debut = a
+    assert a >= TEXTES, "les textes descendent jusqu'en #%04X" % a
     w = lambda x: x.to_bytes(2, "little")     # noqa: E731
     r.update(NOMS=(noms, R.table_noms()[0]), FICHES=(fiches, R.table_reglages(noms)), CHAINES=(numeros_, b"".join(w(ou[n]) for n in numeros)))
     for n, d in textes.items():
@@ -105,7 +115,7 @@ def tables():
         a += len(d)
     assert a <= DIVERS_FIN, hex(a)
     r["POLICE"] = police, None
-    return debut, r
+    return r
 
 
 # Les touches qui écrivent un nom : ici un clavier anglais ; le chargeur y met les lettres du vrai clavier.
@@ -124,7 +134,7 @@ def table_frappe():
     return bytes(m)
 
 
-TEXTES, TABLES = tables()
+TABLES = tables()
 ADR = {n: a for n, (a, _) in TABLES.items()}
 
 
@@ -157,11 +167,7 @@ ATTENTE = """
 # deux sans le MIDI, ou quand l'onde est longue.
 # (6 NOP entre deux lectures : pas plus !)
 CLAVIER = """
-        ld a,(gr_x) : or a : ld e,%(COURTE)d
-        .court nz
-          ld e,%(LONGUE)d
-        .fin
-        ld a,(muet) : neg : ld hl,rebond : and (hl) : sub e
+        ld a,(passe) : srl a : add a,%(SILENCE)d : ld (dure),a : ld e,a : ld a,(muet) : neg : ld hl,rebond : and (hl) : sub e
         .si nc                          ; (au silence, dix millisecondes après chaque touche : un rebond ne compte pas)
           ld (hl),a
         .sinon
@@ -291,14 +297,11 @@ CLAVIER = """
 REPETE = """
         ld a,(rep_c) : or a
         .si nz
-          ld a,(gr_x) : or a : ld e,%(COURTE)d
-          .court nz
-            ld e,%(LONGUE)d
-          .fin
-          ld a,(muet) : or a
+          ld a,(muet) : or a : ld a,(dure)
           .si z
-            ld a,(m_fe+1) : neg : ld e,a : srl a : srl a : ld d,a : ld a,e : sub d : add a,29 : ld e,a
+            """ + K.TEMPS_PASSE + """
           .fin
+          ld e,a
           ld d,0 : ld hl,(rep_t) : or a : sbc hl,de : ld (rep_t),hl
           .si c
             ld hl,%(INTERVALLE)d : ld (rep_t),hl
@@ -349,6 +352,7 @@ CHOIX = """
           ex de,hl
         .fin
 """ + ATTENTE + """
+        ld a,%(AUTRE)d : ld (budget),a                                     ; (les textes et les courbes ont leur propre budget)
         .vers 31
         jp (hl)
 """
@@ -469,14 +473,24 @@ AUTRE_SON = """
 # Un texte est en cours, ou bien on commence la première zone à refaire.  IYL = les paires de tranches qui restent, IYH = BUSY, si le
 # Pro Micro est là
 TEXTE = """
-        ld a,(lien_ok) : rrca : rrca : ld iyh,a : ld iyl,%(BUDGET)d : xor a : ld (rebond),a      ; (ce passage-ci dure plus qu'un rebond)
+        ld a,(poly) : and %(BUDGET_A)d-%(BUDGET_J)d&255 : add a,%(BUDGET_J)d : ld e,a : ld a,(muet) : or a
+        .si nz                          ; au silence : longtemps pour une page entière, peu pour une note (la suivante peut arriver)
+          ld hl,(sale+1) : ld a,h : or l : ld e,%(BUDGET)d
+          .court z
+            ld e,%(BUDGET_C)d
+          .fin
+        .fin
+        ld a,e
+        ld iyl,a : ld (budget),a : ld a,(lien_ok) : rrca : rrca : ld iyh,a : xor a : ld (rebond),a      ; (ce passage-ci dure plus qu'un rebond)
         ld a,(tx_et) : or a
         .saut_si z m_t_zone
         ld ix,(tx_src) : ld hl,(tx_ecran) : ld bc,(tx_c)
         .saut m_t_suite
 """
 
-ZONE = """
+# Ce qu'une étape prend, en paires de tranches (mesuré : le moteur règle ses enveloppes sur ce compte)
+prend = lambda n: "ld a,iyl : sub %d : ld iyl,a" % n                       # noqa: E731
+ZONE = prend(4) + """
         ld hl,sale : ld b,0 : ld a,(hl) : or a
 """ + """
         .court z
@@ -545,6 +559,9 @@ LETTRES = """
           .fin
           ld a,e : or a
         .jusqua nz
+        .saut m_t_garde
+"""
+GARDE = """                             ; la suite, au prochain passage
         ld (tx_src),ix : ld (tx_ecran),hl : ld (tx_c),bc
         .saut m_echange
 """
@@ -556,13 +573,22 @@ BLANCS = """                            ; E espaces
         .jusqua z
         .saut m_t_suite
 """
+BLANC = """                             ; un espace ; assez pour cette fois ?  (effacer un accord prend du temps aussi)
+        ld a,iyl : sub 2 : ld iyl,a
+        .si m
+          dec ix
+          .saut m_t_garde
+        .fin
+        ld e,1
+        .saut m_t_blancs
+"""
 
 ORDRE = """
-        cp #C0
+        dec iyl : cp #C0
         .si nc
           cp #FF
           .saut_si z m_t_fin
-          and 63 : ld e,a
+          dec iyl : and 63 : ld e,a
           .saut m_t_blancs
         .fin
         cp #88
@@ -604,7 +630,7 @@ Z_TEXTES = dict(
         .saut m_t_chaine
     """,
     m_t_chaine=CHAINE + " : push hl : pop ix\n.saut m_t_ecrit",
-    m_t_tampon="ld ix,#%(TAMPON)04X\n.saut m_t_ecrit",
+    m_t_tampon=prend(5) + " : ld ix,#%(TAMPON)04X\n.saut m_t_ecrit",
     m_t_ecrit="ld a,1 : ld (tx_et),a\n.saut m_t_suite",
     m_t_fin="""
         xor a : ld (tx_et),a : ld a,iyl : sub %(ENCORE)d : add a,a
@@ -684,6 +710,7 @@ Z_TEXTES = dict(
         .saut m_t_ecrit
     """,
     m_z_notes="""                        ; les notes jouées, en haut à droite ; pour un accord, aussi à côté de ses voix
+        """ + prend(12) + """
         ld hl,#%(AT_NOTES)04X : ld (#%(TAMPON)04X+1),hl : ld hl,#%(TAMPON)04X+3 : ld (hl),#%(ROSE)02X
 """ + "inc l : ld (hl),0\n" * 12 + """
         ex de,hl : ld hl,cible_n+2 : ld ixl,3
@@ -714,6 +741,7 @@ Z_TEXTES = dict(
         .fin
         or a
         .si nz
+          """ + prend(12) + """
           ld (ix-1),#%(JAUNE)02X : ld de,#%(AT_VOIX)04X : ld a,(vue) : or a
           .court nz
             ld e,#%(AT_VOIX_R)02X
@@ -794,6 +822,7 @@ PIANO = """
           .jusqua z
           ld bc,#0E0F : ld d,b : ld e,c : ld (tx_u),bc : cp #%(LIGNE_PIANO_FIN)02X : ld a,#%(LIGNE_PIANO_FIN)02X : ld (tmp_n),a
         .jusqua z
+        ld a,(budget) : sub 80 : ld iyl,a
         .saut m_echange
 """
 
@@ -1155,7 +1184,7 @@ FAMILLE = """
 """ % len(R.FAMILLES)
 
 # --- une rangée de réglage --------------------------------------------------------------------------------------
-REGLAGE = """
+REGLAGE = prend(8) + """
         ld a,(tx_r)
         .appel m_code
         or a
@@ -1315,6 +1344,7 @@ tx_c:     dw 0                  ;   et ses couleurs
 tx_r:     db 0                  ; la rangée en préparation
 tx_u:     dw 0                  ;   et l'unité de sa valeur
 rebond:   db 0
+dure:     db 0                  ; au silence : la durée de la ligne d'avant, en pas de 256 µs
 rep_c:    db 0                  ; la commande qui se répète, combien de fois, et quand
 rep_n:    db 0
 rep_t:    dw 0
@@ -1327,10 +1357,8 @@ ef_n:     db %d                 ; les rangées qui restent à effacer
 ef_tout:  db 1                  ; 1 : la courbe du bas aussi
 aff_poly: db 0
 aff_son:  db #FF
-l_son:    db %s
 l_disque: db %s
-""" % (EF_TOUT, ",".join("#%02X" % x for x in X.ligne(1, 0, (X.C_CYAN, X.MOT_SON), (X.C_JAUNE, "00 ")) + bytes(10) + bytes([X.C_ROSE, 0, X.FIN])),
-       ",".join("#%02X" % x for x in X.place(5, 26) + bytes([X.C_JAUNE]) + bytes(10) + X.place(5, 26) + bytes([X.C_JAUNE, 0])
+""" % (EF_TOUT, ",".join("#%02X" % x for x in X.place(5, 26) + bytes([X.C_JAUNE]) + bytes(10) + X.place(5, 26) + bytes([X.C_JAUNE, 0])
                 + X.place(6, 26) + bytes([X.C_JAUNE, 1, 1, 0]) + bytes(10) + X.place(9, 17) + bytes([X.AILLEURS, 0, 0])))
 
 
@@ -1343,7 +1371,7 @@ def valeurs():
     v.update({n: getattr(X, n) for n in ("AILLEURS", "BLANCS", "N_TITRES", "N_AIDES", "N_MIDI", "N_MESSAGES", "N_BANQUES")})
     v.update({c: code[c] for c in "DBSMZH"})
     v.update(
-        TOUCHES=E.TOUCHES, LU=E.TOUCHES << 8 | 0x50, REPETES=E.EFFACER + 1, DELAI=DELAI, INTERVALLE=INTERVALLE, REBOND=REBOND, COURTE=COURTE, LONGUE=LONGUE, PILE=E.PILE, BUDGET=BUDGET, ENCORE=ENCORE,
+        TOUCHES=E.TOUCHES, LU=E.TOUCHES << 8 | 0x50, REPETES=E.EFFACER + 1, DELAI=DELAI, INTERVALLE=INTERVALLE, REBOND=REBOND, SILENCE=SILENCE, BUDGET_J=BUDGET_J, BUDGET_A=BUDGET_A, AUTRE=AUTRE, PILE=E.PILE, BUDGET=BUDGET, BUDGET_C=BUDGET_C, ENCORE=ENCORE,
         PIANO=D.PIANO[0] // 4, PIANO_L=E.adresse(0, D.PIANO[1]) & 255, PIANO_H=E.adresse(0, D.PIANO[1]) >> 8, LIGNE_PIANO=ligne, H_NOIRE=D.H_NOIRE,
         LIGNE_PIANO_FIN=ligne + 2 * D.PIANO[2] & 255, DOUZE=bas("DOUZE"), DOUZE_H=haut("DOUZE"), POLICE_L=ADR["POLICE"] >> 4 & 255, POLICE_H=ADR["POLICE"] >> 12,
         COULEURS=bas("COULEURS") - 2 * X.C_CYAN & 255, PAGE_L=PAGE_L, TAMPON=TAMPON, SONS=SONS, PERSO=PERSO, LG=LG, FRAPPE=FRAPPE,
@@ -1359,7 +1387,7 @@ def valeurs():
 
 # La fenêtre est trop petite : le reste va où il y a de la place
 SECTIONS = {"m_e_": "haut", "m_v_": "haut", "m_c_": "bas", "m_n_": "bas", "m_d_": "bas", "m_z_efface": "courbes", "m_z_piano": "courbes", "m_z_son": "courbes",
-            "m_z_onglets": "courbes", "m_z_midi": "courbes", "m_z_titres": "courbes", "m_z_aide": "courbes"}
+            "m_z_onglets": "courbes", "m_z_midi": "courbes", "m_z_reglage": "bas", "m_z_titres": "courbes", "m_z_aide": "courbes"}
 EN_LIGNE = ("m_t_suite", "m_t_blancs")                                                         # (le temps y compte)
 
 
@@ -1367,8 +1395,8 @@ def fenetre(c):
     """Pose tout ceci dans la fenêtre (c : gen_moteur.Moteur)."""
     v = valeurs()
     pose = lambda texte: c.controle(texte % v)                             # noqa: E731
-    morceaux = [("m_j_note", NOTE), ("m_j_son", AUTRE_SON), ("m_j_texte", TEXTE), ("m_t_zone", ZONE), ("m_t_va", VA), ("m_t_suite", LETTRES), ("m_t_blancs", BLANCS),
-                ("m_t_blanc", "ld e,1\n.saut m_t_blancs"), ("m_t_ordre", ORDRE), ("m_z_efface", EFFACE), ("m_z_piano", PIANO)] + list(Z_TEXTES.items()) \
+    morceaux = [("m_j_note", NOTE), ("m_j_son", AUTRE_SON), ("m_j_texte", TEXTE), ("m_t_zone", ZONE), ("m_t_va", VA), ("m_t_suite", LETTRES), ("m_t_garde", GARDE), ("m_t_blancs", BLANCS),
+                ("m_t_blanc", BLANC), ("m_t_ordre", ORDRE), ("m_z_efface", EFFACE), ("m_z_piano", PIANO)] + list(Z_TEXTES.items()) \
         + [("m_z_reglage", REGLAGE), ("m_j_cmd", COMMANDE)] + list(ECRITURES.items()) + list(ACTIONS.items())
     for nom, _ in morceaux:
         if nom not in ("m_t_ordre", "m_t_blanc", "m_t_fin"):               # (ceux-là : là où le premier saut les met)
@@ -1381,7 +1409,7 @@ def fenetre(c):
     for nom, texte in ("m_marque", MARQUE), ("m_code", CODE), ("m_fiche", FICHE), ("m_famille", FAMILLE), ("m_nomme", NOMME):
         c.sous(nom, E_SOUS, texte % v)
     c.entree("m_fen", P)
-    pose(ATTENTE + """
+    pose("ld iyl,0 : xor a : ld (budget),a" + ATTENTE + """
         .etiquette m_fen1
         ld hl,rang : inc (hl)
     """ + CLAVIER + """
@@ -1416,7 +1444,13 @@ def fenetre(c):
 
 
 def equ():
-    return "".join("%-12s equ #%04X\n" % (n, a) for n, a in sorted(ADR.items(), key=lambda x: x[1]))
+    return "".join("%-12s equ #%04X\n" % (n, a) for n, a in sorted(ADR.items(), key=lambda x: x[1]) if n[:4] != "TXT_")
+
+
+def accorder(sym):
+    """Le programme assemblé cherche bien les tables là où elles sont, dans cette langue."""
+    faux = {n: (hex(sym[n]), hex(a)) for n, a in ADR.items() if n[:4] != "TXT_" and sym[n] != a}
+    assert not faux, "src/moteur.asm n'est pas à jour (tools/gen_moteur.py) : %s" % faux
 
 
 if __name__ == "__main__":

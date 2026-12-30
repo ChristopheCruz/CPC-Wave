@@ -5,8 +5,8 @@ l'onde a plus de points (de 8 à 28 ms) : les vitesses en tiennent compte, pour
 que les enveloppes et le LFO aillent à la même allure sur tout le clavier.
 
     vitesse r : l'avance d'une phase de 16 bits à chaque ligne est X[r + logT],
-                X[i] = 2^(i/8), 0 sous 32 ; logT = la durée de la ligne, à la même
-                échelle ; r = 0 arrête la phase
+                X[i] = 2^(i/8), 0 sous 32 ; logT = le temps passé depuis la ligne
+                d'avant, à la même échelle ; r = 0 arrête la phase
     volumes   : en pas de 0,75 dB (64 = silence)
     hauteurs  : 512 par demi-ton ; la table en a 8 par demi-ton
 """
@@ -14,7 +14,8 @@ import numpy as np
 
 FE = 1_000_000 / 64           # points par seconde, à pleine cadence
 T0 = 4.0                      # ms : la durée de ligne où logT = 0
-FIXES = 95                    # tranches d'une ligne en plus des 3 par point (mesurées : 92 à 105 selon le son)
+FIXES = 95                    # tranches d'une ligne ordinaire en plus des 3 par point
+SANS_ECRAN = 92               #   et sans ce que prend l'écran (mesuré : tools/test_moteur.py, temps)
 PAS_DB = 0.75
 DEMI, PLEIN = (35, 65), (47, 96)       # notes de chaque table (mi-cadence, pleine cadence)
 MARGE = 3                     # demi-tons de plus de chaque côté : molette et vibrato
@@ -35,8 +36,13 @@ def duree_ligne(M):
     return (FIXES + 3 * M) * 0.064
 
 
-def log_t(M):
-    return max(0, int(round(8 * np.log2(duree_ligne(M) / T0))))
+def base(M):
+    """La durée d'une ligne sans l'écran, en pas de 256 µs."""
+    return int(round((SANS_ECRAN + 3 * M) / 4))
+
+
+# Pour le programme : A = la durée de la ligne d'avant, en pas de 256 µs
+TEMPS_PASSE = "ld a,(passe) : srl a : ld hl,base : add a,(hl)"
 
 
 def vitesse(ms):
@@ -142,12 +148,12 @@ def entrees(demi):
 
 def reglage(K, M, sub):
     """8 octets pour les boucles : 256 - M, pas de l'oscillateur, phase de départ,
-    période de la sous-basse, logT.  Le calcul va par quatre points : d points de
-    trop au début, et le premier de l'onde tombe à la phase 0."""
+    période de la sous-basse, durée de la ligne.  Le calcul va par quatre points :
+    d points de trop au début, et le premier de l'onde tombe à la phase 0."""
     deb = 256 - M
     pas = int(round(K * 65536 / M))
     depart = -((deb & 3) + 1) * pas & 0xFFFF
-    return bytes([deb & 255, pas & 255, pas >> 8, depart & 255, depart >> 8, sub & 255, sub >> 8, log_t(M)])
+    return bytes([deb & 255, pas & 255, pas >> 8, depart & 255, depart >> 8, sub & 255, sub >> 8, base(M)])
 
 
 def table_hauteurs(demi):

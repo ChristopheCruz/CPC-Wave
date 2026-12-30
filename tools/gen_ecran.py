@@ -239,7 +239,7 @@ gr_2:     db 0                  ;   et combien de jaunes viendront ensuite
 gr_debut: dw #B300              ; les courbes de cette vue,
 gr_l:     dw #B300              ;   la prochaine,
 gr_f:     dw 0                  ;   et la fiche de celle-ci
-gr_b:     db 10                 ; les paires de tranches d'un passage,
+gr_b:     db 20                 ; les paires de tranches d'un passage,
 gr_mod:   db 0                  ; 1 : cette vue montre une modulation, colonne par colonne,
 gr_k:     db 0                  ;   arrivée là,
 gr_dir:   db 0                  ;   et c'est elle qu'on trace
@@ -289,7 +289,7 @@ qu_puce: db 7,#3F, 8,0, 9,0, 10,0, #FF
 # --- le tracé ------------------------------------------------------------------------------------------------------------
 # BC = la colonne (un octet de l'écran), IYL = les paires de tranches qui restent pour ce passage, à peu près.  SP parcourt les adresses des
 # lignes : aucun noyau appelé.  Une paire par colonne, une de plus si elle change d'une à cinq lignes, une par six lignes au-delà.
-PASSAGE, NEUVE, SILENCE = 10, 24, 16          # paires par passage : d'ordinaire, au premier tour d'une vue ; au silence, en plus
+PASSAGE, NEUVE, SILENCE = 20, 48, 30          # paires par passage : pendant une note, d'ordinaire ou au premier tour d'une vue ; au silence (la note suivante peut arriver)
 
 _LIGNE = "pop hl : add hl,bc : ld a,(hl) : xor e : ld (hl),a\n"
 COLONNES = """
@@ -318,7 +318,7 @@ COLONNES = """
           .fin
           inc c : ld a,c : &m_gf2 cp 0
           .saut_si z m_g_finie
-          dec iyl
+          dec iyl : dec iyl
         .jusqua m
         ld sp,#%(PILE)04X
         .serre
@@ -351,7 +351,11 @@ _REPREND = """
         .saut m_g_colonnes
 """
 PASSE = """
-        ld a,(muet) : neg : and %(SILENCE)d : ld hl,gr_b : or (hl) : ld iyl,a : ld a,(gr_mod) : or a
+        ld a,(muet) : or a : ld a,(gr_b)
+        .court nz
+          ld a,%(SILENCE)d
+        .fin
+        ld iyl,a : ld (budget),a : ld a,(gr_mod) : or a
         .saut_si nz m_g_direct
 """ + _REPREND
 SUITE = _REPREND
@@ -371,16 +375,16 @@ PAREILLE = """                          ; rien n'a changé : à la suivante, s'i
         .saut_si nc m_g_suivante
         .saut m_echange
 """
-# Les limites voulues sont prêtes : on tracera au prochain passage (au silence, tout de suite)
+# Les limites voulues sont prêtes : on tracera au prochain passage
 POSE = """
-        ld hl,(gr_f) : inc hl : inc hl : ld de,gr_x : ldi : ldi : ldi : ldi : ldi : ld a,(muet) : or a
-        .saut_si nz m_g_suite
+        ld hl,(gr_f) : inc hl : inc hl : ld de,gr_x : ldi : ldi : ldi : ldi : ldi
         .saut m_echange
 """
 
 # --- les releveurs ------------------------------------------------------------------------------------------------------------
 # IX = où écrire les limites voulues, B = combien de colonnes.  Garde C, DE
 CADRE = """
+        ld a,iyl : sub 12 : ld iyl,a                                       ; (ce que dure un relevé ; mesuré)
         ld hl,(gr_f) : inc hl : inc hl : ld b,(hl) : inc hl : ld a,(hl) : add a,b : ld ixl,a : ld ixh,#%(VOULU)02X
         inc hl : ld a,(hl) : inc hl : inc hl : add a,(hl) : sub b : ld b,a : add a,3 : and #FC : add a,ixl : ld (m_gf+1),a
 """
@@ -558,7 +562,7 @@ DIRECT = """
 
 # --- les accords : trois carrés, et leur somme ---------------------------------------------------------------------------------
 QUARANTE = """                          ; 48 fois C, à partir de HL
-        ld b,3
+        ld a,iyl : sub 6 : ld iyl,a : ld b,3
         .boucle 3
 """ + "          ld (hl),c : inc l\n" * 16 + """
           dec b

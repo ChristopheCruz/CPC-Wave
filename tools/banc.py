@@ -115,8 +115,10 @@ def assembler():
             f.write("        org #0008\n        include '%s'\n" % G.SORTIE)
         r = subprocess.run([T.RASM, "a.asm", "-o", "a", "-s", "-sq"], cwd=d, capture_output=True, text=True)
         assert r.returncode == 0, r.stdout[-3000:]
+        sym = cpcsim.read_symbols(os.path.join(d, "a.sym"))
+        F.accorder(sym)
         with open(os.path.join(d, "a.bin"), "rb") as f:
-            return f.read(), cpcsim.read_symbols(os.path.join(d, "a.sym"))
+            return f.read(), sym
 
 
 class Banc:

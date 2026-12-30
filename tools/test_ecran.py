@@ -341,6 +341,7 @@ def jeu(graine):
         attendre(b, rng.choice((30, 60, 90, 250)))
         if i % 4 == 3:
             calme(b, 2500)                             # (une page entière s'écrit en 0,4 à 1,3 s pendant qu'une note joue)
+            n += 1
         if rng.random() < .4:
             b.pm.relache(b.c.t)
             attendre(b, rng.choice((20, 60, 300)))
@@ -350,7 +351,7 @@ def jeu(graine):
     attendre(b, 50)
     calme(b)
     verifier(b)
-    assert n >= 14 and len(vues) == 6, (n, vues)
+    assert n >= 20 and len(vues) == 6, (n, vues)       # (dix quand tout est calme, et une fois sur trois au milieu du jeu)
     return "%d écrans identiques, %d courbes justes, %d ondes" % (n, sum(b.curieux.vus.values()), len(b.ondes))
 
 

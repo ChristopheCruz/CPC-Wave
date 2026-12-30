@@ -190,9 +190,16 @@ def programmes(graine):
     e, n = Accords(), [0, 0]
     b = e.b
     e.relie()
+    ctl, veille = b.sym["CTL"] + 2, b.sym["VEILLE"]
+
+    def aveugle():                                     # une fois sur deux, le pire : l'échange suivant serait « à l'aveugle »
+        if k % 2 and b.c.mem[ctl] != b.v("son"):
+            b.c.mem[veille] = 2
+    b.arrets[b.sym["M_CTL"]] = aveugle
     genres = [bool(s.get("accords")) for s in B.tous()]
     for k in range(26):
-        prog = rng.choice([i for i in range(128) if genres[i] == bool(rng.random() < .55)])
+        genre = rng.random() < .55
+        prog = rng.choice([i for i in range(128) if genres[i] == genre])
         notes = rng.sample(range(40, 90), 3)
         e.dites.clear(), e.departs.clear()
         t = e.midi(b.c.t + rng.uniform(1, 12) * MS, [0xC0, prog, 0x90] + [x for n_ in notes for x in (n_, 100)])

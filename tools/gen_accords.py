@@ -34,7 +34,7 @@ PERIODES, MOTIFS, DUREES = 0xAF00, 0xB080, 0xB0A0
 GRAVE = 24                                    # la note la plus grave de la puce, ici ; huit octaves
 SEUIL = 32                                    # entre deux réglages, au moins : 4 ms (en pas de 128 µs)
 FILE = 6                                      # touches prises d'affilée, au plus
-LIGNE = 256 - 37                              # pour la répétition des touches : une ligne dure 12 ms (gen_fenetre.py, REPETE)
+LIGNE = 256 - 37                              # pour lire le clavier comme pendant une onde courte (gen_fenetre.py, CLAVIER)
 
 VARIABLES = """
 ; --- les accords (tools/gen_accords.py) -------------------------------------------------
@@ -45,8 +45,9 @@ ev_dit:   dw #FFFF              ; le dernier message reçu
 po_lu:    db 0                  ; il vient d'en arriver un,
 po_file:  db 0                  ;   et tant d'affilée
 po_ev:    db 0                  ; 1 : une voix a changé de note
-po_t:     db 0                  ; l'heure du dernier réglage
-po_logt:  db 0                  ; le temps passé depuis
+po_t:     db 0                  ; l'heure lue en dernier,
+po_m:     db 0                  ; le temps passé depuis le dernier réglage (en pas de 128 µs),
+po_logt:  db 0                  ;   et le même, à l'échelle des vitesses
 po_h:     db 0                  ; vibrato et molette : en seizièmes de demi-ton
 po_base:  db 0                  ; volume et trémolo
 po_mix:   db 0                  ; registre 7 : voulu,
@@ -99,7 +100,7 @@ EVENEMENT = """
 """ + SUIVANTE + """
         .sinon
           ld c,0 : ld hl,0
-          .boucle 3                     ; la meilleure voix : la même note, puis une libre, une qui s'éteint, la plus ancienne
+          .boucle 3                     ; la meilleure voix : la même note, puis une libre, une qui s'éteint, la plus ancienne ; à égalité, la première
             ld a,(ix+%(v_age)d) : cp 63
             .court c
               inc a
@@ -116,9 +117,9 @@ EVENEMENT = """
             .court z
               ld b,255
             .fin
-            ld a,b : cp c
-            .court nc
-              ld c,a : ld a,ixl : ld l,a
+            ld a,c : cp b
+            .court c
+              ld c,b : ld a,ixl : ld l,a
             .fin
 """ + SUIVANTE + """
           ld a,l : ld ixl,a : ld a,h : or a
@@ -151,7 +152,7 @@ ENTRER = """
         ld a,(poly) : or a
         .si z
           ld (e1_et),a : ld (etape),a : ld (porte),a : ld (neuve),a : ld (premiere),a : ld (touche),a : ld (muet),a : ld (po_lu),a : ld (ev_midi+1),a
-          dec a : ld (poly),a : ld (po_r6),a : ld (po_r7),a : ld (po_ev),a : ld a,%(LIGNE)d : ld (m_fe+1),a
+          dec a : ld (poly),a : ld (po_r6),a : ld (po_r7),a : ld (po_ev),a : ld a,%(LIGNE)d : ld (m_fe+1),a : ld a,45 : ld (base),a
           ld a,15 : ld (m_ayr+1),a : ld (m_tor+1),a             ; le noyau écrit dans un registre sans effet
           ld a,#E6 : ld (m_fr1+1),a : ld (m_fr2+1),a            ; un coup de plus par échange : « j'écoute chaque touche »
           ld d,0 : ld c,8
@@ -174,7 +175,22 @@ ENTRER = """
         .fin
 """
 
-EVENEMENTS = """
+# B = l'heure, A = le temps passé depuis po_t, en pas de 128 µs.  L'anneau fait le tour en 16 ms : jamais plus entre deux lectures,
+# d'où une lecture à chaque échange, ajoutée aux précédentes, et une après les réglages
+HEURE = """
+        .place 3
+        exx : ld a,l : exx : ld b,a : ld hl,po_t : sub (hl) : ld c,a : ld a,(m_impair) : cp #7E : ld a,c
+        .court nz                       ; (la dernière note riche était grave : l'anneau tourne deux fois moins vite)
+          srl a
+        .fin
+        ld (hl),b
+"""
+EVENEMENTS = HEURE + """
+        ld hl,po_m : add a,(hl)
+        .court c
+          ld a,255
+        .fin
+        ld (hl),a
         ld a,(ev_tout) : or a
         .si nz
           xor a : ld (ev_tout),a : ld d,65
@@ -203,14 +219,12 @@ HORLOGE = """
         xor a : ld (po_file),a : ld a,(po_ev) : or a
         .si z
           ld a,(muet) : or a
-          .saut_si nz m_ecran           ; tout est éteint
+          .si nz                        ; tout est éteint
+            xor a : ld (po_m),a
+            .saut m_ecran
+          .fin
         .fin
-        .place 3
-        exx : ld a,l : exx : ld b,a : ld hl,po_t : sub (hl) : ld c,a : ld a,(m_impair) : cp #7E : ld a,c
-        .court nz                       ; (la dernière note riche était grave : l'anneau tourne deux fois moins vite)
-          srl a
-        .fin
-        ld c,a : ld a,(po_ev) : or a : ld a,c
+        ld a,(po_m) : ld c,a : ld a,(po_ev) : or a : ld a,c
         .court nz                       ; une touche vient de bouger : tout de suite
           or %(SEUIL)d
         .fin
@@ -218,7 +232,7 @@ HORLOGE = """
         .si c                           ; trop tôt : la liaison en attendant
           .saut m_echange
         .fin
-        ld a,b : ld (po_t),a : ld a,c : srl a : ld b,95
+        srl c : ld a,c : ld b,95
         .min b
         add a,#%(DUREES_L)02X : ld l,a : ld h,#%(DUREES_H)02X : ld a,(hl) : ld (po_logt),a : ld c,a : xor a : ld (po_ev),a
         ld a,(veille) : cp 11           ; (comme pour les sons riches)
@@ -392,7 +406,8 @@ PUCE = """
 """ + SUIVANTE
 
 # Pour l'écran : les trois niveaux (à la place du volume, de l'enveloppe 2 et du LFO), les touches du piano
-MONTRER = """
+MONTRER = HEURE + """
+        ld (po_m),a
         .etiquette m_montre
         ld a,(%(V1)d+%(v_att)d) : ld (e1_att),a : ld b,63
         ld a,(%(V2)d+%(v_att)d)

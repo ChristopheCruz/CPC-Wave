@@ -5,6 +5,7 @@
 import os
 import random
 import shutil
+import subprocess
 import sys
 import tempfile
 from multiprocessing import Pool
@@ -467,7 +468,19 @@ def refus():
     return "refus : " + ", ".join(r)
 
 
-ESSAIS = [(fichiers, ()), (lancement, ()), (claviers, ()), (anciens, ()), (erreurs, ()), (reprises, ()), (refus, ())] + [(jeu, (k,)) for k in range(4)] + [
+def langues():
+    """Un seul moteur pour les trois disquettes : le fichier qui les fabrique est bien celui de cette langue."""
+    code = "import sys, gen_moteur as G; G.SORTIE = sys.argv[1]; G.ecrire()"
+    with tempfile.TemporaryDirectory() as d:
+        f = os.path.join(d, "moteur.asm")
+        r = subprocess.run([sys.executable, "-c", code, f], cwd=HERE, capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr[-2000:]
+        with open(f, "rb") as h, open(banc.G.SORTIE, "rb") as h2:
+            assert h.read() == h2.read(), "tools/gen_moteur.py donne un autre moteur dans cette langue"
+    return "src/moteur.asm est à jour, et le même en %s" % X.LANGUE
+
+
+ESSAIS = [(langues, ()), (fichiers, ()), (lancement, ()), (claviers, ()), (anciens, ()), (erreurs, ()), (reprises, ()), (refus, ())] + [(jeu, (k,)) for k in range(4)] + [
     (sauver, (k,)) for k in range(4)]
 
 
