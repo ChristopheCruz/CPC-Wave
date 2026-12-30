@@ -3,7 +3,7 @@
     python tools/gen_site.py                      les pages (rien à installer)
     RASM=... python tools/gen_site.py --captures  refait d'abord les captures d'écran, puis tout le reste
     python tools/gen_site.py --images             aussi l'image de partage, les icônes et les schémas en PNG
-    python tools/gen_site.py --voisins <dossier>  aussi les images des projets voisins (dossier où CPC-SEQ-16 et CPC-MIDI sont clonés)
+    python tools/gen_site.py --voisins <dossier>  aussi les images des projets voisins (dossier où CPC-SEQ-16, CPC-MIDI et CPC-DISK sont clonés)
 
 **Après un changement de l'écran du synthé** : build.sh, puis --captures.  Toutes les
 captures viennent de docs/img/ : celles des pages du synthé sont prises par tools/vues.py
@@ -286,25 +286,24 @@ def projets():
             "Toca el chip de sonido del CPC con un teclado MIDI y 24 sonidos chiptune. CPC-Wave usa el mismo cableado, más el cable STROBE."),
          tr("L'image de CPC-MIDI : un soleil en forme de prise MIDI, au-dessus d'un clavier de piano", "The CPC-MIDI picture: a sun shaped like a MIDI socket, above a piano keyboard",
             "La imagen de CPC-MIDI: un sol con forma de conector MIDI, sobre un teclado de piano")),
-        ("CPC DISK", "cpc-disk-" + L, "https://github.com/ChristopheCruz/CPC-DISK", "https://seq16.slr-ai.com/" + ailleurs + "#pc",
+        ("CPC DISK", "cpc-disk-" + L, "https://cpc-disk.slr-ai.com/" + ailleurs, "https://github.com/ChristopheCruz/CPC-DISK",
          tr("l'éditeur de disquettes", "the disk editor", "el editor de discos"),
          tr("Un éditeur de disquettes pour PC : il ouvre et modifie les images .dsk, et prépare la clé USB d'un Gotek.",
             "A disk editor for your PC: it opens and edits .dsk images, and prepares the USB stick of a Gotek.",
             "Un editor de discos para el PC: abre y modifica las imágenes .dsk, y prepara la memoria USB de un Gotek."),
-         tr("L'écran de CPC DISK : les fichiers d'une disquette et leur contenu", "The CPC DISK screen: the files of a disk and their contents", "La pantalla de CPC DISK: los archivos de un disco y su contenido")),
+         tr("La fenêtre de CPC DISK, moitié en couleur, moitié en vert : les fichiers d'une disquette et leur contenu", "The CPC DISK window, half in color, half in green: the files of a disk and their contents",
+            "La ventana de CPC DISK, mitad en color, mitad en verde: los archivos de un disco y su contenido")),
     ]
 
 
 def cartes_projets(p):
-    """Une carte par projet : toute la carte mène au projet, avec un second lien dessous."""
+    """Une carte par projet : toute la carte mène au site, avec un lien vers le code dessous."""
     c = ""
-    for nom, image, url, autre, _, phrase, alt in projets():
+    for nom, image, url, depot, _, phrase, alt in projets():
         f = "assets/img/voisins/%s.png" % image
-        site, second = ((tr("Voir le projet", "See the project", "Ver el proyecto"), tr("Présentation", "Overview", "Presentación")) if "github.com" in url
-                        else (tr("Voir le site", "Visit the site", "Ver la web"), tr("Le code", "The code", "El código")))
         c += ('<li class="card"><img src="%s%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async">\n<h3><a href="%s">%s</a></h3>\n<p>%s</p>\n'
               '<p class="liens"><span class="aller" aria-hidden="true">%s</span> %s</p></li>\n'
-              % ((p, f) + taille(f) + (E(alt), url, nom, phrase, site, lien(autre, second))))
+              % ((p, f) + taille(f) + (E(alt), url, nom, phrase, tr("Voir le site", "Visit the site", "Ver la web"), lien(depot, tr("Le code", "The code", "El código")))))
     return '<ul class="grid projets">\n' + c + "</ul>\n"
 
 
@@ -846,10 +845,14 @@ def voisins(dossier):
     carte(Image.open(os.path.join(midi, "cpc-midi.png")).convert("RGB").crop((18, 0, 1262, 800)), "cpc-midi", 48)
     for l in PAGES:
         carte(Image.open(os.path.join(seq16, l, "pattern-playing.png")).convert("RGB"), "seq16-" + l, 4)
-        im = Image.open(os.path.join(seq16, "cpcdisk-%s.png" % l)).convert("RGB")
-        im.paste(im.crop((749, 278, 1100, 320)), (98, 278))          # le nom de la disquette, sans son dossier
-        im.paste(im.getpixel((50, 300)), (449, 278, 1100, 320))
-        carte(im.crop((0, 0, 1000, 643)), "cpc-disk-" + l, 64)
+        im = Image.open(os.path.join(dossier, "CPC-DISK", "docs", "screenshot-monitors%s.png" % {"en": "-en", "fr": "", "es": "-es"}[l])).convert("RGB")
+        haut = round(im.width * 432 / 672)                           # la fenêtre, avec son cadre prolongé en haut et en bas
+        e = Image.new("RGB", (im.width, haut))
+        y = (haut - im.height) // 2
+        e.paste(im.crop((0, 0, im.width, 1)).resize((im.width, y)), (0, 0))
+        e.paste(im.crop((0, im.height - 1, im.width, im.height)).resize((im.width, haut - y - im.height)), (0, y + im.height))
+        e.paste(im, (0, y))
+        carte(e, "cpc-disk-" + l, 128)
     print("OK : docs/assets/img/voisins/")
 
 
