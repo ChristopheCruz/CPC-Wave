@@ -23,7 +23,7 @@ Il offre 112 sons prêts à jouer, des accords de trois notes et un éditeur pou
 | **en jouer avec les touches du CPC** | un CPC 6128, avec un Gotek ou son lecteur de disquettes |
 | **en jouer au clavier MIDI** | la même chose, plus un module MIDI 6N138, un Pro Micro 5 V, deux résistances de 470 Ω et une fiche pour la prise imprimante |
 
-> **Il marche sur un vrai CPC 6128** ([les essais](#essais)). La V6 change tout l'écran : **elle attend son premier essai sur le vrai CPC.** Des sons grésillent encore : c'est en cours d'amélioration.
+> **Il marche sur un vrai CPC 6128**, nouvel écran compris ([les essais](#essais)). Des sons grésillent encore : c'est en cours d'amélioration.
 
 ## 💾 Commencer
 
@@ -100,7 +100,7 @@ Pour aller plus loin : [le moteur sonore](docs/moteur.md) et [la liaison avec le
 | 2 | Le synthé au clavier MIDI, seize sons | 🟢 ça marche (29 décembre 2026) |
 | 3 | [Les banques, l'éditeur, les accords](docs/essai.md) | 🟢 ça marche, mais des sons grésillent (30 décembre 2026) |
 | 4 | Les mêmes sons avec moins de grésillement (V5) | 🟢 ils grésillent moins, mais encore (30 décembre 2026) |
-| 5 | Le nouvel écran, dans le style de SEQ-16 (V6) | ⏳ à essayer |
+| 5 | Le nouvel écran, dans le style de SEQ-16 (V6) | 🟢 ça marche (30 décembre 2026) |
 
 Les tests automatiques comparent le Z80 simulé à un modèle écrit à part, point par point. La vraie disquette tourne aussi dans l'émulateur Caprice32, avec les ROM d'origine.
 

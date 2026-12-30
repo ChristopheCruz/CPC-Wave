@@ -23,7 +23,7 @@ It comes with 112 ready-made sounds, three-note chords and an editor to make you
 | **play it on the CPC's keys** | a CPC 6128, with a Gotek or its own disk drive |
 | **play it from a MIDI keyboard** | the same, plus a 6N138 MIDI module, a 5 V Pro Micro, two 470 Ω resistors and a printer port connector |
 
-> **It works on a real CPC 6128** ([the tests](#tests)). V6 changes the whole screen: **it is still waiting for its first run on the real CPC.** Some sounds still crackle: this is being improved.
+> **It works on a real CPC 6128**, new screen included ([the tests](#tests)). Some sounds still crackle: this is being improved.
 
 ## 💾 Getting started
 
@@ -100,7 +100,7 @@ To go further (in French): [the sound engine](docs/moteur.md) and [the link with
 | 2 | The synth with a MIDI keyboard, sixteen sounds | 🟢 it works (29 December 2026) |
 | 3 | [The banks, the editor, the chords](docs/essai.md) | 🟢 it works, but some sounds crackle (30 December 2026) |
 | 4 | The same sounds with less crackle (V5) | 🟢 less crackle, but still some (30 December 2026) |
-| 5 | The new screen, in the style of SEQ-16 (V6) | ⏳ still to be tried |
+| 5 | The new screen, in the style of SEQ-16 (V6) | 🟢 it works (30 December 2026) |
 
 The automatic tests compare the simulated Z80 with a separate model, point by point. The real disk also runs in the Caprice32 emulator, with the original ROMs.
 

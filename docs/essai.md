@@ -6,7 +6,7 @@
 | n° 2 | 29 décembre 2026 | le synthé au clavier MIDI, seize sons (étiquette `essai-2`) | bon |
 | n° 3 | 30 décembre 2026 | les 112 sons, l'éditeur, l'enregistrement et les accords (disquette « V4 ») | **bon, mais beaucoup de sons grésillent** |
 | n° 4 | 30 décembre 2026 | les mêmes sons avec moins de grésillement (disquette « V5 ») | **les sons grésillent moins, mais encore** |
-| n° 5 | à faire | le nouvel écran, dans le style de SEQ-16 (disquette « V6 ») | |
+| n° 5 | 30 décembre 2026 | le nouvel écran, dans le style de SEQ-16 (disquette « V6 ») | bon |
 
 ## L'essai n° 3
 
@@ -20,9 +20,9 @@ La disquette « V4 » marche sur un vrai CPC 6128, avec un clavier MIDI, un Pro 
 
 **La suite dépend d'un test de la puce, qui reste à faire.** Une petite disquette à part demande à la vraie puce si elle accepte d'être écrite plus directement. Si elle répond oui, le moteur pourra envoyer deux volumes par point au lieu d'un : en simulation, il resterait moins de la moitié du bruit de la V4.
 
-## L'essai n° 5, à faire
+## L'essai n° 5
 
-**La disquette « V6 ».** Tout l'écran est nouveau, et des touches ont changé. Les sons sont ceux de la V5, et le firmware reste le 3.0.
+**La disquette « V6 » marche.** Tout l'écran est nouveau, et des touches ont changé. Les sons sont ceux de la V5, et le firmware reste le 3.0. Comme pour l'essai n° 3, c'est un avis d'ensemble : les points de la liste ci-dessous n'ont pas été notés un par un.
 
 ## Ce qu'il faut essayer sur une nouvelle disquette
 

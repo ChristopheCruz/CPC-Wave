@@ -4,7 +4,7 @@
 
 A wavetable synthesizer for the Amstrad CPC 6128, played from a MIDI keyboard or from the CPC's own keys.
 
-> **The new screen is still to be tried on a real CPC.** The sounds, the banks and the chords already work on one; the screen has only run in simulation so far.
+> **It works on a real CPC 6128** (test of 30 December 2026). Some sounds still crackle: this is being improved.
 
 **New since V4, the disk offered until now**
 
@@ -38,7 +38,7 @@ The [user guide](guide.md) explains the rest.
 
 Un synthé à tables d'ondes pour l'Amstrad CPC 6128, joué au clavier MIDI ou avec les touches du CPC.
 
-> **Le nouvel écran reste à essayer sur un vrai CPC.** Les sons, les banques et les accords y marchent déjà ; l'écran n'a tourné qu'en simulation.
+> **Elle marche sur un vrai CPC 6128** (essai du 30 décembre 2026). Des sons grésillent encore : c'est en cours d'amélioration.
 
 **Nouveau depuis la V4, la disquette proposée jusqu'ici**
 
@@ -72,7 +72,7 @@ Le [mode d'emploi](guide.fr.md) explique le reste.
 
 Un sintetizador de tablas de ondas para el Amstrad CPC 6128, tocado con un teclado MIDI o con las teclas del CPC.
 
-> **La nueva pantalla aún no se ha probado en un CPC real.** Los sonidos, los bancos y los acordes ya funcionan en uno; la pantalla solo ha funcionado en simulación.
+> **Funciona en un CPC 6128 real** (prueba del 30 de diciembre de 2026). Algunos sonidos todavía chisporrotean: se está mejorando.
 
 **Nuevo desde la V4, el disco ofrecido hasta ahora**
 

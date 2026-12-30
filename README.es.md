@@ -23,7 +23,7 @@ Trae 112 sonidos listos para tocar, acordes de tres notas y un editor para crear
 | **tocarlo con las teclas del CPC** | un CPC 6128, con un Gotek o su lector de discos |
 | **tocarlo con un teclado MIDI** | lo mismo, más un módulo MIDI 6N138, un Pro Micro de 5 V, dos resistencias de 470 Ω y un conector para el puerto de impresora |
 
-> **Funciona en un CPC 6128 real** ([las pruebas](#pruebas)). La V6 cambia toda la pantalla: **aún espera su primera prueba en el CPC real.** Algunos sonidos todavía chisporrotean: se está mejorando.
+> **Funciona en un CPC 6128 real**, también con la nueva pantalla ([las pruebas](#pruebas)). Algunos sonidos todavía chisporrotean: se está mejorando.
 
 ## 💾 Empezar
 
@@ -100,7 +100,7 @@ Para saber más (en francés): [el motor de sonido](docs/moteur.md) y [la conexi
 | 2 | El sintetizador con un teclado MIDI, dieciséis sonidos | 🟢 funciona (29 de diciembre de 2026) |
 | 3 | [Los bancos, el editor, los acordes](docs/essai.md) | 🟢 funciona, pero algunos sonidos chisporrotean (30 de diciembre de 2026) |
 | 4 | Los mismos sonidos con menos chisporroteo (V5) | 🟢 chisporrotean menos, pero todavía (30 de diciembre de 2026) |
-| 5 | La nueva pantalla, al estilo de SEQ-16 (V6) | ⏳ por probar |
+| 5 | La nueva pantalla, al estilo de SEQ-16 (V6) | 🟢 funciona (30 de diciembre de 2026) |
 
 Las pruebas automáticas comparan el Z80 simulado con un modelo escrito aparte, punto por punto. El disco real también funciona en el emulador Caprice32, con las ROM originales.
 

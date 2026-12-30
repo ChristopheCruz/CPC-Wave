@@ -120,7 +120,7 @@ Les interruptions sont coupées et les ROM absentes : le moteur a toute la machi
 - **Dans Caprice32, avec les ROM d'origine :** les trois disquettes, jouées au hasard avec des sons riches et des accords, donnent exactement les mêmes écritures dans la puce que le simulateur, à la microseconde près. L'enregistrement y marche aussi : le son est toujours là après un redémarrage.
 - **L'écran**, comparé point par point à un dessin fait à part, pour chaque page et chaque langue, pendant qu'on joue et qu'on change les réglages.
 - **Les accords** ont leur propre modèle, écrit à part : mêmes registres, au même passage, sur des parties jouées au hasard.
-- **Sur un vrai CPC 6128 :** la première version du moteur, avec des démos calculées d'avance ([essai n° 1](essai-1/README.md)). Puis le synthé joué au clavier MIDI, et enfin les banques, l'éditeur et les accords ([essais n° 2 et 3](essai.md)). Beaucoup de sons riches grésillaient ; ils grésillent moins depuis la V5, mais encore. Le nouvel écran de la V6 reste à essayer.
+- **Sur un vrai CPC 6128 :** la première version du moteur, avec des démos calculées d'avance ([essai n° 1](essai-1/README.md)). Puis le synthé joué au clavier MIDI, et enfin les banques, l'éditeur et les accords ([essais n° 2 et 3](essai.md)). Beaucoup de sons riches grésillaient ; ils grésillent moins depuis la V5, mais encore. Le nouvel écran de la V6 y marche aussi ([essai n° 5](essai.md#lessai-n-5)).
 
 ## Ses limites
 

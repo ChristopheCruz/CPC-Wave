@@ -490,13 +490,13 @@ def accueil(p):
     def verdict(texte, genre="oui"):
         return '<span class="verdict %s">%s</span>' % (genre, texte)
     c += section("status", tr("Où en est le projet", "Where the project stands", "Cómo va el proyecto"),
-        '<p class="vu">%s</p>\n' % tr("<strong>Il marche sur un vrai CPC 6128</strong> : les 112 sons, l'enregistrement et les accords aussi, depuis le 30 décembre 2026.",
-                                      "<strong>It works on a real CPC 6128</strong>, with the 112 sounds, saving and chords, since 30 December 2026.",
-                                      "<strong>Funciona en un CPC 6128 real</strong>, con los 112 sonidos, el guardado y los acordes, desde el 30 de diciembre de 2026.") +
+        '<p class="vu">%s</p>\n' % tr("<strong>Il marche sur un vrai CPC 6128</strong> : les 112 sons, l'enregistrement, les accords et le nouvel écran, depuis le 30 décembre 2026.",
+                                      "<strong>It works on a real CPC 6128</strong>, with the 112 sounds, saving, chords and the new screen, since 30 December 2026.",
+                                      "<strong>Funciona en un CPC 6128 real</strong>, con los 112 sonidos, el guardado, los acordes y la nueva pantalla, desde el 30 de diciembre de 2026.") +
         '<div class="callout"><p>%s</p></div>\n' % tr(
-            "<strong>Le nouvel écran de la V6 attend son premier essai sur le vrai CPC.</strong> Des sons grésillent encore : la V5 en a retiré une partie, la suite est en préparation.",
-            "<strong>The new V6 screen awaits its first test on the real CPC.</strong> Some sounds still crackle: V5 removed part of it, and the next step is being prepared.",
-            "<strong>La nueva pantalla de la V6 espera su primera prueba en el CPC real.</strong> Algunos sonidos todavía chisporrotean: la V5 quitó una parte, y el siguiente paso está en preparación.") +
+            "<strong>Des sons grésillent encore.</strong> La V5 a retiré une partie de ce bruit, la suite est en préparation.",
+            "<strong>Some sounds still crackle.</strong> V5 removed part of this noise, and the next step is being prepared.",
+            "<strong>Algunos sonidos todavía chisporrotean.</strong> La V5 quitó una parte de ese ruido, y el siguiente paso está en preparación.") +
         table((tr("Date", "Date", "Fecha"), tr("Essai sur le vrai CPC", "Test on the real CPC", "Prueba en el CPC real"), tr("Résultat", "Result", "Resultado")), [
             ("<strong>%s</strong>" % tr("24 déc. 2026", "24 Dec. 2026", "24 dic. 2026"), tr("Le moteur, avec six démos calculées d'avance", "The engine, with six demos computed beforehand", "El motor, con seis demos calculadas de antemano"),
              verdict(tr("Même son", "Same sound", "Mismo sonido")) + " " + tr("que la simulation", "as the simulation", "que la simulación")),
@@ -506,7 +506,7 @@ def accueil(p):
              verdict(tr("Ça marche", "It works", "Funciona")) + " " + tr("mais des sons grésillent", "but some sounds crackle", "pero algunos sonidos chisporrotean")),
             ("<strong>%s</strong>" % tr("30 déc. 2026", "30 Dec. 2026", "30 dic. 2026"), tr("Les mêmes sons, avec moins de grésillement (V5)", "The same sounds, with less crackle (V5)", "Los mismos sonidos, con menos chisporroteo (V5)"),
              verdict(tr("C'est mieux", "Better", "Mejor")) + " " + tr("mais des sons grésillent encore", "but some sounds still crackle", "pero algunos sonidos todavía chisporrotean")),
-            ("<strong>%s</strong>" % tr("À venir", "Next", "Próxima"), tr("Le nouvel écran (V6)", "The new screen (V6)", "La nueva pantalla (V6)"), verdict(tr("À essayer", "To be tried", "Por probar"), "moyen"))]))
+            ("<strong>%s</strong>" % tr("30 déc. 2026", "30 Dec. 2026", "30 dic. 2026"), tr("Le nouvel écran (V6)", "The new screen (V6)", "La nueva pantalla (V6)"), verdict(tr("Ça marche", "It works", "Funciona")))]))
 
     # les projets voisins
     c += section("projects", tr("Les autres projets CPC", "More CPC projects", "Otros proyectos CPC"),
