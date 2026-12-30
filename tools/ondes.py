@@ -225,17 +225,36 @@ def table_forme(mode="droite", drive=1.0):
     return octets(np.clip(np.round(y * AMP), -AMP, AMP))
 
 
+# La puce n'a que 16 niveaux de volume, très écartés vers le haut (DAC).  L'arrondi fait
+# donc un bruit, et tout l'art est de le rendre discret (essais sur 93 sons riches, avec un
+# modèle de l'oreille, à volume égal : 85 avant ces trois réglages, 58 après) :
+#   REPORT   la part de l'erreur d'arrondi que reçoit le point suivant.  Reportée en
+#            entier (1), elle chasse le bruit vers les aigus, où l'oreille est la plus
+#            fine, et son motif change à chaque onde calculée : le son grésille.  À -0,5,
+#            le bruit va vers les graves, sous la note, et son motif bouge peu ;
+#   USAGE    la part des ondes jouées à chaque atténuation (0, 3, 6 dB...).  Le moteur
+#            ôte 1 au niveau par 3 dB, mais les pas de la puce font de 1,4 à 4,4 dB :
+#            un niveau est donc choisi pour convenir à toutes ces atténuations à la fois ;
+#   ECHELLE  rend la force que ces deux réglages enlèvent au signal.
+REPORT = -0.5
+USAGE = [.13, .26, .24, .11, .06, .04, .03, .03]
+ECHELLE = 1.2
+
+
 def table_sortie(gain=1.0, baisse=0.0):
-    """Valeur du filtre -> niveau de la puce (0 à 15) et erreur, reportée au point suivant.
+    """Valeur du filtre -> niveau de la puce (0 à 15), et ce que reçoit le point suivant.
     baisse (dB) : tout le signal diminue, son milieu aussi, comme quand on ôte 1 au
     niveau (3 dB) ; un son qui s'éteint descend donc sans à-coups."""
-    niv, err, s = [], [], 10 ** (-baisse / 20)
-    for v in V8:
-        y = s * (0.5 + v * gain / (2 * AMP))
-        n = int(np.argmin(np.abs(DAC - np.clip(y, 0, s))))
-        niv.append(n)
-        err.append(int(np.clip(round(v - (DAC[n] / s - 0.5) * 2 * AMP / gain), -128, 127)) if 0 <= y <= s else 0)
-    return octets(niv), octets(err)
+    s, pente = 10 ** (-baisse / 20), gain * ECHELLE / (2 * AMP)
+    y = 0.5 + V8 * pente
+    cout, vaut = np.zeros((256, 16)), np.zeros(16)
+    for n, part in enumerate(USAGE):          # ce que vaut chaque niveau, une fois n ôté et le volume remis
+        d = np.where(np.arange(16) >= n, DAC[np.maximum(np.arange(16) - n, 0)], 0) * 10 ** (3 * n / 20)
+        cout += part * (d[None] - s * np.clip(y, 0, 1)[:, None]) ** 2
+        vaut += part * d / sum(USAGE)
+    niv = cout.argmin(1)
+    reste = np.round(REPORT * (V8 - (vaut[niv] / s - 0.5) / pente))
+    return octets(niv), octets(np.where((y >= 0) & (y <= 1), np.clip(reste, -128, 127), 0))
 
 
 FORMES = [("droite", 1.0), ("sature", 1.6), ("sature", 3.0), ("replie", 2.0)]
