@@ -355,7 +355,7 @@ class CPC:
                 self.encres[self.encre] = value & 31
             elif value < 0xC0:
                 self.mode_video = value & 3
-                if self.rom_basse and not value & 4 != (self.sous_rom is not None):
+                if self.rom_basse and (not value & 4) != (self.sous_rom is not None):
                     self._rom(not value & 4)
             if value & 0xC0 == 0xC0:          # configuration de la mémoire (6128)
                 self._ram_config(value & 7)

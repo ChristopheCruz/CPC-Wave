@@ -19,7 +19,7 @@ import gen_donnees  # noqa: E402
 import gen_fenetre as F  # noqa: E402
 import gen_screen as gs  # noqa: E402
 import lecteur  # noqa: E402
-import reglages as R  # noqa: E402
+import panneau as P  # noqa: E402
 import sons as S  # noqa: E402
 import test_accords  # noqa: E402
 import test_ecran  # noqa: E402
@@ -106,7 +106,9 @@ def pret(dsk=None, **options):
     code = banc.assembler()
     c = charger(dsk=dsk, **options)
     demarrer(c, code[1]["MOTEUR"])
-    return banc.Banc(code, cpc=c)
+    b = banc.Banc(code, cpc=c)
+    test_ecran.Curieux(b)
+    return b
 
 
 def texte(c):
@@ -208,7 +210,7 @@ def claviers():
         assert [c.mem[sym[k] + 1] for k in ("DQ_CMD", "DQ_VA", "DQ_RETOUR")] == [lecteur_] * 3
         rangee = "".join(X.LETTRES[c.mem[F.FRAPPE + 8 * l + b]] for l, b in ((8, 3), (7, 3), (7, 2), (6, 2), (6, 3), (5, 3)))
         r.append("%s %s" % (nom, rangee))
-    assert [x.split()[1] for x in r] == ["qwerty", "azerty"], r
+    assert [x.split()[1] for x in r] == ["QWERTY", "AZERTY"], r
     return "claviers : " + ", ".join(r)
 
 
@@ -285,23 +287,17 @@ def mettre(b, dsk, **options):
 
 
 def regler(b, son, place, q):
-    """Choisir un son, en changer un réglage, aller sur « Enregistrer » avec cette place."""
+    """Choisir un son, en changer un réglage, aller sur cette place dans la page DISQUE."""
     E, poly = test_ecran, son // 16 == 6
     b.pm.reglage(b.c.t, 2, son)
     E.attendre(b, 60)
     E.frapper(b, "RETURN")
-    assert b.v("mode") == 1 and b.v("son") == son, (b.v("mode"), b.v("son"))
+    assert b.v("mode") == P.REGLER and b.v("son") == son, (b.v("mode"), b.v("son"))
     b.c.poke(b.sym["S_VAMP" if poly else "S_Q"], [q])
-    E.frapper(b, "F5" if poly else "F7", "BAS")        # (la dernière page)
-    for _ in range(99):
-        if b.v("place") == place:
-            break
-        E.frapper(b, "DROITE" if b.v("place") < place else "GAUCHE")
-    for _ in range(9):
-        if R.SON[b.v("sel") - 1] == "enregistrer":
-            return
-        E.frapper(b, "BAS")
-    raise AssertionError("« Enregistrer » introuvable")
+    E.frapper(b, "F6")
+    while b.v("place") != place:
+        E.frapper(b, "BAS" if (place - b.v("place")) % 16 <= 8 else "HAUT")
+    assert b.v("mode") == P.DISQUE and b.v("son") == son and not b.v("enreg")
 
 
 def enregistrer(b, limite=20_000):
@@ -328,6 +324,41 @@ def enregistrer(b, limite=20_000):
     return X.MESSAGES[b.v("message")], coupe
 
 
+AUTREFOIS = " 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+-*.,!>'/:↑↓←→" + dict(fr="éèêâàçôû", en="", es="áéíóúñÁÓ")[X.LANGUE]
+
+
+def vieillir(moi, rng):
+    """USER.BNK comme la V4 et la V5 l'écrivaient, avec des minuscules et des accents ; et le même tel que le démarrage le remet en capitales."""
+    vieux, neuf, noms = bytearray(moi[:-1]), bytearray(moi[:-1]), []
+    for i in range(16):
+        nom = "".join(rng.choice([x for x in AUTREFOIS if x not in "↑↓←→"]) for _ in range(rng.randrange(1, S.LG_NOM + 1))).ljust(S.LG_NOM)
+        a = 64 * i + S.LG
+        vieux[a:a + S.LG_NOM] = bytes(AUTREFOIS.index(x) for x in nom)
+        neuf[a:a + S.LG_NOM] = X.coder(X.capitales(nom), S.LG_NOM)
+        noms.append(nom)
+    return S.signer(bytes(vieux)), S.signer(bytes(neuf)), noms
+
+
+def anciens():
+    """Une disquette de la V5, avec des noms en minuscules : le synthé les montre en capitales, et les sons ne changent pas."""
+    rng = random.Random(5)
+    with tempfile.TemporaryDirectory() as d:
+        dsk = une_copie(d)
+        vieux, neuf, noms = vieillir(amsdsk.read_file(dsk, gd.MOI), rng)
+        amsdsk.remove_file(dsk, gd.MOI)
+        amsdsk.add_file(dsk, gd.MOI, vieux, load=gd.PAQUET, exec_addr=gd.PAQUET)
+        b = pret(dsk)
+        lu = b.lire(gd.PERSO, 1024)
+        assert lu[:-1] == neuf[:-1], [(i, x, y) for i, (x, y) in enumerate(zip(lu, neuf)) if x != y][:6]
+        b.jouer(b.c.t + 50 * MS)
+        b.pm.reglage(b.c.t, 2, 112)
+        test_ecran.attendre(b, 200)
+        test_ecran.tenir_tout(b)
+        assert [X.decoder(lu[64 * i + S.LG:64 * i + S.LG + S.LG_NOM]) for i in range(16)] == [X.capitales(n) for n in noms]
+        test_moteur.verifier(b)
+    return "anciens noms : « %s » devient « %s »" % (noms[0].strip(), X.capitales(noms[0]).strip())
+
+
 def attendu(avant, place, bloc, nom):
     """USER.BNK, avec ce son à cette place."""
     d = bytearray(avant)
@@ -347,13 +378,14 @@ def sauver(graine):
                 amsdsk.add_file(dsk, "F%d.BIN" % i, bytes(rng.randrange(1, 900)))
             for i in range(0, 8, 3):
                 amsdsk.remove_file(dsk, "F%d.BIN" % i)
-            amsdsk.add_file(dsk, gd.MOI, moi, load=gd.PAQUET, exec_addr=gd.PAQUET)
+            vieux, neuf, _ = vieillir(moi, rng)        # (et des noms d'autrefois)
+            amsdsk.add_file(dsk, gd.MOI, vieux, load=gd.PAQUET, exec_addr=gd.PAQUET)
         b, r = pret(dsk), []
         c, suivi = b.c, test_accords.Suivi(b)
         b.jouer(c.t + 50 * MS)
         test_ecran.tenir_tout(b)
         f = mettre(b, dsk, rates={(p, s): rng.randrange(4) for p in range(40) for s in range(0xC1, 0xCA)} if graine > 1 else None)
-        moi = amsdsk.read_file(dsk, gd.MOI)
+        moi = neuf if graine % 2 else amsdsk.read_file(dsk, gd.MOI)
         for essai in range(2):
             poly = essai == graine // 2                # un son riche, et un son à accords
             son, place, q = 96 + rng.randrange(16) if poly else rng.randrange(96), rng.randrange(16), rng.randrange(15)
@@ -435,7 +467,7 @@ def refus():
     return "refus : " + ", ".join(r)
 
 
-ESSAIS = [(fichiers, ()), (lancement, ()), (claviers, ()), (erreurs, ()), (reprises, ()), (refus, ())] + [(jeu, (k,)) for k in range(4)] + [
+ESSAIS = [(fichiers, ()), (lancement, ()), (claviers, ()), (anciens, ()), (erreurs, ()), (reprises, ()), (refus, ())] + [(jeu, (k,)) for k in range(4)] + [
     (sauver, (k,)) for k in range(4)]
 
 
