@@ -122,11 +122,12 @@ def cadres(e):
 def memoire(e, limites):
     """L'écran entier ; limites : {rang : limite affichée}"""
     m = bytearray(0x4000)
+    ecrire(m, textes(e))
     if e.vue == V_JEU:
         p = [[D.MARINE] * D.W for _ in range(D.H)]
         D.piano(p, [plier(n) for n in e.notes if n])
-        m[:] = D.memoire(p)
-    ecrire(m, textes(e))
+        for i, x in enumerate(D.memoire(p)):
+            m[i] |= x
     for _, c in cadres(e):
         D.remplir(m, c, [limites[c.rang + i] for i in range(c.n)])
     return m

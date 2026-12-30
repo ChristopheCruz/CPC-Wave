@@ -197,8 +197,10 @@ def titres(vue, accords):
     if vue == DISQUE:
         return r + _disque() + bytes([FIN])
     if accords:
+        r = ligne(20, 0, (C_CYAN, " " * 8)) * (vue == JEU) + r
         return r + b"".join(ligne(3 + 4 * i, c, (C_ROSE, "%s %d" % (VOIX, i + 1))) for i in range(3)) + bytes([FIN])
-    if vue == JEU:
+    if vue == JEU:                            # (rien à écrire dans la dernière rangée : le piano y est ; celle des réglages s'efface ici)
+        r = ligne(20, 0, (C_CYAN, " " * 8)) + r
         ou = ((3, 17), ONDE_A), ((3, 29), ONDE_B), ((8, 17), FILTRE), ((8, 29), ENVELOPPE)
     else:
         haut, bas = [(ONDE_A, ONDE_B), (FILTRE, ENVELOPPE_2), (ENVELOPPE, VOLUME), (FORME, "LFO")][vue - 1]

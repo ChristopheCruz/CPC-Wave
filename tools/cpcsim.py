@@ -219,6 +219,7 @@ class CPC:
         self.gate_array = []                  # écritures sur #7F
         self.encre, self.encres = 0, [20] * 17       # encre choisie ; couleurs du circuit vidéo (16 : bordure)
         self.mode_video = 1
+        self.rom_basse, self.sous_rom = None, None   # les 16 Ko que #7F89 fait voir en #0000 ; la mémoire cachée dessous
         self.crtc_sel, self.crtc = 0, {1: 40, 6: 25, 12: 0x30, 13: 0}      # le contrôleur vidéo
         self.crtc_log = []                    # (instant, registre, valeur)
         self.ram_block = 1                    # bloc montré en #4000-#7FFF
@@ -354,6 +355,8 @@ class CPC:
                 self.encres[self.encre] = value & 31
             elif value < 0xC0:
                 self.mode_video = value & 3
+                if self.rom_basse and not value & 4 != (self.sous_rom is not None):
+                    self._rom(not value & 4)
             if value & 0xC0 == 0xC0:          # configuration de la mémoire (6128)
                 self._ram_config(value & 7)
 
@@ -371,6 +374,15 @@ class CPC:
         self.m.set_memory_block(0x4000, self.blocks[target])
         self.ram_block = target
         self.ram_configs.append((self.t, cfg))
+
+    def _rom(self, visible):
+        if visible:
+            self.sous_rom = bytes(self.mem[0:0x4000])
+            self.m.set_memory_block(0, self.rom_basse)
+        else:                                 # (écrire sous la ROM n'est pas simulé : personne ne le fait)
+            assert bytes(self.mem[0:0x4000]) == self.rom_basse, "écrit sous la ROM"
+            self.m.set_memory_block(0, self.sous_rom)
+            self.sous_rom = None
 
     def bank_peek(self, block, addr, n=1):
         """Lit le bloc supplémentaire 4 à 7, adresse vue en #4000-#7FFF."""

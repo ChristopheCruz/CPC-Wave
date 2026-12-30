@@ -30,6 +30,15 @@ MS, PROG = 1000, gd.PAQUET
 TOUS = gd.LUS[:-1] + [gd.MOI, gd.LUS[-1]]              # l'ordre de lecture
 
 
+def rom():
+    """La ROM basse d'un CPC : ici, seulement les lettres dont l'écran a besoin."""
+    m = bytearray(0x4000)
+    for lettre, d in X.DESSIN.items():
+        a = 0x3800 + 8 * (X.ROM.get(lettre) or ord(lettre))
+        m[a:a + 8] = d
+    return bytes(m)
+
+
 def charger(sans=(), memoire=128, nom=gd.CHARGEUR, pannes=None, suivre=None, dsk=None, clavier=None):
     """RUN"nom : le chargeur part ; rend le CPC quand il saute au programme (ou affiche une erreur).
 
@@ -38,6 +47,7 @@ def charger(sans=(), memoire=128, nom=gd.CHARGEUR, pannes=None, suivre=None, dsk
     dsk = dsk or gd.DSK
     c = cpcsim.CPC(amsdsk.read_file(dsk, nom), syms, load=gd.DEBUT)
     c.use_disk(dsk)
+    c.rom_basse = rom()
     c.clavier = clavier or c.clavier
     for f in sans:
         del c.files[f]
@@ -142,7 +152,7 @@ def fichiers():
 def touches_attendues(clavier):
     """La table des lettres : ce que chaque touche écrit, si le synthé sait l'écrire."""
     fixes = {8 * l + b: X.CODE[k] for k, (l, b) in [*F.CHIFFRES.items(), *F.PAVE]}
-    return bytes(fixes.get(k, X.CODE.get(x, 0) if "a" <= x <= "z" or x in "+-*.,!'/:" else 0) for k, x in enumerate(clavier))
+    return bytes(fixes.get(k, X.CODE.get(x.upper(), 0) if "a" <= x <= "z" or x in "+-*.,!'/:#" else 0) for k, x in enumerate(clavier))
 
 
 def lancement():
@@ -166,6 +176,9 @@ def lancement():
     demarrer(c, sym["MOTEUR"])
     m = bytearray(m)
     m[F.FRAPPE:F.FRAPPE + 80] = touches_attendues(cpcsim.QWERTY)
+    for a, d in F.police().items():                    # les lettres, copiées de la ROM
+        assert not any(m[a:a + 16])
+        m[a:a + 16] = d
     for quoi, a, z in (("première partie", gd.BAS, gd.BAS_FIN), ("fenêtre", 0x4000, 0x8000), ("deuxième partie", gd.HAUT, sym["M_FIN_COURBES"]), ("écran", 0xC000, 0x10000)):
         assert c.peek(a, z - a) == m[a:z], (quoi, [hex(a + i) for i in range(z - a) if c.mem[a + i] != m[a + i]][:9])
     ga = [v for _, v in c.gate_array]
@@ -179,7 +192,7 @@ def lancement():
             choix = 16 if v & 16 else v & 15
         elif v & 0xC0 == 0x40:
             encres[choix] = v
-    assert {e: encres[e] for e in (0, 1, 2, 3, 16)} == {0: 0x44, 1: 0x4A, 2: 0x53, 3: 0x4B, 16: 0x44}, encres
+    assert {e: encres[e] for e in (0, 1, 2, 3, 16)} == {0: 0x44, 1: 0x4D, 2: 0x53, 3: 0x43, 16: 0x44}, encres
     return "RUN\"%s : image et palette, quatre banques, sons ; puis moteur, tables, écran et puce en place (%.1f s)" % (gd.CHARGEUR, duree)
 
 

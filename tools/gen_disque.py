@@ -4,9 +4,9 @@
     WAVES1.BIN   banque 4 : ondes, FM            FILTER.BIN   banque 5 : tables du filtre
     WAVES2.BIN   banque 6 : voix, cloches...     CURVES.BIN   banque 7 : enveloppes, LFO, hauteurs
     SOUNDS.BIN   le programme de l'écran, les 128 sons
-    SCREEN.BIN   l'écran du synthé               WAVE.BIN     le programme et le moteur
+    SCREEN.BIN   le tracé des courbes            WAVE.BIN     le programme et le moteur
     USER.BNK     la banque de l'utilisateur, que le synthé enregistre
-    FONT.TXT     licence de la police
+    FONT.TXT     licence de la police de l'image
 
 Les mêmes noms sur les trois disquettes : une banque passe de l'une à l'autre.
 Tout est compressé (lz.py), sauf USER.BNK ; les banques 4 à 7, sous forme d'écarts d'un
@@ -27,7 +27,6 @@ sys.path.insert(0, HERE)
 import amsdsk  # noqa: E402
 import banc  # noqa: E402
 import gen_donnees  # noqa: E402
-import gen_ecran as E  # noqa: E402
 import gen_fenetre as F  # noqa: E402
 import gen_moteur as G  # noqa: E402
 import gen_screen  # noqa: E402
@@ -41,26 +40,25 @@ CACHE = os.path.join(BUILD, "cache")
 DSK = os.path.join(BUILD, "%s-%s.dsk" % (X.NOM.lower(), X.LANGUE))
 CHARGEUR, PROGRAMME, IMAGE, MOI = X.LANCEUR, X.LANCEUR + ".BIN", X.LANCEUR + ".SCR", "USER.BNK"
 BANQUES = {4: "WAVES1.BIN", 5: "FILTER.BIN", 6: "WAVES2.BIN", 7: "CURVES.BIN"}
-FENETRE, ECRAN = "SOUNDS.BIN", "SCREEN.BIN"   # la mémoire normale derrière la fenêtre ; l'écran
+FENETRE, ECRAN = "SOUNDS.BIN", "SCREEN.BIN"   # la mémoire normale derrière la fenêtre ; les tables de l'écran, le tracé des courbes
 LUS = [IMAGE, *BANQUES.values(), FENETRE, ECRAN, PROGRAMME]                   # dans cet ordre (USER.BNK avant le dernier)
 DEBUT, PAQUET, LONG_MAX = 0xA300, 0x0200, 0x3E00     # le chargeur ; où il lit une banque compressée, puis le programme
-ECRAN_LZ = 0x8800                             # l'écran compressé attend là : derrière le tampon d'AMSDOS
+ECRAN_LZ = 0x8800                             # SCREEN.BIN attend là, compressé : derrière le tampon d'AMSDOS
 PERSO = F.SONS + 7 * 1024                     # où va USER.BNK
-BAS, BAS_FIN, HAUT, ABRI = 0x0008, G.LIEN << 8, 0x8000, 0xBF00
+BAS, BAS_FIN, HAUT, COURBES, ABRI = 0x0008, G.LIEN << 8, 0x8000, G.FIN_HAUT, 0xBF00
 
 
 def memoires():
-    """(les 64 Ko de la mémoire principale, {banque : 16 Ko}, étiquettes), prêts à jouer."""
+    """(les 64 Ko de la mémoire principale, {banque : 16 Ko}, étiquettes), prêts à jouer ; mais les lettres de l'écran viendront de la ROM du CPC."""
     code, sym = banc.assembler()
     m, banques = bytearray(0x10000), {b: bytearray(0x4000) for b in BANQUES}
     m[BAS:BAS + len(code)] = code
-    for (b, a), d in gen_donnees.zones().items():
+    for (b, a), d in gen_donnees.zones(lettres=False).items():
         if b:
             banques[b][a - 0x4000:a - 0x4000 + len(d)] = d
         else:
-            assert not any(m[a:a + len(d)]) or a >> 8 in (E.T_DIV, E.T_DIV + 1), "deux choses en #%04X" % a       # (gen_fenetre.zones)
+            assert not any(m[a:a + len(d)]), "deux choses en #%04X" % a
             m[a:a + len(d)] = d
-    m[0xC000:] = gen_donnees.ecran()
     return bytes(m), {b: bytes(d) for b, d in banques.items()}, sym
 
 
@@ -124,17 +122,17 @@ def main():
     m, banques, sym = memoires()
     fin = sym["M_FIN_COURBES"]
     image = gen_screen.main()
-    blocs = [m[BAS:BAS_FIN], m[HAUT:fin], m[0xC000:], m[0x4000:0x8000], image] + [ecarts(d) for d in banques.values()]
+    blocs = [m[BAS:BAS_FIN], m[HAUT:COURBES], m[COURBES:fin], m[0x4000:0x8000], image] + [ecarts(d) for d in banques.values()]
     with Pool(len(blocs)) as p:
         bas, haut, ecran, fenetre, image, *paquets = p.map(presser, blocs)
     assert marge(bas, BAS_FIN - BAS) <= 0x4000 - BAS_FIN, "la première partie se rattraperait"
-    for nom, d in (("bas.lz", bas), ("haut.lz", haut), ("signes.bin", X.signes()),
+    for nom, d in (("bas.lz", bas), ("haut.lz", haut), ("signes.bin", X.signes()), ("ordre.bin", X.ordre_rom()), ("anciennes.bin", X.anciennes()),
                    ("frappe.bin", bytes(v if v and X.LETTRES[v] in X.CHIFFRES or F.PAVE[2][1] == (i // 8, i % 8) else 0
                                         for i, v in enumerate(F.table_frappe())))):
         ecrire(nom, d)
     with open(os.path.join(BUILD, "adresses.asm"), "w", newline="\n") as f:
         for nom, v in (("MOTEUR", sym["MOTEUR"]), ("BAS_FIN", BAS_FIN), ("HAUT_FIN", fin), ("ABRI", ABRI), ("FRAPPE_", F.FRAPPE), ("DQ_CMD", sym["DQ_CMD"]),
-                       ("DQ_VA", sym["DQ_VA"]), ("DQ_RETOUR", sym["DQ_RETOUR"]), ("PETIT_A", X.CODE["a"]), ("ECRAN_LZ", ECRAN_LZ)):
+                       ("DQ_VA", sym["DQ_VA"]), ("DQ_RETOUR", sym["DQ_RETOUR"]), ("LETTRE_A", X.CODE["A"]), ("POLICE_", F.ADR["POLICE"]), ("NOMS_", PERSO + S.LG), ("LG_NOM_", S.LG_NOM), ("ECRAN_LZ", ECRAN_LZ), ("COURBES_", COURBES)):
             f.write("%-9s equ #%04X\n" % (nom, v))
     assert fin <= ABRI
     pour_le_chargeur()

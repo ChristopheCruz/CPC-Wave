@@ -4,36 +4,36 @@
 ;
 ;   jp moteur       interruptions coupées, tables prêtes, puce muette
 ; ============================================================================
-TXT_MSG0     equ #549C
-TXT_BNQ7     equ #549E
-TXT_BNQ2     equ #54A5
-TXT_BNQ3     equ #54AC
-TXT_BNQ1     equ #54B4
-TXT_BNQ6     equ #54BC
-TXT_BNQ4     equ #54C5
-TXT_MSG1     equ #54CF
-TXT_BNQ0     equ #54DA
-TXT_TIT15    equ #54E6
-TXT_TIT05    equ #54F3
-TXT_MSG2     equ #5500
-TXT_MIDI1    equ #550E
-TXT_MIDI0    equ #551C
-TXT_MSG6     equ #552A
-TXT_MSG5     equ #5539
-TXT_MSG3     equ #5548
-TXT_MSG4     equ #5557
-TXT_TIT04    equ #5567
-TXT_TIT01    equ #5582
-TXT_TIT03    equ #55A1
-TXT_TIT02    equ #55C3
-TXT_TIT11    equ #55E7
-TXT_TIT10    equ #5610
-TXT_AIDE3    equ #5639
-TXT_AIDE4    equ #566C
-TXT_AIDE1    equ #56A1
-TXT_TIT00    equ #56D6
-TXT_ONG0     equ #570C
-TXT_ONG1     equ #5745
+TXT_MSG0     equ #5492
+TXT_BNQ7     equ #5494
+TXT_BNQ2     equ #549B
+TXT_BNQ3     equ #54A2
+TXT_BNQ1     equ #54AA
+TXT_BNQ6     equ #54B2
+TXT_BNQ4     equ #54BB
+TXT_MSG1     equ #54C5
+TXT_BNQ0     equ #54D0
+TXT_TIT15    equ #54DC
+TXT_TIT05    equ #54E9
+TXT_MSG2     equ #54F6
+TXT_MIDI1    equ #5504
+TXT_MIDI0    equ #5512
+TXT_MSG6     equ #5520
+TXT_MSG5     equ #552F
+TXT_MSG3     equ #553E
+TXT_MSG4     equ #554D
+TXT_TIT04    equ #555D
+TXT_TIT01    equ #5578
+TXT_TIT03    equ #5597
+TXT_TIT02    equ #55B9
+TXT_TIT11    equ #55DD
+TXT_TIT10    equ #5606
+TXT_AIDE3    equ #5634
+TXT_AIDE4    equ #5667
+TXT_AIDE1    equ #569C
+TXT_ONG0     equ #56D1
+TXT_ONG1     equ #570A
+TXT_TIT00    equ #5744
 TXT_DISQUE   equ #577F
 CHAINES      equ #57BB
 FICHES       equ #5803
@@ -1752,20 +1752,23 @@ m_h30:
         exx
         ex af,af'
         ld (rate),a
-        ld hl,m_flt
+        ld a,(m_flq+1)
+        and 15
+        sub 15
+        ld d,a
         ld a,(etape)
         dec a
+        or d
         jr nz,m_x100
-        ld hl,m_depart
-        ld c,#01
+        ld h,a
+        ld l,a
+        ld (m_sx),hl
+        ld (m_sy),hl
         jr m_x101
 m_x100:
-        ds 7
+        ds 14
 m_x101:
-        ld (m_suite+1),hl
-        ld a,c
-        ld (m_al2),a
-        ds 6
+        ds 2
         ex af,af'
         exx
         ld l,(hl)
@@ -1779,7 +1782,20 @@ m_x101:
         out (c),0
         exx
         ex af,af'
-        ds 39
+        ld hl,m_flt
+        ld a,(etape)
+        dec a
+        jr nz,m_x102
+        ld hl,m_depart
+        ld c,#01
+        jr m_x103
+m_x102:
+        ds 7
+m_x103:
+        ld (m_suite+1),hl
+        ld a,c
+        ld (m_al2),a
+        ds 11
         exx
 m_h31:
         ld l,(hl)
@@ -2074,16 +2090,16 @@ m_onde1:
         or a
         ds 5
         rst #08
-        jr nz,m_x102
+        jr nz,m_x104
         ld a,1
         ld (muet),a
-        jr m_x103
-m_x102:
+        jr m_x105
+m_x104:
         ds 8
-m_x103:
+m_x105:
         ld a,(etape)
         or a
-        jp nz,m_x104
+        jp nz,m_x106
         ld h,#3C
         ld a,(m_deb)
         ld b,a
@@ -2109,10 +2125,10 @@ m_x103:
         ld (hl),b
         ld l,c
         ld (hl),b
-        jp m_x105
-m_x104:
+        jp m_x107
+m_x106:
         dec a
-        jp nz,m_x106
+        jp nz,m_x108
         ld a,(m_deb)
         ld (m_debj),a
         ld a,(demi)
@@ -2244,8 +2260,8 @@ m_x104:
         ld (m_h50),a
         ld bc,#7FC7
         out (c),c
-        jp m_x107
-m_x106:
+        jp m_x109
+m_x108:
         xor a
         ld (etape),a
         ld h,#3C
@@ -2302,13 +2318,13 @@ m_r1:
         add a,a
 m_r2:
         cp 0
-        jr c,m_x108
+        jr c,m_x110
 m_r3:
         sub 0
-        jr m_x109
-m_x108:
+        jr m_x111
+m_x110:
         ds 4
-m_x109:
+m_x111:
 m_r4:
         add a,0
         exx
@@ -2440,7 +2456,7 @@ m_r4:
         ds 34
         rst #08
         ds 26
-m_x107:
+m_x109:
         ds 9
         ex af,af'
         exx
@@ -2456,7 +2472,7 @@ m_x107:
         exx
         ex af,af'
         ds 15
-m_x105:
+m_x107:
         ds 19
         rst #08
         ds 5
@@ -2528,7 +2544,7 @@ m_touche:
         ld (po_ev),a
         ld ix,#3F00
         bit 5,d
-        jp nz,m_x110
+        jp nz,m_x112
         ld a,d
         and 1
         dec a
@@ -2536,7 +2552,7 @@ m_touche:
         ld l,a
         nop
         nop
-m_x111:
+m_x113:
         ld a,(ix+0)
         xor e
         and l
@@ -2545,7 +2561,7 @@ m_x111:
         dec a
         and 254
         or b
-        jp nz,m_x112
+        jp nz,m_x114
         ld (ix+1),3
         nop
         nop
@@ -2555,9 +2571,9 @@ m_x111:
         ld a,(ix+6)
         ld b,63
         cp b
-        jr c,m_x113
+        jr c,m_x115
         ld a,b
-m_x113:
+m_x115:
         add a,a
         add a,a
         ld (ix+3),a
@@ -2571,9 +2587,9 @@ m_x113:
         sub b
         ld b,33
         cp b
-        jr nc,m_x114
+        jr nc,m_x116
         ld a,b
-m_x114:
+m_x116:
         ld (ix+4),a
         jr $+2
         jr $+2
@@ -2585,7 +2601,7 @@ m_x114:
         inc hl
         dec hl
         rst #38
-m_x112:
+m_x114:
         ld a,ixl
         add a,32
         ld ixl,a
@@ -2595,20 +2611,20 @@ m_x112:
         ex (sp),hl
         rst #38
         rst #08
-        jp nz,m_x111
-        jp m_x115
-m_x110:
+        jp nz,m_x113
+        jp m_x117
+m_x112:
         ld c,0
         nop
         nop
         rst #08
         ld hl,0
-m_x116:
+m_x118:
         ld a,(ix+8)
         cp 63
-        jr nc,m_x117
+        jr nc,m_x119
         inc a
-m_x117:
+m_x119:
         ld (ix+8),a
         ld b,a
         ld a,(ix+1)
@@ -2617,38 +2633,38 @@ m_x117:
         ld a,(ix+1)
         rst #20
         or a
-        jr nz,m_x118
-        set 7,b
-        jr m_x119
-m_x118:
-        ds 4
-m_x119:
-        cp 3
         jr nz,m_x120
-        set 6,b
+        set 7,b
         jr m_x121
 m_x120:
         ds 4
 m_x121:
-        ld a,(ix+0)
-        cp e
+        cp 3
         jr nz,m_x122
-        ld b,255
+        set 6,b
         jr m_x123
 m_x122:
         ds 4
 m_x123:
+        ld a,(ix+0)
+        cp e
+        jr nz,m_x124
+        ld b,255
+        jr m_x125
+m_x124:
+        ds 4
+m_x125:
         ld a,b
         rst #08
         cp c
-        jr c,m_x124
+        jr c,m_x126
         ld c,a
         ld a,ixl
         ld l,a
-        jr m_x125
-m_x124:
+        jr m_x127
+m_x126:
         ds 6
-m_x125:
+m_x127:
         ld a,ixl
         add a,32
         ld ixl,a
@@ -2661,32 +2677,32 @@ m_x125:
         ex (sp),hl
         rst #38
         rst #08
-        jp nz,m_x116
+        jp nz,m_x118
         ld a,l
         ld ixl,a
         ld a,h
         or a
-        jr nz,m_x126
+        jr nz,m_x128
         ld (f_ph),a
         ld (f_ph+1),a
-        jr m_x127
-m_x126:
+        jr m_x129
+m_x128:
         ds 10
-m_x127:
+m_x129:
         ld a,(s_lforet)
         or a
         nop
         inc hl
         dec hl
         rst #20
-        jr z,m_x128
+        jr z,m_x130
         xor a
         ld (l_ph),a
         ld (l_ph+1),a
-        jr m_x129
-m_x128:
+        jr m_x131
+m_x130:
         ds 11
-m_x129:
+m_x131:
         ld (ix+0),e
         ld (ix+1),1
         ld (ix+5),64
@@ -2712,12 +2728,12 @@ m_x129:
         nop
         rst #08
         cp 36
-        jr nc,m_x130
+        jr nc,m_x132
         add a,12
-        jr m_x131
-m_x130:
+        jr m_x133
+m_x132:
         ds 4
-m_x131:
+m_x133:
         ld (ix+16),a
         ld a,(s_transp)
         add a,e
@@ -2733,9 +2749,9 @@ m_x131:
         sub b
         ld b,33
         cp b
-        jr nc,m_x132
+        jr nc,m_x134
         ld a,b
-m_x132:
+m_x134:
         ld (ix+4),a
         ld a,d
         and 31
@@ -2769,12 +2785,12 @@ m_x132:
         rst #08
         jr $+2
         jr $+2
-m_x115:
+m_x117:
         ret
 m_poly:
         ld a,(poly)
         or a
-        jp nz,m_x133
+        jp nz,m_x135
         ld (e1_et),a
         ld (etape),a
         ld (porte),a
@@ -2828,7 +2844,7 @@ m_poly:
         ld ix,#3F00
         ld de,#0801
         ld c,0
-m_x134:
+m_x136:
         ld (ix+23),c
         ld (ix+24),e
         rst #20
@@ -2864,7 +2880,7 @@ m_x134:
         jr $+2
         ex (sp),hl
         ex (sp),hl
-        jp nz,m_x134
+        jp nz,m_x136
         exx
         ld a,l
         exx
@@ -2880,10 +2896,10 @@ m_passage:
         dec hl
         push hl
         pop hl
-m_x133:
+m_x135:
         ld a,(ev_tout)
         or a
-        jp z,m_x135
+        jp z,m_x137
         xor a
         ld (ev_tout),a
         ld d,65
@@ -2897,11 +2913,11 @@ m_x133:
         jr $+2
         push hl
         pop hl
-m_x135:
+m_x137:
         ld de,(ev_touche)
         ld a,d
         or a
-        jp z,m_x136
+        jp z,m_x138
         xor a
         rst #20
         ld (ev_touche+1),a
@@ -2910,13 +2926,13 @@ m_x135:
         nop
         nop
         rst #38
-m_x136:
+m_x138:
         nop
         rst #20
         ld de,(ev_midi)
         ld a,d
         or a
-        jp z,m_x137
+        jp z,m_x139
         xor a
         ld (ev_midi+1),a
         jr $+2
@@ -2937,10 +2953,10 @@ m_x136:
         dec hl
         push hl
         pop hl
-m_x137:
+m_x139:
         ld a,(po_lu)
         or a
-        jp z,m_x138
+        jp z,m_x140
         xor a
         ld (po_lu),a
         ld hl,po_file
@@ -2949,19 +2965,19 @@ m_x137:
         rst #08
         ld a,(hl)
         cp 6
-        jp nc,m_x139
+        jp nc,m_x141
         push hl
         pop hl
         rst #38
         jp m_echange
-m_x139:
+m_x141:
         nop
         inc hl
         dec hl
         rst #38
         rst #20
         rst #38
-m_x138:
+m_x140:
         xor a
         ld (po_file),a
         ld a,(po_ev)
@@ -2969,7 +2985,7 @@ m_x138:
         nop
         nop
         rst #08
-        jp nz,m_x140
+        jp nz,m_x142
         ld a,(muet)
         or a
         inc hl
@@ -2993,7 +3009,7 @@ m_x138:
         rst #38
         rst #08
         jr $+2
-m_x140:
+m_x142:
         exx
         ld a,l
         exx
@@ -3004,26 +3020,26 @@ m_x140:
         ld a,(m_impair)
         cp #7E
         ld a,c
-        jr z,m_x141
+        jr z,m_x143
         srl a
-        jr m_x142
-m_x141:
+        jr m_x144
+m_x143:
         ds 4
-m_x142:
+m_x144:
         ld c,a
         jr $+2
         rst #20
         ld a,(po_ev)
         or a
         ld a,c
-        jr z,m_x143
+        jr z,m_x145
         or 32
-        jr m_x144
-m_x143:
+        jr m_x146
+m_x145:
         ds 4
-m_x144:
+m_x146:
         cp 32
-        jp nc,m_x145
+        jp nc,m_x147
         nop
         ex (sp),hl
         ex (sp),hl
@@ -3034,7 +3050,7 @@ m_x144:
         ex (sp),hl
         rst #38
         jp m_echange
-m_x145:
+m_x147:
         ld a,b
         ld (po_t),a
         ld a,c
@@ -3043,9 +3059,9 @@ m_x145:
         jr $+2
         rst #08
         cp b
-        jr c,m_x146
+        jr c,m_x148
         ld a,b
-m_x146:
+m_x148:
         add a,#A0
         ld l,a
         ld h,#B0
@@ -3059,12 +3075,12 @@ m_x146:
         inc hl
         dec hl
         rst #20
-        jr c,m_x147
+        jr c,m_x149
         sub 8
-        jr m_x148
-m_x147:
+        jr m_x150
+m_x149:
         ds 4
-m_x148:
+m_x150:
         ld (veille),a
 m_passe:
         nop
@@ -3130,21 +3146,21 @@ m_passe:
         ld a,#38
         ld (po_mix),a
         ld ix,#3F00
-m_x149:
+m_x151:
         ld a,(ix+1)
         rst #08
         or a
-        jp z,m_x150
+        jp z,m_x152
         cp 2
-        jr nz,m_x151
+        jr nz,m_x153
         ld a,(s_dec)
         ld (ix+4),a
         ld a,(s_sus)
         ld (ix+5),a
-        jr m_x152
-m_x151:
+        jr m_x154
+m_x153:
         ds 20
-m_x152:
+m_x154:
         nop
         nop
         rst #20
@@ -3166,31 +3182,31 @@ m_x152:
         sbc a,a
         ld b,a
         or a
-        jr z,m_x153
+        jr z,m_x155
         ld hl,#FFFF
-        jr m_x154
-m_x153:
+        jr m_x156
+m_x155:
         ds 5
-m_x154:
+m_x156:
         ld a,(ix+5)
         cp 63
         ccf
         sbc a,a
         and b
-        jp z,m_x155
+        jp z,m_x157
         inc hl
         dec hl
         rst #20
         ld a,(ix+1)
         dec a
         ld b,0
-        jr nz,m_x156
+        jr nz,m_x158
         ld b,2
         ld hl,0
-        jr m_x157
-m_x156:
+        jr m_x159
+m_x158:
         ds 7
-m_x157:
+m_x159:
         ld (ix+1),b
         nop
         push hl
@@ -3200,7 +3216,7 @@ m_x157:
         push hl
         pop hl
         rst #38
-m_x155:
+m_x157:
         inc hl
         dec hl
         rst #20
@@ -3210,25 +3226,25 @@ m_x155:
         ld h,#44
         ld a,(ix+1)
         dec a
-        jr nz,m_x158
+        jr nz,m_x160
         ld h,#43
-        jr m_x159
-m_x158:
+        jr m_x161
+m_x160:
         ds 4
-m_x159:
+m_x161:
         ld b,(hl)
         jr $+2
         rst #08
         ld a,(ix+5)
         cp b
-        jr c,m_x160
+        jr c,m_x162
         ld a,b
-m_x160:
+m_x162:
         ld (ix+6),a
         ld a,(s_abase)
         or a
         ld a,(ix+15)
-        jp z,m_x161
+        jp z,m_x163
         ld a,(s_amax)
         rst #20
         add a,c
@@ -3269,7 +3285,7 @@ m_x160:
         push hl
         pop hl
         rst #38
-m_x161:
+m_x163:
         ld l,a
         ld h,0
         nop
@@ -3280,7 +3296,7 @@ m_x161:
         add hl,hl
         ld a,(s_bbase)
         or a
-        jp z,m_x162
+        jp z,m_x164
         push hl
         ld a,(s_bmax)
         add a,c
@@ -3294,12 +3310,12 @@ m_x161:
         ld l,(ix+11)
         ld h,(ix+12)
         add hl,de
-        jr nc,m_x163
+        jr nc,m_x165
         ld hl,#FFFF
-        jr m_x164
-m_x163:
+        jr m_x166
+m_x165:
         ds 5
-m_x164:
+m_x166:
         jr $+2
         rst #20
         ld (ix+11),l
@@ -3335,21 +3351,21 @@ m_x164:
         rst #20
         nop
         rst #38
-m_x162:
+m_x164:
         ld a,(s_phase)
         bit 0,(ix+23)
         nop
         rst #08
-        jr z,m_x165
+        jr z,m_x167
         xor a
-m_x165:
-        bit 1,(ix+23)
-        jr nz,m_x166
-        neg
-        jr m_x167
-m_x166:
-        ds 4
 m_x167:
+        bit 1,(ix+23)
+        jr nz,m_x168
+        neg
+        jr m_x169
+m_x168:
+        ds 4
+m_x169:
         ld e,a
         ld a,(po_h)
         add a,e
@@ -3366,7 +3382,7 @@ m_x167:
         ld a,h
         xor (ix+18)
         or b
-        jp z,m_x168
+        jp z,m_x170
         ld (ix+17),l
         ld (ix+18),h
         ld de,-16*24
@@ -3375,56 +3391,56 @@ m_x167:
         rst #08
         add hl,de
         bit 7,h
-        jr z,m_x169
+        jr z,m_x171
         ld hl,0
-        jr m_x170
-m_x169:
-        ds 5
-m_x170:
-        ld a,h
-        cp 6
-        jr c,m_x171
-        ld hl,1535
         jr m_x172
 m_x171:
         ds 5
 m_x172:
+        ld a,h
+        cp 6
+        jr c,m_x173
+        ld hl,1535
+        jr m_x174
+m_x173:
+        ds 5
+m_x174:
         ld b,0
         ld a,h
         cp 3
         nop
         nop
         rst #20
-        jr c,m_x173
+        jr c,m_x175
         sub 3
         ld h,a
         set 2,b
-        jr m_x174
-m_x173:
-        ds 7
-m_x174:
-        ld de,-384
-        add hl,de
-        jr nc,m_x175
-        set 1,b
-        ds 1
         jr m_x176
 m_x175:
-        or a
-        sbc hl,de
+        ds 7
 m_x176:
-        ld de,-192
+        ld de,-384
         add hl,de
-        nop
-        rst #08
         jr nc,m_x177
-        set 0,b
+        set 1,b
         ds 1
         jr m_x178
 m_x177:
         or a
         sbc hl,de
 m_x178:
+        ld de,-192
+        add hl,de
+        nop
+        rst #08
+        jr nc,m_x179
+        set 0,b
+        ds 1
+        jr m_x180
+m_x179:
+        or a
+        sbc hl,de
+m_x180:
         add hl,hl
         ld de,#AF00
         add hl,de
@@ -3437,41 +3453,41 @@ m_x178:
         inc hl
         dec hl
         rst #20
-        jr z,m_x179
-        srl h
-        rr l
-        srl h
-        rr l
-        srl h
-        rr l
-        srl h
-        rr l
-        jr m_x180
-m_x179:
-        ds 18
-m_x180:
-        bit 1,b
-        nop
-        push hl
-        pop hl
-        rst #08
         jr z,m_x181
+        srl h
+        rr l
+        srl h
+        rr l
         srl h
         rr l
         srl h
         rr l
         jr m_x182
 m_x181:
-        ds 10
+        ds 18
 m_x182:
-        bit 0,b
+        bit 1,b
+        nop
+        push hl
+        pop hl
+        rst #08
         jr z,m_x183
+        srl h
+        rr l
         srl h
         rr l
         jr m_x184
 m_x183:
-        ds 6
+        ds 10
 m_x184:
+        bit 0,b
+        jr z,m_x185
+        srl h
+        rr l
+        jr m_x186
+m_x185:
+        ds 6
+m_x186:
         ld de,8
         add hl,de
         nop
@@ -3486,7 +3502,7 @@ m_x184:
         rr l
         ld a,l
         cp (ix+19)
-        jp z,m_x185
+        jp z,m_x187
         ld (ix+19),a
         ld d,a
         rst #08
@@ -3506,11 +3522,11 @@ m_x184:
         jr $+2
         jr $+2
         rst #38
-m_x185:
+m_x187:
         ld a,h
         cp (ix+20)
         rst #08
-        jp z,m_x186
+        jp z,m_x188
         ld (ix+20),a
         ld d,a
         ld a,(ix+23)
@@ -3523,7 +3539,7 @@ m_x185:
         call m_ay
         nop
         nop
-m_x186:
+m_x188:
         nop
         nop
         push hl
@@ -3534,10 +3550,10 @@ m_x186:
         dec hl
         ex (sp),hl
         ex (sp),hl
-m_x168:
+m_x170:
         ld a,(s_bruit)
         or a
-        jp z,m_x187
+        jp z,m_x189
         ld a,(po_logt)
         ld c,a
         nop
@@ -3557,18 +3573,18 @@ m_x168:
         inc hl
         dec hl
         rst #20
-        jr nc,m_x188
+        jr nc,m_x190
         ld hl,#FFFF
-        jr m_x189
-m_x188:
+        jr m_x191
+m_x190:
         ds 5
-m_x189:
+m_x191:
         ld (ix+13),l
         ld (ix+14),h
         ld a,h
         and l
         inc a
-        jp z,m_x190
+        jp z,m_x192
         ld a,(ix+25)
         cpl
         nop
@@ -3580,12 +3596,12 @@ m_x189:
         ld (hl),a
         ld a,(s_bruit)
         dec a
-        jr nz,m_x191
+        jr nz,m_x193
         ld (hl),b
-        jr m_x192
-m_x191:
+        jr m_x194
+m_x193:
         ds 4
-m_x192:
+m_x194:
         jr $+2
         jr $+2
         rst #20
@@ -3593,23 +3609,23 @@ m_x192:
         inc hl
         dec hl
         rst #38
-m_x190:
-m_x187:
+m_x192:
+m_x189:
         push hl
         pop hl
         rst #08
         inc hl
         dec hl
-m_x150:
+m_x152:
         ld a,(ix+1)
         or a
         ld a,(ix+6)
-        jr nz,m_x193
+        jr nz,m_x195
         ld a,64
-        jr m_x194
-m_x193:
+        jr m_x196
+m_x195:
         ds 4
-m_x194:
+m_x196:
         ld (ix+6),a
         inc hl
         dec hl
@@ -3619,9 +3635,9 @@ m_x194:
         add a,(hl)
         ld b,63
         cp b
-        jr c,m_x195
+        jr c,m_x197
         ld a,b
-m_x195:
+m_x197:
         srl a
         srl a
         neg
@@ -3639,13 +3655,13 @@ m_x195:
         inc hl
         dec hl
         rst #38
-        jp nz,m_x149
+        jp nz,m_x151
         ld a,(s_brp)
         nop
         rst #08
         ld hl,po_r6
         cp (hl)
-        jp z,m_x196
+        jp z,m_x198
         ld (hl),a
         ld d,a
         ld c,6
@@ -3656,11 +3672,11 @@ m_x195:
         call m_ay
         push hl
         pop hl
-m_x196:
+m_x198:
         ld a,(po_mix)
         ld hl,po_r7
         cp (hl)
-        jp z,m_x197
+        jp z,m_x199
         ld (hl),a
         ld d,a
         ld c,7
@@ -3675,15 +3691,15 @@ m_x196:
         rst #38
         call m_ay
         rst #38
-m_x197:
+m_x199:
         ld ix,#3F00
-m_x198:
+m_x200:
         ld a,(ix+22)
         nop
         nop
         rst #20
         cp (ix+21)
-        jp z,m_x199
+        jp z,m_x201
         ld (ix+21),a
         ld d,a
         ld a,(ix+23)
@@ -3706,7 +3722,7 @@ m_x198:
         nop
         push hl
         pop hl
-m_x199:
+m_x201:
         ld a,ixl
         add a,32
         ld ixl,a
@@ -3718,7 +3734,7 @@ m_x199:
         nop
         nop
         rst #38
-        jp nz,m_x198
+        jp nz,m_x200
 m_montre:
         ld a,(16128+6)
         jr $+2
@@ -3727,18 +3743,18 @@ m_montre:
         ld b,63
         ld a,(16160+6)
         cp b
-        jr c,m_x200
+        jr c,m_x202
         ld a,b
-m_x200:
+m_x202:
         ld c,a
         ld a,b
         sub c
         ld (e2),a
         ld a,(16192+6)
         cp b
-        jr c,m_x201
+        jr c,m_x203
         ld a,b
-m_x201:
+m_x203:
         add a,a
         ld c,a
         rst #08
@@ -3761,9 +3777,9 @@ m_x201:
         ld hl,16160+16
         and (hl)
         cp b
-        jr nz,m_x202
+        jr nz,m_x204
         xor a
-m_x202:
+m_x204:
         ld (cible_n+1),a
         ld c,a
         ld a,(16192+1)
@@ -3776,13 +3792,13 @@ m_x202:
         nop
         nop
         rst #08
-        jr nz,m_x203
+        jr nz,m_x205
         xor a
-m_x203:
+m_x205:
         cp c
-        jr nz,m_x204
+        jr nz,m_x206
         xor a
-m_x204:
+m_x206:
         ld (cible_n+2),a
         ld a,(16128+1)
         ld hl,16160+1
@@ -3853,12 +3869,12 @@ m_c_octave:
         ld e,a
         add a,24
         cp 49
-        jr nc,m_x471
+        jr nc,m_x474
         ld (hl),e
-        jr m_x472
-m_x471:
+        jr m_x475
+m_x474:
         ds 4
-m_x472:
+m_x475:
         ld a,1
         rst #08
         ld (ev_tout),a
@@ -3922,9 +3938,9 @@ m_c_suivante:
         ld a,(vue)
         inc a
         cp 6
-        jr c,m_x473
+        jr c,m_x476
         xor a
-m_x473:
+m_x476:
         nop
         inc hl
         dec hl
@@ -3968,16 +3984,16 @@ m_c_vue:
         ld c,a
         ld e,0
         or a
-        jr z,m_x474
+        jr z,m_x477
         inc e
-m_x474:
+m_x477:
         cp 5
-        jr nz,m_x475
+        jr nz,m_x478
         ld e,4
-        jr m_x476
-m_x475:
+        jr m_x479
+m_x478:
         ds 4
-m_x476:
+m_x479:
         ld a,e
         jr $+2
         rst #08
@@ -3986,7 +4002,7 @@ m_x476:
         ld (message),a
         ld (curseur),a
         dec e
-        jp nz,m_x477
+        jp nz,m_x480
         ld a,c
         dec a
         ld (ed_page),a
@@ -4004,10 +4020,10 @@ m_x476:
         dec hl
         ex (sp),hl
         ex (sp),hl
-m_x477:
+m_x480:
         ld a,(son)
         cp 112
-        jp c,m_x478
+        jp c,m_x481
         and 15
         jr $+2
         rst #20
@@ -4020,7 +4036,7 @@ m_x477:
         push hl
         pop hl
         rst #38
-m_x478:
+m_x481:
         ld a,b
         dec a
         cp 4
@@ -4046,21 +4062,21 @@ m_x478:
         ld a,(aff_poly)
         or a
         ld a,11
-        jr z,m_x479
+        jr z,m_x482
         xor a
-m_x479:
+m_x482:
         ld hl,ef_n
         ld b,(hl)
         cp b
-        jr nc,m_x480
+        jr nc,m_x483
         ld a,b
-m_x480:
+m_x483:
         ld (hl),a
         or a
         ld a,1<<1|1<<5
-        jr z,m_x481
+        jr z,m_x484
         inc a
-m_x481:
+m_x484:
         rst #08
         ld hl,sale
         or (hl)
@@ -4259,12 +4275,12 @@ m_n_curseur:
         ld a,(curseur)
         add a,b
         cp 10
-        jr nc,m_x523
+        jr nc,m_x526
         ld (curseur),a
-        jr m_x524
-m_x523:
+        jr m_x527
+m_x526:
         ds 6
-m_x524:
+m_x527:
         inc hl
         dec hl
         push hl
@@ -4279,9 +4295,9 @@ m_x524:
 m_n_effacer:
         ld a,(curseur)
         or a
-        jr z,m_x525
+        jr z,m_x528
         dec a
-m_x525:
+m_x528:
         ld (curseur),a
         ld e,a
         ld d,0
@@ -4330,7 +4346,7 @@ m_n_ecrire:
         ld c,a
         ld a,(vierge)
         or a
-        jp z,m_x526
+        jp z,m_x529
         ld hl,s_nom
         xor a
         ld (hl),a
@@ -4361,7 +4377,7 @@ m_n_ecrire:
         nop
         ex (sp),hl
         ex (sp),hl
-m_x526:
+m_x529:
         ld a,(curseur)
         ld e,a
         ld d,0
@@ -4371,9 +4387,9 @@ m_x526:
         cp 9
         nop
         rst #08
-        jr nc,m_x527
+        jr nc,m_x530
         inc a
-m_x527:
+m_x530:
         ld (curseur),a
         ld a,1
         ld (modif),a
@@ -4544,7 +4560,8 @@ aff_b:    dw #FFFF
 aff_f:    dw #FFFF              ;   le filtre,
 aff_e:    dw #FFFF,#FFFF        ;   l'enveloppe,
 aff_v:    dw #FFFF,#FFFF,#FFFF  ;   le pas et le volume des trois voix,
-aff_m:    dw #FFFF              ;   et leur mélange, à refaire si ce n'est pas 0
+aff_m:    dw #FFFF              ;   leur mélange, à refaire si ce n'est pas 0,
+aff_s:    dw #FFFF              ;   et la sortie : 0 si c'était au silence
 ; le son en cours (tools/sons.py)
 s_banque:  db 0
 s_apage:   db 0
@@ -4606,49 +4623,49 @@ m_marque:
         ld b,a
         ld a,1
         bit 0,b
-        jr z,m_x253
+        jr z,m_x255
         add a,a
-m_x253:
-        bit 1,b
-        jr z,m_x254
-        add a,a
-        add a,a
-        jr m_x255
-m_x254:
-        ds 4
 m_x255:
+        bit 1,b
+        jr z,m_x256
+        add a,a
+        add a,a
+        jr m_x257
+m_x256:
+        ds 4
+m_x257:
         bit 2,b
         nop
         rst #08
-        jr z,m_x256
-        rlca
-        rlca
-        rlca
-        rlca
-        jr m_x257
-m_x256:
-        ds 6
-m_x257:
-        ld hl,sale+1
-        bit 3,c
         jr z,m_x258
-        inc hl
+        rlca
+        rlca
+        rlca
+        rlca
         jr m_x259
 m_x258:
-        ds 4
+        ds 6
 m_x259:
+        ld hl,sale+1
+        bit 3,c
+        jr z,m_x260
+        inc hl
+        jr m_x261
+m_x260:
+        ds 4
+m_x261:
         bit 4,c
         nop
         push hl
         pop hl
         rst #20
-        jr z,m_x260
+        jr z,m_x262
         inc hl
         inc hl
-        jr m_x261
-m_x260:
+        jr m_x263
+m_x262:
         ds 6
-m_x261:
+m_x263:
         or (hl)
         ld (hl),a
         ret
@@ -4696,7 +4713,7 @@ m_famille:
         ld hl,FAMILLES
         ld de,0
         ld b,11
-m_x262:
+m_x264:
         ld a,(s_banque)
         xor (hl)
         nop
@@ -4711,9 +4728,9 @@ m_x262:
         ld hl,tmp_n
         or (hl)
         pop hl
-        jr nz,m_x263
+        jr nz,m_x265
         ld d,e
-m_x263:
+m_x265:
         inc hl
         inc hl
         inc hl
@@ -4724,18 +4741,11 @@ m_x263:
         jr $+2
         ex (sp),hl
         ex (sp),hl
-        jp nz,m_x262
+        jp nz,m_x264
         ld b,d
         pop de
         ret
 m_nomme:
-        cp 24
-        jr nc,m_x264
-        add a,12
-        jr m_x265
-m_x264:
-        ds 4
-m_x265:
         cp 24
         jr nc,m_x266
         add a,12
@@ -4743,50 +4753,57 @@ m_x265:
 m_x266:
         ds 4
 m_x267:
+        cp 24
+        jr nc,m_x268
+        add a,12
+        jr m_x269
+m_x268:
+        ds 4
+m_x269:
         sub 24
         ld c,1
         nop
         rst #08
         cp 96
-        jr c,m_x268
+        jr c,m_x270
         sub 96
         ld c,1+8
-        jr m_x269
-m_x268:
+        jr m_x271
+m_x270:
         ds 6
-m_x269:
+m_x271:
         cp 48
-        jr c,m_x270
+        jr c,m_x272
         sub 48
         inc c
         inc c
         inc c
         inc c
-        jr m_x271
-m_x270:
+        jr m_x273
+m_x272:
         ds 8
-m_x271:
+m_x273:
         cp 24
         nop
         inc hl
         dec hl
         rst #20
-        jr c,m_x272
+        jr c,m_x274
         sub 24
         inc c
         inc c
-        jr m_x273
-m_x272:
-        ds 6
-m_x273:
-        cp 12
-        jr c,m_x274
-        sub 12
-        inc c
         jr m_x275
 m_x274:
-        ds 5
+        ds 6
 m_x275:
+        cp 12
+        jr c,m_x276
+        sub 12
+        inc c
+        jr m_x277
+m_x276:
+        ds 5
+m_x277:
         add a,223
         ld l,a
         ld h,#B1
@@ -4801,7 +4818,7 @@ m_fen:
         in a,(#FF)
         cpl
         and e
-        jp z,m_x276
+        jp z,m_x278
         jr $+2
         push hl
         pop hl
@@ -4812,24 +4829,39 @@ m_fen:
         ex (sp),hl
         rst #38
         jp m_echange
-m_x276:
+m_x278:
 m_fen1:
         ld hl,rang
         inc (hl)
-        ld a,(rebond)
+        ld a,(gr_x)
         rst #08
-        ld b,a
+        or a
+        ld e,13
+        jr z,m_x279
+        ld e,24
+        jr m_x280
+m_x279:
+        ds 4
+m_x280:
         ld a,(muet)
         neg
-        and b
-        ld (rebond),a
-        jp z,m_x277
-        dec a
-        ld (rebond),a
-        jp m_x278
-m_x277:
+        ld hl,rebond
+        and (hl)
+        sub e
+        jp c,m_x281
+        ld (hl),a
+        jp m_x282
+m_x281:
+        ld (hl),0
         ld e,#40
-        jr $+2
+        nop
+        rst #20
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #08
+        nop
+        rst #38
         call m_touches
         ld (#B350),a
         ld e,#41
@@ -4838,6 +4870,7 @@ m_x277:
         ld e,#42
         call m_touches
         ld (#B350+2),a
+m_t8:
         ld e,#48
         call m_touches
         ld (#B350+3),a
@@ -4857,16 +4890,16 @@ m_tx:
         cpl
         ld hl,lien_ok
         and (hl)
-        jp nz,m_x279
+        jp nz,m_x283
         ld a,b
         add a,2
         cp #48
-        jr c,m_x280
+        jr c,m_x284
         sub 5
-        jr m_x281
-m_x280:
+        jr m_x285
+m_x284:
         ds 4
-m_x281:
+m_x285:
         ld ixh,a
         ld e,a
         rst #08
@@ -4882,95 +4915,83 @@ m_x281:
         dec hl
         ex (sp),hl
         ex (sp),hl
-m_x279:
-        ld a,(mode)
-        or a
-        ld b,#43
-        jr z,m_x282
-        ld b,#49
-        jr m_x283
-m_x282:
-        ds 4
 m_x283:
-        nop
-        rst #08
         ld a,ixl
         inc a
         cp #48
-        jr nz,m_x284
-        ld a,b
-m_x284:
-        cp #4A
-        jr nz,m_x285
+        jr nz,m_x286
         ld a,#43
-        jr m_x286
-m_x285:
-        ds 4
+        jr m_x287
 m_x286:
+        ds 4
+m_x287:
+        jr $+2
+        rst #08
         ld (m_tx+1),a
         ld de,#B350
         ld hl,#B340
         ld a,(de)
         xor (hl)
-        rst #20
-        jr nz,m_x287
+        jr nz,m_x288
         inc e
         inc l
         ld a,(de)
         xor (hl)
-        jr m_x288
-m_x287:
-        ds 8
+        jr m_x289
 m_x288:
-        jr nz,m_x289
+        ds 8
+m_x289:
+        jr $+2
+        jr $+2
+        rst #20
+        jr nz,m_x290
         inc e
         inc l
         ld a,(de)
         xor (hl)
-        jr m_x290
-m_x289:
-        ds 8
+        jr m_x291
 m_x290:
-        nop
-        nop
-        push hl
-        pop hl
-        rst #08
-        jr nz,m_x291
+        ds 8
+m_x291:
+        jr nz,m_x292
         inc e
-        ld l,#48
+        ld a,(m_t8+1)
+        ld l,a
         ld a,(de)
         xor (hl)
-        jr m_x292
-m_x291:
-        ds 9
+        jr m_x293
 m_x292:
-        jr nz,m_x293
+        ds 12
+m_x293:
+        nop
+        inc hl
+        dec hl
+        rst #08
+        jr nz,m_x294
         inc e
         ld a,ixl
         ld l,a
         ld a,(de)
         xor (hl)
-        jr m_x294
-m_x293:
-        ds 10
+        jr m_x295
 m_x294:
-        jr $+2
-        jr $+2
-        rst #20
-        jr nz,m_x295
+        ds 10
+m_x295:
+        jr nz,m_x296
         inc e
         ld a,ixh
         ld l,a
         ld a,(de)
         xor (hl)
-        jr m_x296
-m_x295:
-        ds 10
+        jr m_x297
 m_x296:
-        jp z,m_x297
+        ds 10
+m_x297:
+        jp z,m_x298
         ld c,a
-        ld a,5
+        nop
+        rst #20
+        ld a,40
         ld (rebond),a
         ld a,c
         neg
@@ -4978,35 +4999,34 @@ m_x296:
         ld b,a
         ld a,(hl)
         xor b
-        rst #08
         ld (hl),a
         and b
         ld c,a
         ld e,0
         ld a,b
         and #AA
-        jr z,m_x298
+        jr z,m_x299
         inc e
-m_x298:
+m_x299:
         ld a,b
         and #CC
-        jr z,m_x299
+        nop
+        nop
+        rst #08
+        jr z,m_x300
         set 1,e
-        jr m_x300
-m_x299:
-        ds 4
+        jr m_x301
 m_x300:
+        ds 4
+m_x301:
         ld a,b
         and #F0
-        jr $+2
-        jr $+2
-        rst #20
-        jr z,m_x301
+        jr z,m_x302
         set 2,e
-        jr m_x302
-m_x301:
-        ds 4
+        jr m_x303
 m_x302:
+        ds 4
+m_x303:
         ld a,l
         add a,a
         add a,a
@@ -5016,117 +5036,113 @@ m_x302:
         ld l,a
         ld b,(hl)
         ld a,(mode)
+        rst #20
         cp 2
         ld a,b
-        jp nz,m_x303
+        jp nz,m_x304
         cp #80
-        nop
-        nop
-        rst #08
-        jp nc,m_x304
+        jp nc,m_x305
         ld a,c
         or a
-        jr nz,m_x305
+        jr nz,m_x306
         ld a,l
         sub 127
         ld (frappe),a
-        jr m_x306
-m_x305:
-        ds 9
+        jr m_x307
 m_x306:
+        ds 9
+m_x307:
         ld a,c
         or 1
         ld c,a
         ld b,0
-        nop
-        push hl
-        pop hl
-        rst #20
+        rst #08
         ex (sp),hl
         ex (sp),hl
         rst #38
+        rst #20
+        inc hl
+        dec hl
+        push hl
+        pop hl
+m_x305:
+        nop
+        rst #38
         rst #08
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #20
+        jr $+2
         jr $+2
 m_x304:
-        nop
-        nop
-        push hl
-        pop hl
-        rst #38
-        rst #20
-        nop
-        push hl
-        pop hl
-        rst #38
-m_x303:
         ld a,b
         cp #80
-        nop
-        rst #08
-        jp c,m_x307
+        jp c,m_x308
         ld a,c
         or a
-        jp nz,m_x308
+        jp nz,m_x309
         ld a,(#B350+2)
         bit 5,a
         ld a,b
-        jr nz,m_x309
+        jr nz,m_x310
         add a,12
-        jr m_x310
-m_x309:
-        ds 4
+        jr m_x311
 m_x310:
+        ds 4
+m_x311:
+        rst #08
         ld e,a
         ld a,b
         cp #84
-        jr c,m_x311
+        jr c,m_x312
         ld e,b
-m_x311:
-        nop
-        nop
-        rst #20
+m_x312:
         ld hl,cmd
         ld (hl),e
         cp #85
         ld a,e
-        jr c,m_x312
+        jr c,m_x313
         xor a
-m_x312:
+m_x313:
         ld (rep_c),a
         ld hl,1560
         ld (rep_t),hl
         xor a
+        rst #20
         ld (rep_n),a
-        jp m_x313
-m_x308:
+        jp m_x314
+m_x309:
         xor a
         ld (rep_c),a
-        jr $+2
-        jr $+2
-        ex (sp),hl
-        ex (sp),hl
-        rst #20
+        nop
+        nop
+        push hl
+        pop hl
+        rst #08
         ex (sp),hl
         ex (sp),hl
         rst #38
-m_x313:
-        rst #08
-        jp m_x314
-m_x307:
+        rst #20
+        push hl
+        pop hl
+m_x314:
+        jp m_x315
+m_x308:
         or a
-        jp z,m_x315
+        jp z,m_x316
         ld a,(octave)
         add a,b
         ld e,a
         ld a,(s_banque)
         or a
-        jp z,m_x316
+        jp z,m_x317
         ld a,c
+        rst #08
         or a
         ld hl,touche
-        jp nz,m_x317
+        jp nz,m_x318
         ld (hl),b
-        rst #20
         ld a,e
         ld (note),a
         ld a,25
@@ -5134,89 +5150,118 @@ m_x307:
         ld a,128
         ld (porte),a
         ld a,1
-        ld (neuve),a
-        jp m_x318
-m_x317:
-        ld a,b
-        nop
+        jr $+2
         rst #20
+        ld (neuve),a
+        jp m_x319
+m_x318:
+        ld a,b
         cp (hl)
-        jr nz,m_x319
+        jr nz,m_x320
         xor a
         ld (hl),a
         ld (porte),a
-        jr m_x320
-m_x319:
-        ds 9
+        jr m_x321
 m_x320:
-        ex (sp),hl
-        ex (sp),hl
-m_x318:
-        jp m_x321
-m_x316:
-        ld a,c
-        or a
-        ld d,32+25
-        jr $+2
-        jr $+2
-        rst #20
-        jr z,m_x322
-        ld d,64
-        jr m_x323
-m_x322:
-        ds 4
-m_x323:
-        ld (ev_touche),de
-        inc hl
-        dec hl
-        ex (sp),hl
-        ex (sp),hl
+        ds 9
 m_x321:
         nop
         nop
+        push hl
+        pop hl
+        rst #20
+        push hl
+        pop hl
+m_x319:
+        jp m_x322
+m_x317:
+        ld a,c
         rst #08
+        or a
+        ld d,32+25
+        jr z,m_x323
+        ld d,64
+        jr m_x324
+m_x323:
+        ds 4
+m_x324:
+        ld (ev_touche),de
+        jr $+2
+        ex (sp),hl
+        ex (sp),hl
+        rst #20
+        jr $+2
+        push hl
+        pop hl
+m_x322:
+        jr $+2
+        jr $+2
+m_x316:
+        jr $+2
+        ex (sp),hl
+        ex (sp),hl
+        rst #08
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #20
+        jr $+2
         push hl
         pop hl
 m_x315:
         nop
-        inc hl
-        dec hl
-        rst #38
-        rst #20
-        ex (sp),hl
-        ex (sp),hl
+        nop
         rst #38
         rst #08
         jr $+2
-m_x314:
-        nop
-        nop
         push hl
         pop hl
         rst #38
+m_x298:
+        nop
+        nop
         rst #20
-        inc hl
-        dec hl
-        ex (sp),hl
-        ex (sp),hl
-m_x297:
+        ld a,(mode)
+        add a,255
+        sbc a,a
+        ld e,a
+        ld hl,m_t8+1
+        ld a,(hl)
+        cpl
+        and e
+        and 1
+        or #48
+        ld (hl),a
         jr $+2
-        ex (sp),hl
-        ex (sp),hl
+        push hl
+        pop hl
         rst #08
         inc hl
         dec hl
+        push hl
+        pop hl
         rst #38
-m_x278:
+m_x282:
 m_fen2:
+        nop
+        rst #20
         ld a,(rep_c)
         or a
-        jp z,m_x324
-        rst #20
+        jp z,m_x325
+        ld a,(gr_x)
+        or a
+        ld e,13
+        jr z,m_x326
+        ld e,24
+        jr m_x327
+m_x326:
+        ds 4
+m_x327:
         ld a,(muet)
         or a
-        ld e,10
-        jp nz,m_x325
+        jp nz,m_x328
+        nop
+        rst #08
         ld a,(m_fe+1)
         neg
         ld e,a
@@ -5225,61 +5270,65 @@ m_fen2:
         ld d,a
         ld a,e
         sub d
-        add a,19
+        add a,29
         ld e,a
+        nop
+        nop
+        ex (sp),hl
+        ex (sp),hl
+        rst #20
         inc hl
         dec hl
-        rst #08
-        ex (sp),hl
-        ex (sp),hl
-        rst #38
-        rst #20
-        jr $+2
         push hl
         pop hl
-m_x325:
+        rst #38
+m_x328:
+        nop
+        rst #08
         ld d,0
         ld hl,(rep_t)
         or a
         sbc hl,de
         ld (rep_t),hl
-        jp nc,m_x326
-        nop
-        rst #08
+        jp nc,m_x329
         ld hl,280
         ld (rep_t),hl
+        jr $+2
+        rst #20
         ld a,(rep_c)
         ld (cmd),a
         ld hl,rep_n
         ld a,(hl)
         cp 20
-        jr nc,m_x327
+        jr nc,m_x330
         inc (hl)
-        jr m_x328
-m_x327:
+        jr m_x331
+m_x330:
         ds 5
-m_x328:
-        rst #20
+m_x331:
+        nop
+        push hl
+        pop hl
+        rst #08
+        nop
+        rst #38
+m_x329:
         inc hl
         dec hl
         push hl
         pop hl
-        rst #38
-m_x326:
-        nop
-        rst #08
-        ex (sp),hl
-        ex (sp),hl
-        rst #38
-m_x324:
-m_fen3:
         rst #20
+        nop
+        push hl
+        pop hl
+m_x325:
+m_fen3:
         ld a,(etape)
         or a
-        jp z,m_x329
-        inc hl
-        dec hl
-        rst #38
+        jp z,m_x332
+        jr $+2
+        ex (sp),hl
+        ex (sp),hl
         rst #08
         ex (sp),hl
         ex (sp),hl
@@ -5287,7 +5336,7 @@ m_fen3:
         rst #20
         nop
         jp m_c_rentre
-m_x329:
+m_x332:
 m_fen4:
         ld a,(porte)
         rla
@@ -5295,33 +5344,32 @@ m_fen4:
         ld hl,v_note
         and (hl)
         ld e,a
-        ld a,(s_banque)
-        or a
-        jr $+2
         jr $+2
         rst #08
-        jr z,m_x330
+        ld a,(s_banque)
+        or a
+        jr z,m_x333
         ld a,e
         ld (cible_n),a
-        jr m_x331
-m_x330:
+        jr m_x334
+m_x333:
         ds 7
-m_x331:
+m_x334:
 m_fen5:
         ld a,(lien_ok)
         ld hl,aff_lien
         cp (hl)
         ld (hl),a
         ld hl,sale
-        push hl
-        pop hl
+        nop
+        nop
         rst #20
-        jr z,m_x332
+        jr z,m_x335
         set 3,(hl)
-        jr m_x333
-m_x332:
+        jr m_x336
+m_x335:
         ds 6
-m_x333:
+m_x336:
         ld hl,(cible_n)
         ld bc,(aff_n)
         or a
@@ -5361,7 +5409,7 @@ m_x333:
         or (hl)
         rst #08
         ld hl,m_j_suite
-        jp z,m_x334
+        jp z,m_x337
         ld de,m_j_disque
         ld hl,(sale)
         ld a,h
@@ -5373,33 +5421,33 @@ m_x333:
         or (hl)
         jr $+2
         rst #20
-        jr z,m_x335
+        jr z,m_x338
         ld de,m_j_texte
-        jr m_x336
-m_x335:
+        jr m_x339
+m_x338:
         ds 5
-m_x336:
+m_x339:
         ld a,(cmd)
         ld hl,frappe
         or (hl)
-        jr z,m_x337
+        jr z,m_x340
         ld de,m_j_cmd
-        jr m_x338
-m_x337:
+        jr m_x341
+m_x340:
         ds 5
-m_x338:
+m_x341:
         ld a,(son)
         nop
         nop
         rst #08
         ld hl,aff_son
         cp (hl)
-        jr z,m_x339
+        jr z,m_x342
         ld de,m_j_son
-        jr m_x340
-m_x339:
+        jr m_x343
+m_x342:
         ds 5
-m_x340:
+m_x343:
         ld hl,(cible_n)
         ld bc,(aff_n)
         or a
@@ -5414,12 +5462,12 @@ m_x340:
         ld a,b
         xor (hl)
         or c
-        jr z,m_x341
+        jr z,m_x344
         ld de,m_j_note
-        jr m_x342
-m_x341:
+        jr m_x345
+m_x344:
         ds 5
-m_x342:
+m_x345:
         ex de,hl
         nop
         nop
@@ -5428,7 +5476,7 @@ m_x342:
         rst #08
         jr $+2
         jr $+2
-m_x334:
+m_x337:
         ld a,(lien_ok)
         rrca
         rrca
@@ -5437,12 +5485,12 @@ m_x334:
         in a,(#FF)
         cpl
         and e
-        jp z,m_x343
+        jp z,m_x346
         jr $+2
         push hl
         pop hl
         jp m_echange
-m_x343:
+m_x346:
         nop
         push hl
         pop hl
@@ -5460,35 +5508,35 @@ m_j_note:
         push hl
         pop hl
         rst #08
-        jr nz,m_x344
+        jr nz,m_x347
         inc hl
         inc de
         ld a,(de)
         cp (hl)
-        jr m_x345
-m_x344:
+        jr m_x348
+m_x347:
         ds 10
-m_x345:
-        jr nz,m_x346
+m_x348:
+        jr nz,m_x349
         inc hl
         inc de
-        jr m_x347
-m_x346:
+        jr m_x350
+m_x349:
         ds 6
-m_x347:
+m_x350:
         ld a,(hl)
         or a
         jr $+2
         jr $+2
         rst #20
-        jr nz,m_x348
+        jr nz,m_x351
         ld a,(de)
         ld (hl),a
-        jr m_x349
-m_x348:
+        jr m_x352
+m_x351:
         ld (hl),0
         ds 3
-m_x349:
+m_x352:
         ld c,a
         ld a,(vue)
         or a
@@ -5505,114 +5553,114 @@ m_x349:
         jp nz,m_c_rien
         ld a,c
         cp 36
-        jr nc,m_x350
+        jr nc,m_x353
         add a,12
-        jr m_x351
-m_x350:
-        ds 4
-m_x351:
-        cp 36
-        jr nc,m_x352
-        add a,12
-        jr m_x353
-m_x352:
-        ds 4
+        jr m_x354
 m_x353:
+        ds 4
+m_x354:
+        cp 36
+        jr nc,m_x355
+        add a,12
+        jr m_x356
+m_x355:
+        ds 4
+m_x356:
         cp 36
         jr $+2
         jr $+2
         rst #08
-        jr nc,m_x354
+        jr nc,m_x357
         add a,12
-        jr m_x355
-m_x354:
-        ds 4
-m_x355:
-        cp 97
-        jr c,m_x356
-        sub 12
-        jr m_x357
-m_x356:
-        ds 4
+        jr m_x358
 m_x357:
-        cp 97
-        jr c,m_x358
-        sub 12
-        jr m_x359
-m_x358:
         ds 4
+m_x358:
+        cp 97
+        jr c,m_x359
+        sub 12
+        jr m_x360
 m_x359:
+        ds 4
+m_x360:
+        cp 97
+        jr c,m_x361
+        sub 12
+        jr m_x362
+m_x361:
+        ds 4
+m_x362:
         cp 97
         inc hl
         dec hl
         rst #20
-        jr c,m_x360
+        jr c,m_x363
         sub 12
-        jr m_x361
-m_x360:
+        jr m_x364
+m_x363:
         ds 4
-m_x361:
+m_x364:
         sub 36
         ld e,4
         cp 12
-        jr c,m_x362
+        jr c,m_x365
         sub 12
         ld c,a
         ld a,e
         add a,14
         ld e,a
         ld a,c
-        jr m_x363
-m_x362:
+        jr m_x366
+m_x365:
         ds 10
-m_x363:
+m_x366:
         cp 12
         jr $+2
         rst #08
-        jr c,m_x364
+        jr c,m_x367
         sub 12
         ld c,a
         ld a,e
         add a,14
         ld e,a
         ld a,c
-        jr m_x365
-m_x364:
-        ds 10
-m_x365:
-        cp 12
-        jr c,m_x366
-        sub 12
-        ld c,a
-        ld a,e
-        add a,14
-        ld e,a
-        ld a,c
-        jr m_x367
-m_x366:
-        ds 10
+        jr m_x368
 m_x367:
+        ds 10
+m_x368:
+        cp 12
+        jr c,m_x369
+        sub 12
+        ld c,a
+        ld a,e
+        add a,14
+        ld e,a
+        ld a,c
+        jr m_x370
+m_x369:
+        ds 10
+m_x370:
         cp 12
         nop
         rst #20
-        jr c,m_x368
+        jr c,m_x371
         sub 12
         ld c,a
         ld a,e
         add a,14
         ld e,a
         ld a,c
-        jr m_x369
-m_x368:
-        ds 10
-m_x369:
-        cp 12
-        jr c,m_x370
-        ld e,4+70
-        jr m_x371
-m_x370:
-        ds 4
+        jr m_x372
 m_x371:
+        ds 10
+m_x372:
+        cp 12
+        jr c,m_x373
+        ld e,4+70
+        jr m_x374
+m_x373:
+        ds 4
+m_x374:
         ld c,a
         add a,a
         add a,c
@@ -5633,7 +5681,7 @@ m_x371:
         ld l,a
         ld h,#D6
         ld ixl,2
-m_x372:
+m_x375:
         ld a,(hl)
         xor b
         ld (hl),a
@@ -5710,7 +5758,7 @@ m_x372:
         nop
         nop
         rst #08
-        jp z,m_x373
+        jp z,m_x376
         ld de,#C050
         add hl,de
         ld a,b
@@ -5736,12 +5784,12 @@ m_x372:
         pop hl
         rst #08
         jr $+2
-m_x373:
+m_x376:
         dec ixl
         nop
         ex (sp),hl
         ex (sp),hl
-        jp nz,m_x372
+        jp nz,m_x375
         ex (sp),hl
         ex (sp),hl
         jp m_echange
@@ -5760,12 +5808,12 @@ m_j_son:
         ld a,(s_banque)
         or a
         ld a,0
-        jr nz,m_x374
+        jr nz,m_x377
         inc a
-m_x374:
+m_x377:
         ld hl,aff_poly
         cp (hl)
-        jp z,m_x375
+        jp z,m_x378
         ld (hl),a
         ld a,1
         ld (sel),a
@@ -5775,10 +5823,10 @@ m_x374:
         rst #20
         nop
         jp m_c_tout
-m_x375:
+m_x378:
         ld a,(vue)
         or a
-        jp nz,m_x376
+        jp nz,m_x379
         ld a,b
         xor c
         and #F0
@@ -5822,7 +5870,7 @@ m_x375:
         ex (sp),hl
         rst #38
         jp m_echange
-m_x376:
+m_x379:
         cp 5
         jr $+2
         rst #20
@@ -5891,42 +5939,42 @@ m_t_zone:
         ld b,0
         ld a,(hl)
         or a
-        jr nz,m_x377
+        jr nz,m_x380
         inc hl
         ld a,b
         add a,8
         ld b,a
         ld a,(hl)
-        jr m_x378
-m_x377:
+        jr m_x381
+m_x380:
         ds 10
-m_x378:
+m_x381:
         or a
         nop
         inc hl
         dec hl
         rst #08
-        jr nz,m_x379
+        jr nz,m_x382
         inc hl
         ld a,b
         add a,8
         ld b,a
         ld a,(hl)
-        jr m_x380
-m_x379:
-        ds 10
-m_x380:
-        or a
-        jr nz,m_x381
-        inc hl
-        ld a,b
-        add a,8
-        ld b,a
-        ld a,(hl)
-        jr m_x382
-m_x381:
-        ds 10
+        jr m_x383
 m_x382:
+        ds 10
+m_x383:
+        or a
+        jr nz,m_x384
+        inc hl
+        ld a,b
+        add a,8
+        ld b,a
+        ld a,(hl)
+        jr m_x385
+m_x384:
+        ds 10
+m_x385:
         or a
         jr $+2
         rst #20
@@ -5940,30 +5988,30 @@ m_x382:
         ld (hl),a
         ld a,d
         and #AA
-        jr z,m_x383
+        jr z,m_x386
         inc b
-m_x383:
+m_x386:
         ld a,d
         and #CC
-        jr z,m_x384
+        jr z,m_x387
         inc b
         inc b
-        jr m_x385
-m_x384:
+        jr m_x388
+m_x387:
         ds 4
-m_x385:
+m_x388:
         ld a,d
         nop
         rst #08
         and #F0
-        jr z,m_x386
+        jr z,m_x389
         ld a,b
         add a,4
         ld b,a
-        jr m_x387
-m_x386:
+        jr m_x390
+m_x389:
         ds 6
-m_x387:
+m_x390:
         ld a,b
         cp 8
         nop
@@ -6006,7 +6054,7 @@ m_t_va:
         jr $+2
         jp (hl)
 m_t_suite:
-m_x388:
+m_x391:
         ld a,(ix+0)
         inc ix
         cp #80
@@ -6191,12 +6239,12 @@ m_h47:
         ld a,iyl
         sub 3
         ld iyl,a
-        jp p,m_x389
+        jp p,m_x392
         ld e,1
-        jr m_x390
-m_x389:
+        jr m_x393
+m_x392:
         ds 5
-m_x390:
+m_x393:
         ld a,e
         or a
         ds 23
@@ -6214,7 +6262,7 @@ m_x390:
         exx
         ex af,af'
         ds 4
-        jp z,m_x388
+        jp z,m_x391
         ld (tx_src),ix
         ld (tx_ecran),hl
         ld (tx_c),bc
@@ -6236,7 +6284,7 @@ m_h48:
         ds 36
         jp m_echange
 m_t_blancs:
-m_x391:
+m_x394:
         ld (hl),b
         inc l
         ld (hl),b
@@ -6302,7 +6350,7 @@ m_h49:
         exx
         ex af,af'
         ds 4
-        jp nz,m_x391
+        jp nz,m_x394
         ds 31
         ex af,af'
         exx
@@ -6348,7 +6396,7 @@ m_t_blanc:
         jp m_t_blancs
 m_t_ordre:
         cp #C0
-        jp c,m_x392
+        jp c,m_x395
         cp #FF
         jp z,m_t_fin
         and 63
@@ -6361,15 +6409,15 @@ m_t_ordre:
         rst #20
         nop
         jp m_t_blancs
-m_x392:
+m_x395:
         cp #88
-        jp nc,m_x393
+        jp nc,m_x396
         rra
         jr $+2
         rst #08
         ld e,(ix+0)
         ld d,(ix+1)
-        jp nc,m_x394
+        jp nc,m_x397
         push de
         pop ix
         jr $+2
@@ -6378,7 +6426,7 @@ m_x392:
         rst #20
         nop
         jp m_t_suite
-m_x394:
+m_x397:
         ex de,hl
         inc ix
         inc ix
@@ -6389,39 +6437,39 @@ m_x394:
         rst #20
         nop
         jp m_t_suite
-m_x393:
+m_x396:
         cp #90
         nop
         nop
         rst #08
-        jp c,m_x395
+        jp c,m_x398
         ld e,a
         and 7
         ld d,a
         bit 3,e
         ld e,#89
-        jr z,m_x396
+        jr z,m_x399
         ld e,#88
-        jr m_x397
-m_x396:
+        jr m_x400
+m_x399:
         ds 4
-m_x397:
+m_x400:
         ld a,(vue)
         cp d
         ld a,e
-        jr nz,m_x398
+        jr nz,m_x401
         ld a,#8C
-        jr m_x399
-m_x398:
+        jr m_x402
+m_x401:
         ds 4
-m_x399:
+m_x402:
         rst #20
         ex (sp),hl
         ex (sp),hl
         rst #38
         rst #08
         jr $+2
-m_x395:
+m_x398:
         add a,a
         add a,195
         ld e,a
@@ -6546,16 +6594,16 @@ m_z_rangee:
         jp c,m_z_reglage
         ld a,(tx_r)
         or a
-        jp nz,m_x416
+        jp nz,m_x419
         ld a,(vue)
         or a
         ld a,(son)
-        jr z,m_x417
+        jr z,m_x420
         ld a,#70
-        jr m_x418
-m_x417:
+        jr m_x421
+m_x420:
         ds 4
-m_x418:
+m_x421:
         rrca
         rrca
         rrca
@@ -6594,9 +6642,9 @@ m_x418:
         rst #20
         nop
         jp m_t_tampon
-m_x416:
+m_x419:
         cp 17
-        jp nz,m_x419
+        jp nz,m_x422
         ld a,(vue)
         or a
         nop
@@ -6624,7 +6672,7 @@ m_x416:
         rst #20
         nop
         jp m_t_tampon
-m_x419:
+m_x422:
         dec a
         ld b,a
         ld a,(vue)
@@ -6632,13 +6680,13 @@ m_x419:
         ld a,(son)
         jr $+2
         rst #08
-        jr z,m_x420
+        jr z,m_x423
         ld a,(place)
         or #70
-        jr m_x421
-m_x420:
+        jr m_x424
+m_x423:
         ds 8
-m_x421:
+m_x424:
         ld c,a
         and #70
         or b
@@ -6657,12 +6705,12 @@ m_x421:
         xor b
         and 15
         ld de,#8889
-        jr nz,m_x422
+        jr nz,m_x425
         ld de,#8B8B
-        jr m_x423
-m_x422:
+        jr m_x426
+m_x425:
         ds 5
-m_x423:
+m_x426:
         ld a,d
         ld (#AEC0+3),a
         ld a,e
@@ -6673,13 +6721,13 @@ m_x423:
         rst #08
         ld d,1
         cp 10
-        jr c,m_x424
+        jr c,m_x427
         sub 10
         inc d
-        jr m_x425
-m_x424:
+        jr m_x428
+m_x427:
         ds 5
-m_x425:
+m_x428:
         add a,1
         ld e,a
         ld a,d
@@ -6766,12 +6814,12 @@ m_z_disque:
         rst #08
         cp 2
         ld a,#89
-        jr nz,m_x426
+        jr nz,m_x429
         ld a,#8D
-        jr m_x427
-m_x426:
+        jr m_x430
+m_x429:
         ds 4
-m_x427:
+m_x430:
         ld (l_disque+17),a
         ld a,(place)
         ld h,a
@@ -6804,13 +6852,13 @@ m_x427:
         inc a
         ld d,1
         cp 10
-        jr c,m_x428
+        jr c,m_x431
         sub 10
         inc d
-        jr m_x429
-m_x428:
+        jr m_x432
+m_x431:
         ds 5
-m_x429:
+m_x432:
         add a,1
         ld e,a
         ld a,d
@@ -6880,11 +6928,11 @@ m_z_notes:
         ex de,hl
         ld hl,cible_n+2
         ld ixl,3
-m_x430:
+m_x433:
         ld a,(hl)
         dec hl
         or a
-        jp z,m_x431
+        jp z,m_x434
         push hl
         nop
         push hl
@@ -6903,21 +6951,21 @@ m_x430:
         dec l
         ld c,a
         rla
-        jr nc,m_x432
+        jr nc,m_x435
         ld (hl),77
         dec l
-        jr m_x433
-m_x432:
+        jr m_x436
+m_x435:
         ds 6
-m_x433:
+m_x436:
         ld a,c
         and #80
         ld b,a
         ld a,(aff_poly)
         or b
-        jr nz,m_x434
+        jr nz,m_x437
         dec l
-m_x434:
+m_x437:
         ld a,c
         and 127
         ld (hl),a
@@ -6929,7 +6977,7 @@ m_x434:
         nop
         ex (sp),hl
         ex (sp),hl
-m_x431:
+m_x434:
         dec ixl
         jr $+2
         push hl
@@ -6942,42 +6990,42 @@ m_x431:
         nop
         push hl
         pop hl
-        jp nz,m_x430
+        jp nz,m_x433
         ld a,e
         cp #AEC0+15&255
-        jr z,m_x435
+        jr z,m_x438
         inc e
         ld a,78
         ld (de),a
-        jr m_x436
-m_x435:
+        jr m_x439
+m_x438:
         ds 7
-m_x436:
+m_x439:
         ld ix,#AEC0+17
         jr $+2
         rst #08
         ld a,(vue)
         cp 5
         ld a,(aff_poly)
-        jr nz,m_x437
+        jr nz,m_x440
         xor a
-m_x437:
+m_x440:
         or a
-        jp z,m_x438
+        jp z,m_x441
         ld (ix-1),#89
         ld de,#C122
         ld a,(vue)
         or a
         rst #20
-        jr z,m_x439
+        jr z,m_x442
         ld e,#30
-        jr m_x440
-m_x439:
+        jr m_x443
+m_x442:
         ds 4
-m_x440:
+m_x443:
         ld hl,cible_n
         ld b,3
-m_x441:
+m_x444:
         ld (ix+0),#80
         ld (ix+1),e
         ld (ix+2),d
@@ -6986,7 +7034,7 @@ m_x441:
         rst #08
         inc hl
         or a
-        jp z,m_x442
+        jp z,m_x445
         push hl
         nop
         nop
@@ -7007,15 +7055,15 @@ m_x441:
         and 77
         ld (ix+4),a
         pop hl
-        jp m_x443
-m_x442:
+        jp m_x446
+m_x445:
         ld (ix+3),a
         ld (ix+4),a
         ld (ix+5),a
         nop
         push hl
         pop hl
-m_x443:
+m_x446:
         nop
         nop
         rst #20
@@ -7040,7 +7088,7 @@ m_x443:
         nop
         push hl
         pop hl
-        jp nz,m_x441
+        jp nz,m_x444
         inc ixl
         nop
         inc hl
@@ -7053,7 +7101,7 @@ m_x443:
         dec hl
         ex (sp),hl
         ex (sp),hl
-m_x438:
+m_x441:
         ld (ix-1),255
         nop
         push hl
@@ -7074,7 +7122,7 @@ m_z_reglage:
         jr $+2
         call m_code
         or a
-        jp nz,m_x444
+        jp nz,m_x447
         ld hl,#C088+22*256
         ld (#AEC0+3),hl
         ld a,255
@@ -7085,8 +7133,8 @@ m_z_reglage:
         rst #20
         nop
         jp m_t_tampon
-m_x444:
-        jp p,m_x445
+m_x447:
+        jp p,m_x448
         add a,a
         add a,186
         ld l,a
@@ -7096,8 +7144,8 @@ m_x444:
         ld h,(hl)
         ld l,a
         ld bc,#8A16
-        jp m_x446
-m_x445:
+        jp m_x449
+m_x448:
         rst #38
         rst #20
         jr $+2
@@ -7107,7 +7155,7 @@ m_x445:
         ld bc,#880F
         inc hl
         dec hl
-m_x446:
+m_x449:
         rst #20
         ld a,(hl)
         inc hl
@@ -7150,7 +7198,7 @@ m_x446:
         inc e
         ld a,c
         cp 15
-        jp z,m_x447
+        jp z,m_x450
         ld a,255
         ld (de),a
         inc hl
@@ -7158,19 +7206,19 @@ m_x446:
         rst #20
         nop
         jp m_t_tampon
-m_x447:
+m_x450:
         ld a,(sel)
         ld hl,tx_r
         nop
         rst #20
         cp (hl)
         ld a,#89
-        jr nz,m_x448
+        jr nz,m_x451
         ld a,#8B
-        jr m_x449
-m_x448:
+        jr m_x452
+m_x451:
         ds 4
-m_x449:
+m_x452:
         ld (de),a
         inc e
         ld a,(ix+5)
@@ -7200,7 +7248,7 @@ m_j_cmd:
         ld hl,frappe
         ld a,(hl)
         or a
-        jp z,m_x450
+        jp z,m_x453
         ld (hl),0
         dec a
         ld l,a
@@ -7229,7 +7277,7 @@ m_j_cmd:
         ex (sp),hl
         rst #38
         jp m_echange
-m_x450:
+m_x453:
         ld hl,cmd
         ld a,(hl)
         ld (hl),0
@@ -7243,12 +7291,12 @@ m_x450:
         nop
         rst #08
         cp 16
-        jr c,m_x451
+        jr c,m_x454
         ld a,9
-        jr m_x452
-m_x451:
+        jr m_x455
+m_x454:
         ds 4
-m_x452:
+m_x455:
         ld e,a
         ld a,(mode)
         rlca
@@ -7267,15 +7315,15 @@ m_x452:
 m_f_signe:
         ld c,0
         or a
-        jp z,m_x453
+        jp z,m_x456
         ld c,63
-        jp p,m_x454
+        jp p,m_x457
         neg
         ld c,64
-        jr m_x455
-m_x454:
+        jr m_x458
+m_x457:
         ds 7
-m_x455:
+m_x458:
         nop
         nop
         push hl
@@ -7288,7 +7336,7 @@ m_x455:
         jr $+2
         push hl
         pop hl
-m_x453:
+m_x456:
         nop
         nop
         rst #38
@@ -7301,7 +7349,7 @@ m_x453:
         jp m_f_deux
 m_f_baisse:
         cp 63
-        jp nz,m_x456
+        jp nz,m_x459
         ld a,0
         nop
         rst #38
@@ -7312,7 +7360,7 @@ m_f_baisse:
         rst #20
         nop
         jp m_f_sept
-m_x456:
+m_x459:
         ld c,a
         add a,a
         add a,c
@@ -7321,12 +7369,12 @@ m_x456:
         srl a
         ld c,0
         or a
-        jr z,m_x457
+        jr z,m_x460
         ld c,64
-        jr m_x458
-m_x457:
+        jr m_x461
+m_x460:
         ds 4
-m_x458:
+m_x461:
         jr $+2
         rst #08
         ex (sp),hl
@@ -7382,22 +7430,22 @@ m_f_deux:
         rst #08
         cp 2
         ld hl,#C000+6*256
-        jr nz,m_x459
+        jr nz,m_x462
         ld hl,#C001+3*256
-        jr m_x460
-m_x459:
+        jr m_x463
+m_x462:
         ds 5
-m_x460:
+m_x463:
         ld a,b
         cp 16
-        jr c,m_x461
+        jr c,m_x464
         dec h
-m_x461:
+m_x464:
         ld a,c
         or a
-        jr z,m_x462
+        jr z,m_x465
         dec h
-m_x462:
+m_x465:
         ld a,h
         ld (de),a
         inc e
@@ -7405,27 +7453,27 @@ m_x462:
         or a
         nop
         rst #20
-        jr z,m_x463
+        jr z,m_x466
         ld (de),a
         inc e
-        jr m_x464
-m_x463:
+        jr m_x467
+m_x466:
         ds 5
-m_x464:
+m_x467:
         ld a,b
         rrca
         rrca
         rrca
         rrca
         and 15
-        jr z,m_x465
+        jr z,m_x468
         add a,1
         ld (de),a
         inc e
-        jr m_x466
-m_x465:
+        jr m_x469
+m_x468:
         ds 7
-m_x466:
+m_x469:
         ld a,b
         and 15
         add a,1
@@ -7434,7 +7482,7 @@ m_x466:
         ld (de),a
         inc e
         dec l
-        jr nz,m_x467
+        jr nz,m_x470
         xor a
         ld (de),a
         inc e
@@ -7444,10 +7492,10 @@ m_x466:
         ld a,12
         ld (de),a
         inc e
-        jr m_x468
-m_x467:
+        jr m_x471
+m_x470:
         ds 16
-m_x468:
+m_x471:
         ld a,255
         ld (de),a
         inc hl
@@ -7481,15 +7529,15 @@ m_f_temps:
         jr $+2
         jr $+2
         rst #08
-        jr c,m_x469
+        jr c,m_x472
         xor a
         ld (de),a
         inc e
         ld hl,#FF1D
-        jr m_x470
-m_x469:
+        jr m_x473
+m_x472:
         ds 9
-m_x470:
+m_x473:
         ld (tx_u),hl
         ld b,0
         ld hl,TEMPS
@@ -7765,7 +7813,7 @@ l_son:    db #80,#50,#C0,#88,#1D,#19,#18,#48,#89,#01,#01,#00,#00,#00,#00,#00,#00
 l_disque: db #80,#C4,#C1,#89,#00,#00,#00,#00,#00,#00,#00,#00,#00,#00,#80,#C4,#C1,#89,#00,#80,#14,#C2,#89,#01,#01,#00,#00,#00,#00,#00,#00,#00,#00,#00,#00,#00,#80,#F2,#C2,#81,#00,#00
 
 m_fin_fen:
-        assert $ <= #549C
+        assert $ <= #5492
         org #9100
 m_haut:
 m_ligne0:
@@ -8890,7 +8938,7 @@ m_x51:
 m_g_reglee:
         ld de,aff_e
         ld bc,#400
-m_x207:
+m_x209:
         ld a,(de)
         xor (hl)
         or c
@@ -8911,10 +8959,10 @@ m_x207:
         dec hl
         push hl
         pop hl
-        jp nz,m_x207
+        jp nz,m_x209
         ld a,c
         or a
-        jp z,m_x208
+        jp z,m_x210
         ld hl,(gr_f)
         inc hl
         ld a,(hl)
@@ -8949,16 +8997,16 @@ m_x207:
         rst #38
         rst #20
         rst #38
-m_x208:
+m_x210:
         ret
 m_g_volume:
-m_x209:
+m_x211:
         add hl,de
-        jp nc,m_x210
+        jp nc,m_x212
         ld a,(m_ge1+1)
         cp #44
         ld hl,#FFFF
-        jp z,m_x211
+        jp z,m_x213
         ld a,#44
         jr $+2
         rst #08
@@ -8979,7 +9027,7 @@ m_x209:
         push hl
         pop hl
         rst #38
-m_x211:
+m_x213:
         nop
         inc hl
         dec hl
@@ -8992,7 +9040,7 @@ m_x211:
         nop
         ex (sp),hl
         ex (sp),hl
-m_x210:
+m_x212:
         ld c,h
 m_ge1:
         ld b,#43
@@ -9000,9 +9048,9 @@ m_ge1:
 m_ge2:
         ld b,64
         cp b
-        jr c,m_x212
+        jr c,m_x214
         ld a,b
-m_x212:
+m_x214:
         ld (gr_v),a
         add a,#BA
         rst #08
@@ -9025,16 +9073,16 @@ m_ge3:
         nop
         inc hl
         dec hl
-        jp nz,m_x209
+        jp nz,m_x211
         ret
 m_g_deux:
-m_x213:
+m_x215:
         add hl,de
-        jp nc,m_x214
+        jp nc,m_x216
         ld a,(m_gd1+1)
         ld hl,#FFFF
         or a
-        jp p,m_x215
+        jp p,m_x217
         ld a,(s_sus2)
         ld b,a
         add a,a
@@ -9056,7 +9104,7 @@ m_x213:
         jr $+2
         jr $+2
         rst #38
-m_x215:
+m_x217:
         jr $+2
         jr $+2
         rst #08
@@ -9068,7 +9116,7 @@ m_x215:
         nop
         ex (sp),hl
         ex (sp),hl
-m_x214:
+m_x216:
         push hl
         push de
         ld l,h
@@ -9117,7 +9165,7 @@ m_gd3:
         nop
         inc hl
         dec hl
-        jp nz,m_x213
+        jp nz,m_x215
         ret
 m_g_a:
         ld a,(m_fa1+1)
@@ -9175,35 +9223,6 @@ m_g_b:
         rst #20
         nop
         jp m_g_image
-m_g_lfo:
-        ld a,(s_lfof)
-        add a,#46
-        ld d,a
-        ld e,#C7
-        ld hl,(aff_a)
-        or a
-        sbc hl,de
-        nop
-        push hl
-        pop hl
-        rst #08
-        ex (sp),hl
-        ex (sp),hl
-        rst #38
-        rst #20
-        nop
-        jp z,m_g_pareille
-        ld (aff_a),de
-        nop
-        nop
-        rst #38
-        rst #08
-        ex (sp),hl
-        ex (sp),hl
-        rst #38
-        rst #20
-        nop
-        jp m_g_image
 m_g_image:
         nop
         push hl
@@ -9231,12 +9250,12 @@ m_g_image:
         ld d,h
         cp 32
         ld hl,256*256/32
-        jr z,m_x240
+        jr z,m_x242
         ld hl,256*256/22
-        jr m_x241
-m_x240:
+        jr m_x243
+m_x242:
         ds 5
-m_x241:
+m_x243:
         ld sp,hl
         ld hl,0
         ds 6
@@ -9271,6 +9290,23 @@ m_h43:
         ds 4
         jp m_g_releve
 m_g_sortie:
+        ld a,(muet)
+        dec a
+        ld b,a
+        ld hl,aff_s
+        or (hl)
+        ld (hl),b
+        nop
+        nop
+        ex (sp),hl
+        ex (sp),hl
+        rst #08
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #20
+        nop
+        jp z,m_g_pareille
         nop
         push hl
         pop hl
@@ -9302,7 +9338,7 @@ m_g_sortie:
         push hl
         pop hl
         rst #08
-        jr z,m_x242
+        jr z,m_x244
         add hl,de
         ld a,e
         srl a
@@ -9313,18 +9349,18 @@ m_g_sortie:
         srl a
         ld e,a
         add hl,de
-        jr m_x243
-m_x242:
+        jr m_x245
+m_x244:
         add hl,hl
         ds 19
-m_x243:
+m_x245:
         ld a,(m_n+1)
         ld b,7
         rst #20
         cp b
-        jr c,m_x244
+        jr c,m_x246
         ld a,b
-m_x244:
+m_x246:
         rrca
         rrca
         rrca
@@ -9378,7 +9414,7 @@ m_g_direct:
         ld l,a
         ld a,(vue)
         cp 3
-        jp nz,m_x245
+        jp nz,m_x247
         jr $+2
         rst #08
         ld a,(e1_att)
@@ -9393,8 +9429,8 @@ m_g_direct:
         add a,8
         ld e,a
         ld d,79
-        jp m_x246
-m_x245:
+        jp m_x248
+m_x247:
         jr $+2
         rst #08
         ld a,(lfo)
@@ -9406,7 +9442,7 @@ m_x245:
         ld d,64
         ex (sp),hl
         ex (sp),hl
-m_x246:
+m_x248:
         ld h,#AE
         ld (hl),e
         inc l
@@ -9418,9 +9454,9 @@ m_x246:
         ld b,0
         add a,2
         cp 48+33
-        jr nz,m_x247
+        jr nz,m_x249
         dec a
-m_x247:
+m_x249:
         ld (m_gf2+1),a
         ld a,32-48&255
         ld (m_gi+1),a
@@ -9498,19 +9534,19 @@ m_e_ligne:
         rst #20
         jr $+2
         call m_marque
-m_x482:
+m_x485:
         ld a,e
         add a,d
-        jp p,m_x483
+        jp p,m_x486
         ld a,17
-        jr m_x484
-m_x483:
+        jr m_x487
+m_x486:
         ds 5
-m_x484:
+m_x487:
         cp 18
-        jr c,m_x485
+        jr c,m_x488
         xor a
-m_x485:
+m_x488:
         rst #08
         ld e,a
         inc hl
@@ -9530,7 +9566,7 @@ m_x485:
         nop
         ex (sp),hl
         ex (sp),hl
-        jp nc,m_x482
+        jp nc,m_x485
         ld a,e
         ld (sel),a
         jr $+2
@@ -9560,30 +9596,30 @@ m_e_valeur:
         ld a,(rep_n)
         cp 12
         ld a,b
-        jr c,m_x486
+        jr c,m_x489
         add a,a
         add a,a
         ld d,a
-        jr m_x487
-m_x486:
+        jr m_x490
+m_x489:
         ds 5
-m_x487:
+m_x490:
         ld a,c
         cp 12
         ld a,b
         nop
         nop
         rst #08
-        jr c,m_x488
+        jr c,m_x491
         add a,a
         add a,a
         add a,b
         add a,a
         ld d,a
-        jr m_x489
-m_x488:
+        jr m_x492
+m_x491:
         ds 7
-m_x489:
+m_x492:
         ld a,d
         ld (pas),a
         ld a,(sel)
@@ -9659,46 +9695,46 @@ m_v_nombre:
         add a,(hl)
         ld b,(ix+3)
         cp b
-        jr nc,m_x490
+        jr nc,m_x493
         ld a,b
-m_x490:
+m_x493:
         ld b,(ix+4)
         nop
         nop
         rst #08
         cp b
-        jr c,m_x491
+        jr c,m_x494
         ld a,b
-m_x491:
+m_x494:
         sub 128
         ld (de),a
         ld a,(ix+5)
         cp 1
         ld a,(ix+6)
-        jr z,m_x492
+        jr z,m_x495
         xor a
-m_x492:
+m_x495:
         or a
-        jp z,m_x493
+        jp z,m_x496
         dec a
         ld hl,s_plfo
         rst #20
-        jr z,m_x494
+        jr z,m_x497
         ld hl,s_cenv
-        jr m_x495
-m_x494:
+        jr m_x498
+m_x497:
         ds 5
-m_x495:
+m_x498:
         ld b,0
         ld a,(hl)
         inc hl
         or a
-        jp p,m_x496
+        jp p,m_x499
         neg
-        jr m_x497
-m_x496:
+        jr m_x500
+m_x499:
         ds 5
-m_x497:
+m_x500:
         add a,b
         ld b,a
         ld a,(hl)
@@ -9706,36 +9742,36 @@ m_x497:
         or a
         nop
         rst #08
-        jp p,m_x498
+        jp p,m_x501
         neg
-        jr m_x499
-m_x498:
+        jr m_x502
+m_x501:
         ds 5
-m_x499:
+m_x502:
         add a,b
         ld b,a
         ld a,(hl)
         inc hl
         or a
-        jp p,m_x500
+        jp p,m_x503
         neg
-        jr m_x501
-m_x500:
+        jr m_x504
+m_x503:
         ds 5
-m_x501:
+m_x504:
         add a,b
         ld b,a
         cp 64
         inc hl
         dec hl
         rst #20
-        jr c,m_x502
+        jr c,m_x505
         ld a,(avant)
         ld (de),a
-        jr m_x503
-m_x502:
+        jr m_x506
+m_x505:
         ds 8
-m_x503:
+m_x506:
         nop
         rst #38
         rst #08
@@ -9743,7 +9779,7 @@ m_x503:
         push hl
         pop hl
         rst #38
-m_x493:
+m_x496:
         inc hl
         dec hl
         rst #20
@@ -9772,77 +9808,74 @@ m_v_temps:
         ld c,a
         ld a,(ix+5)
         cp 4
-        jr nz,m_x504
+        jr nz,m_x507
         ld a,(ix+4)
         sub c
-        jr m_x505
-m_x504:
+        jr m_x508
+m_x507:
         ld a,c
         sub (ix+3)
         ds 2
-m_x505:
+m_x508:
         ld b,a
         ld a,c
         or a
         nop
         rst #08
-        jr nz,m_x506
+        jr nz,m_x509
         ld b,#FE
-        jr m_x507
-m_x506:
+        jr m_x510
+m_x509:
         ds 4
-m_x507:
+m_x510:
         ld a,(pas)
         add a,a
         add a,b
-        jp p,m_x508
+        cp #C0
+        jp c,m_x511
         xor a
         ld b,(ix+6)
         bit 7,b
-        jp z,m_x509
+        jp z,m_x512
         ld (de),a
-        nop
-        nop
         rst #20
         nop
         jp m_v_fait
-m_x509:
-        inc hl
-        dec hl
+m_x512:
+        nop
+        nop
         rst #20
         ex (sp),hl
         ex (sp),hl
         rst #38
         rst #08
-        inc hl
-        dec hl
+        jr $+2
+        jr $+2
         ex (sp),hl
         ex (sp),hl
-m_x508:
+m_x511:
         ld c,a
         ld a,(ix+4)
         sub (ix+3)
         ld b,a
         ld a,c
-        nop
-        nop
         rst #20
         cp b
-        jr c,m_x510
+        jr c,m_x513
         ld a,b
-m_x510:
+m_x513:
         ld c,a
         ld a,(ix+5)
         cp 4
-        jr nz,m_x511
+        jr nz,m_x514
         ld a,(ix+4)
         sub c
-        jr m_x512
-m_x511:
+        jr m_x515
+m_x514:
         ld a,(ix+3)
         add a,c
         ds 2
-m_x512:
+m_x515:
         ld (de),a
         jr $+2
         jr $+2
@@ -9869,16 +9902,16 @@ m_v_famille:
         rst #08
         ld a,(sens)
         add a,b
-        jp p,m_x513
+        jp p,m_x516
         ld a,11-1
-        jr m_x514
-m_x513:
+        jr m_x517
+m_x516:
         ds 5
-m_x514:
+m_x517:
         cp 11
-        jr c,m_x515
+        jr c,m_x518
         xor a
-m_x515:
+m_x518:
         ld c,a
         ld a,b
         add a,a
@@ -9900,7 +9933,7 @@ m_x515:
         cp c
         ld a,c
         ld (s_banque),a
-        jp z,m_x516
+        jp z,m_x519
         ld a,(hl)
         inc l
         ld (s_apage),a
@@ -9920,7 +9953,7 @@ m_x515:
         nop
         nop
         rst #38
-m_x516:
+m_x519:
         ld a,(hl)
         inc l
         ld (de),a
@@ -9934,7 +9967,7 @@ m_x516:
         ld (de),a
         ld a,(ix+6)
         or a
-        jp nz,m_x517
+        jp nz,m_x520
         ld a,b
         sub (hl)
         ld hl,s_transp
@@ -9942,16 +9975,16 @@ m_x516:
         add a,128
         ld b,128-24
         cp b
-        jr nc,m_x518
+        jr nc,m_x521
         ld a,b
-m_x518:
+m_x521:
         nop
         rst #20
         ld b,128+24
         cp b
-        jr c,m_x519
+        jr c,m_x522
         ld a,b
-m_x519:
+m_x522:
         sub 128
         ld (hl),a
         nop
@@ -9962,7 +9995,7 @@ m_x519:
         nop
         ex (sp),hl
         ex (sp),hl
-m_x517:
+m_x520:
         ld hl,sale+1
         ld a,(hl)
         or #3E
@@ -10002,12 +10035,12 @@ m_v_image:
         ld b,a
         ld a,(pas)
         add a,b
-        jp p,m_x520
+        jp p,m_x523
         xor a
-        jr m_x521
-m_x520:
+        jr m_x524
+m_x523:
         ds 4
-m_x521:
+m_x524:
         rst #20
         add a,a
         ld c,a
@@ -10019,9 +10052,9 @@ m_x521:
         inc e
         ld a,c
         cp b
-        jr c,m_x522
+        jr c,m_x525
         ld a,b
-m_x522:
+m_x525:
         ld (de),a
         inc e
         ld a,b
@@ -10554,7 +10587,7 @@ m_g_cadre:
         ret
 m_g_quarante:
         ld b,3
-m_x205:
+m_x207:
         ld (hl),c
         inc l
         ld (hl),c
@@ -10593,12 +10626,12 @@ m_x205:
         rst #20
         push hl
         pop hl
-        jp nz,m_x205
+        jp nz,m_x207
         ret
 m_g_carre:
         ld d,0
         ld b,10
-m_x206:
+m_x208:
         ld a,d
         add a,e
         ld d,a
@@ -10648,10 +10681,10 @@ m_x206:
         inc l
         dec b
         jr $+2
-        jp nz,m_x206
+        jp nz,m_x208
         ret
 m_g_colonnes:
-m_x216:
+m_x218:
         ld a,c
 m_gi:
         add a,0
@@ -10663,18 +10696,18 @@ m_gi:
         sub e
         dec h
         ld (hl),e
-        jr nc,m_x217
+        jr nc,m_x219
         neg
         ld d,a
         ld a,e
         sub d
         ld l,a
-        jr m_x218
-m_x217:
+        jr m_x220
+m_x219:
         ld d,a
         ld l,e
         ds 6
-m_x218:
+m_x220:
         ld h,#52
         add hl,hl
         ds 1
@@ -10695,8 +10728,8 @@ m_gc:
         ld e,0
         ld a,d
         cp 6
-        jp c,m_x219
-m_x220:
+        jp c,m_x221
+m_x222:
         pop hl
         add hl,bc
         ld a,(hl)
@@ -10757,20 +10790,20 @@ m_h39:
         ld d,a
         cp 6
         ds 1
-        jp nc,m_x220
-m_x219:
+        jp nc,m_x222
+m_x221:
         ld a,d
         or a
-        jp z,m_x221
+        jp z,m_x223
         pop hl
         add hl,bc
         ld a,(hl)
         xor e
         ld (hl),a
         dec d
-        jr nz,m_x222
+        jr nz,m_x224
         ld e,d
-m_x222:
+m_x224:
         pop hl
         add hl,bc
         ld a,(hl)
@@ -10790,27 +10823,27 @@ m_x222:
         ex af,af'
         ld (hl),a
         dec d
-        jr nz,m_x223
-        ld e,d
-m_x223:
-        pop hl
-        add hl,bc
-        ld a,(hl)
-        xor e
-        ld (hl),a
-        dec d
-        jr nz,m_x224
-        ld e,d
-m_x224:
-        pop hl
-        add hl,bc
-        ld a,(hl)
-        xor e
-        ld (hl),a
-        dec d
         jr nz,m_x225
         ld e,d
 m_x225:
+        pop hl
+        add hl,bc
+        ld a,(hl)
+        xor e
+        ld (hl),a
+        dec d
+        jr nz,m_x226
+        ld e,d
+m_x226:
+        pop hl
+        add hl,bc
+        ld a,(hl)
+        xor e
+        ld (hl),a
+        dec d
+        jr nz,m_x227
+        ld e,d
+m_x227:
         pop hl
         exx
 m_h40:
@@ -10829,11 +10862,11 @@ m_h40:
         xor e
         ld (hl),a
         dec d
-        jr nz,m_x226
+        jr nz,m_x228
         ld e,d
-m_x226:
+m_x228:
         ds 3
-m_x221:
+m_x223:
         inc c
         ld a,c
 m_gf2:
@@ -10855,7 +10888,7 @@ m_gf2:
         exx
         ex af,af'
         ds 4
-        jp p,m_x216
+        jp p,m_x218
         ld sp,#C000
         ld a,c
         ld (gr_x),a
@@ -10871,7 +10904,7 @@ m_g_finie:
         ld sp,#C000
         ld a,(gr_dir)
         or a
-        jp z,m_x227
+        jp z,m_x229
         xor a
         nop
         rst #20
@@ -10887,7 +10920,7 @@ m_g_finie:
         rst #20
         nop
         jp m_g_suite
-m_x227:
+m_x229:
         nop
         nop
         rst #20
@@ -10895,20 +10928,20 @@ m_x227:
         ld a,(hl)
         ld (hl),0
         or a
-        jp z,m_x228
+        jp z,m_x230
         ld hl,gr_fin
         add a,(hl)
         ld (hl),a
         inc hl
         ld (hl),#FF
-        jp m_x229
-m_x228:
+        jp m_x231
+m_x230:
         ld c,a
         nop
         nop
         ex (sp),hl
         ex (sp),hl
-m_x229:
+m_x231:
         ld a,c
         jr $+2
         rst #08
@@ -10919,7 +10952,7 @@ m_x229:
         rst #38
         jp m_echange
 m_g_releve:
-m_x230:
+m_x232:
         ld c,h
         ld a,(bc)
         add hl,sp
@@ -10980,7 +11013,7 @@ m_h41:
 m_gf:
         cp 0
         ds 2
-        jp nz,m_x230
+        jp nz,m_x232
         ld sp,#C000
         ld bc,#7FC0
         out (c),c
@@ -10999,7 +11032,7 @@ m_gf:
 m_j_suite:
         ld a,(muet)
         neg
-        and 48
+        and 16
         ld hl,gr_b
         or (hl)
         ld iyl,a
@@ -11075,14 +11108,14 @@ m_g_suivante:
         ld hl,(gr_l)
         ld a,(hl)
         inc a
-        jr nz,m_x231
+        jr nz,m_x233
         ld a,10
         ld (gr_b),a
         ld hl,(gr_debut)
-        jr m_x232
-m_x231:
+        jr m_x234
+m_x233:
         ds 13
-m_x232:
+m_x234:
         ld a,(hl)
         inc l
         rst #08
@@ -11120,12 +11153,16 @@ m_x232:
         jr $+2
         jp (hl)
 m_g_pareille:
-        ld a,iyl
+        ld a,(muet)
+        neg
+        cpl
+        and iyl
         sub 4
         ld iyl,a
         nop
         nop
-        rst #38
+        ex (sp),hl
+        ex (sp),hl
         rst #08
         ex (sp),hl
         ex (sp),hl
@@ -11199,6 +11236,35 @@ m_g_fin:
         ex (sp),hl
         rst #38
         jp m_echange
+m_g_lfo:
+        ld a,(s_lfof)
+        add a,#46
+        ld d,a
+        ld e,#C7
+        ld hl,(aff_a)
+        or a
+        sbc hl,de
+        nop
+        push hl
+        pop hl
+        rst #08
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #20
+        nop
+        jp z,m_g_pareille
+        ld (aff_a),de
+        nop
+        nop
+        rst #38
+        rst #08
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
+        rst #20
+        nop
+        jp m_g_image
 m_g_filtre:
         ld a,(s_type)
         add a,a
@@ -11209,9 +11275,9 @@ m_g_filtre:
         ld a,(m_fl2+1)
         sub #40
         sub (hl)
-        jr nc,m_x233
+        jr nc,m_x235
         xor a
-m_x233:
+m_x235:
         ld e,a
         ld a,(m_flq+1)
         rst #08
@@ -11222,12 +11288,12 @@ m_x233:
         ld d,a
         ld a,b
         cp 15
-        jr nz,m_x234
+        jr nz,m_x236
         ld de,#007F
-        jr m_x235
-m_x234:
+        jr m_x237
+m_x236:
         ds 5
-m_x235:
+m_x237:
         ld hl,(aff_f)
         or a
         sbc hl,de
@@ -11278,12 +11344,12 @@ m_x235:
         ld a,c
         cp 32
         ld de,259
-        jr z,m_x236
+        jr z,m_x238
         ld de,383
-        jr m_x237
-m_x236:
+        jr m_x239
+m_x238:
         ds 5
-m_x237:
+m_x239:
         ld a,(aff_f)
         inc a
         nop
@@ -11291,16 +11357,16 @@ m_x237:
         push hl
         pop hl
         rst #20
-        jp p,m_x238
+        jp p,m_x240
         ld h,d
         ld l,d
         ld de,0
         ld h,d
         ld l,d
-        jr m_x239
-m_x238:
+        jr m_x241
+m_x240:
         ds 10
-m_x239:
+m_x241:
         ex de,hl
         ld sp,hl
         ex de,hl
@@ -11369,7 +11435,7 @@ m_g_env:
         ld e,(hl)
         inc h
         ld d,(hl)
-        ld hl,0
+        ld hl,1
         ld a,#43
         rst #08
         ld (m_ge1+1),a
@@ -11448,7 +11514,7 @@ m_g_env2:
         ld e,(hl)
         inc h
         ld d,(hl)
-        ld hl,0
+        ld hl,1
         ld a,-63
         rst #08
         ld (m_gd1+1),a
@@ -11533,9 +11599,9 @@ m_g_voix:
         inc hl
         ld a,(hl)
         ld (hl),d
-        jr nz,m_x248
+        jr nz,m_x250
         cp d
-m_x248:
+m_x250:
         inc hl
         dec hl
         push hl
@@ -11589,9 +11655,9 @@ m_x248:
         ld c,a
         ld a,d
         or a
-        jr nz,m_x249
+        jr nz,m_x251
         inc c
-m_x249:
+m_x251:
         push hl
         push de
         nop
@@ -11642,7 +11708,7 @@ m_g_melange:
         ld (gr_l),hl
         ld a,(gr_m)
         or a
-        jp nz,m_x250
+        jp nz,m_x252
         ld a,(aff_v+1)
         inc a
         srl a
@@ -11688,7 +11754,7 @@ m_g_melange:
         jr $+2
         push hl
         pop hl
-m_x250:
+m_x252:
         ld a,(gr_m)
         add a,a
         ld c,a
@@ -11764,6 +11830,7 @@ m_c_courbes:
         nop
         rst #20
         ld (aff_m),hl
+        ld (aff_s),hl
         ld a,(aff_poly)
         ld b,a
         add a,a
@@ -11775,9 +11842,9 @@ m_c_courbes:
         ld l,a
         ld h,#B3
         ld l,(hl)
-        ld (gr_debut),hl
         nop
         rst #08
+        ld (gr_debut),hl
         ld (gr_l),hl
         ld a,(aff_poly)
         add a,a
@@ -11789,13 +11856,11 @@ m_c_courbes:
         cp 2
         sbc a,a
         ld (gr_mod),a
-        ld a,24
-        jr $+2
         rst #20
+        ld a,24
         ld (gr_b),a
-        nop
-        push hl
-        pop hl
+        jr $+2
+        jr $+2
         rst #38
         rst #08
         nop
@@ -11806,7 +11871,7 @@ m_c_courbes:
         jp m_echange
 m_z_listes:
         ld hl,(gr_debut)
-m_x251:
+m_x253:
         push hl
         ld l,(hl)
         ld h,0
@@ -11834,7 +11899,7 @@ m_x251:
         nop
         nop
         rst #20
-        jp z,m_x252
+        jp z,m_x254
         call m_g_quarante
         jr $+2
         jr $+2
@@ -11846,7 +11911,7 @@ m_x251:
         rst #38
         rst #20
         jr $+2
-m_x252:
+m_x254:
         pop hl
         inc l
         ld a,(hl)
@@ -11861,7 +11926,7 @@ m_x252:
         rst #20
         jr $+2
         jr $+2
-        jp nz,m_x251
+        jp nz,m_x253
         xor a
         ld (ef_tout),a
         nop
@@ -11877,17 +11942,17 @@ m_x252:
         nop
         jp m_t_zone
 m_z_efface:
-m_x400:
+m_x403:
         ld a,(ef_n)
         ld de,#C0F0
         cp 19+1
-        jr c,m_x401
+        jr c,m_x404
         sub 19
         ld e,#D0
-        jr m_x402
-m_x401:
+        jr m_x405
+m_x404:
         ds 6
-m_x402:
+m_x405:
         ld l,a
         ld h,0
         add hl,hl
@@ -11903,7 +11968,7 @@ m_x402:
         add hl,de
         ld de,0
         ld c,8
-m_x403:
+m_x406:
         ld sp,hl
         push de
         push de
@@ -11950,7 +12015,7 @@ m_h51:
         ld h,a
         dec c
         ds 5
-        jp nz,m_x403
+        jp nz,m_x406
         ld sp,#C000
         ld hl,ef_n
         rst #20
@@ -11974,19 +12039,19 @@ m_h51:
         inc hl
         dec hl
         rst #08
-        jr nz,m_x404
+        jr nz,m_x407
         ld b,1
-        jr m_x405
-m_x404:
+        jr m_x408
+m_x407:
         ds 4
-m_x405:
+m_x408:
         ld a,b
         or a
         jr $+2
         rst #38
         rst #20
         nop
-        jp z,m_x400
+        jp z,m_x403
         ld a,(ef_n)
         or a
         jr $+2
@@ -12025,36 +12090,37 @@ m_z_piano:
         ld l,a
         ld (aff_n),hl
         ld (aff_n+2),a
+        ld hl,sale
+        set 4,(hl)
         ld ix,#A504
         ld iy,#0E0F
+        nop
+        rst #08
         ld hl,#0E03
         ld (tx_u),hl
-        rst #08
         ld bc,#080F
         ld de,#0803
         ld a,#A504+2*7&255
         ld (tmp_n),a
-m_x406:
-m_x407:
+m_x409:
+m_x410:
         ld l,(ix+0)
         ld h,(ix+1)
+        nop
+        rst #20
         inc ixl
         inc ixl
         ld a,l
         add a,4+72
         ld l,a
-        nop
-        rst #20
         ld a,5
         ld sp,hl
         ld hl,(tx_u)
         push iy
-m_x408:
+m_x411:
         push hl
         push de
         push de
-        push bc
-        push hl
         ds 1
         ex af,af'
         exx
@@ -12070,10 +12136,12 @@ m_h52:
         out (c),0
         exx
         ex af,af'
+        push bc
+        push hl
         push de
         push bc
         dec a
-        ds 29
+        ds 21
         ex af,af'
         exx
         ld l,(hl)
@@ -12087,49 +12155,50 @@ m_h52:
         out (c),0
         exx
         ex af,af'
-        ds 14
-        jp nz,m_x408
+        ds 22
+        jp nz,m_x411
         ld sp,#C000
         ld a,(lien_ok)
         rrca
         rrca
+        rst #08
         ld h,a
         ld a,#F5
         in a,(#FF)
         cpl
         and h
-        rst #08
-        jp z,m_x409
+        jp z,m_x412
         ld hl,sale
         set 6,(hl)
-        inc hl
-        dec hl
-        rst #38
+        jr $+2
+        ex (sp),hl
+        ex (sp),hl
         jp m_echange
-m_x409:
+m_x412:
         ld a,(tmp_n)
         cp ixl
-        jp nz,m_x407
+        jp nz,m_x410
         ld bc,#0E0F
         ld d,b
         ld e,c
         ld (tx_u),bc
+        rst #20
         cp #1E
         ld a,#1E
         ld (tmp_n),a
-        rst #20
-        ex (sp),hl
-        ex (sp),hl
+        inc hl
+        dec hl
         rst #38
         rst #08
         nop
+        inc hl
+        dec hl
+        ex (sp),hl
+        ex (sp),hl
+        jp nz,m_x409
         nop
-        push hl
-        pop hl
-        jp nz,m_x406
-        nop
-        nop
-        rst #38
+        ex (sp),hl
+        ex (sp),hl
         jp m_echange
 m_z_onglets:
         ld a,(aff_poly)
@@ -12173,12 +12242,12 @@ m_z_titres:
         ld a,(aff_poly)
         or a
         ld a,(vue)
-        jr z,m_x410
+        jr z,m_x413
         add a,6
-        jr m_x411
-m_x410:
+        jr m_x414
+m_x413:
         ds 4
-m_x411:
+m_x414:
         add a,2
         nop
         nop
@@ -12210,12 +12279,12 @@ m_z_son:
         rst #20
         ld a,(modif)
         or a
-        jr z,m_x412
+        jr z,m_x415
         ld a,65
-        jr m_x413
-m_x412:
+        jr m_x416
+m_x415:
         ds 4
-m_x413:
+m_x416:
         ld (l_son+23),a
         ld a,(son)
         and 15
@@ -12225,13 +12294,13 @@ m_x413:
         inc hl
         dec hl
         rst #08
-        jr c,m_x414
+        jr c,m_x417
         sub 10
         inc d
-        jr m_x415
-m_x414:
+        jr m_x418
+m_x417:
         ds 5
-m_x415:
+m_x418:
         add a,1
         ld e,a
         ld a,d

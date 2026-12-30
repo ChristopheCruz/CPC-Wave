@@ -233,7 +233,7 @@ ACCORDS = [
 ]
 
 # Une place libre : un son simple, bon point de départ pour l'éditeur
-LIBRE = son("Libre", "Empty", "Libre", SCIES_2, derive=.6, q=4, coupure=18, c_env=6, c_vel=3, c_mol=4, suivi=.5, vibmol=.4, lfo=5.0, amp=(3, 4000, 8, 150),
+LIBRE = son("-- Libre", "-- Empty", "-- Libre", SCIES_2, derive=.6, q=4, coupure=18, c_env=6, c_vel=3, c_mol=4, suivi=.5, vibmol=.4, lfo=5.0, amp=(3, 4000, 8, 150),
             env2=(1, 400, 14, 150))
 
 RICHES = [SONS, BASSES, SOLOS, NAPPES, CLAVIERS, VOIX_FX]                    # les banques à tables d'ondes

@@ -3,9 +3,10 @@
 ;
 ; WAVE.BIN, lancé en #0200 par le chargeur (src/loader.asm), quand les banques, les
 ; sons et le programme de l'écran sont en place.  Il demande au CPC ce qu'écrivent
-; ses touches, met tout le reste en place, puis disparaît : il décompresse le moteur
-; et ses tables, règle la puce sonore et donne la main au moteur (src/moteur.asm),
-; qui ne s'arrête plus avant ESC.
+; ses touches, copie les lettres de l'écran depuis sa ROM, met tout le reste en
+; place, puis disparaît : il décompresse le moteur et ses tables, règle la puce
+; sonore et donne la main au moteur (src/moteur.asm), qui dessine son écran et ne
+; s'arrête plus avant ESC.
 ;
 ; La mémoire ensuite :
 ;   #0008-#1EFF  le moteur, première partie        #1F00  ses variables
@@ -23,7 +24,9 @@
 KM_GET_TRANSLATE equ #BB2A
 LECTEUR_AMSDOS   equ #BE7D      ; -> l'adresse où AMSDOS garde le lecteur courant
 
-        include '../build/adresses.asm'         ; MOTEUR, BAS_FIN, HAUT_FIN, FRAPPE_, DQ_..., PETIT_A, ECRAN_LZ
+ICI              equ #8000      ; où tourne « copie » : la place du moteur, encore libre
+
+        include '../build/adresses.asm'         ; MOTEUR, BAS_FIN, HAUT_FIN, ABRI, FRAPPE_, DQ_..., LETTRE_A, POLICE_, NOMS_, LG_NOM_, ECRAN_LZ, COURBES_
 
         org #0200
 debut:  ld hl,(LECTEUR_AMSDOS)
@@ -51,7 +54,7 @@ de_2:   cp (hl)
         djnz de_2
         xor a                   ; elle n'écrit rien d'utile
         jr de_6
-de_3:   add a,PETIT_A
+de_3:   add a,LETTRE_A
         jr de_6
 de_5:   ld a,(hl)
 de_6:   ld (de),a
@@ -90,17 +93,48 @@ de_7:   ld a,(hl)
         ld c,0
         out (c),c
         jr de_7
-de_8:   ld hl,encres_non        ; écran uni pendant qu'on le dessine (SCREEN.BIN est là où ira le moteur : il passe d'abord)
+de_8:   ld hl,encres_non        ; un écran tout bleu
         call encres
         ld bc,#7F8D             ; mode 1
         out (c),c
-        ld hl,ECRAN_LZ
-        ld de,#C000
-        ld ix,0
+        ld hl,#C000
+        ld de,#C001
+        ld bc,#3FFF
+        ld (hl),0
+        ldir
+        ld hl,copie             ; les lettres : la ROM va cacher ce programme
+        ld de,ICI
+        ld bc,copie_fin-copie
+        ldir
+        call ICI
+        ld hl,NOMS_             ; les 16 sons de l'utilisateur : des noms en capitales, même s'ils viennent de la V4 ou de la V5
+        ld c,16
+no_1:   ld b,LG_NOM_
+no_2:   ld a,(hl)
+        sub 37
+        cp 48
+        jr nc,no_3
+        push hl
+        ld e,a
+        ld d,0
+        ld hl,anciennes
+        add hl,de
+        ld a,(hl)
+        pop hl
+        ld (hl),a
+no_3:   inc hl
+        djnz no_2
+        ld de,64-LG_NOM_
+        add hl,de
+        dec c
+        jr nz,no_1
+        ld hl,ECRAN_LZ          ; SCREEN.BIN d'abord : la suite le recouvre
+        ld de,COURBES_
+        ld ix,HAUT_FIN
         call delz
         ld hl,haut_lz
         ld de,#8000
-        ld ix,HAUT_FIN
+        ld ix,COURBES_
         call delz
         ld hl,frappe
         ld de,FRAPPE_
@@ -144,7 +178,72 @@ en_2:   cp 17
         jr nz,en_1
         ret
 encres_non: db #44,#44,#44,#44,#44
-encres_oui: db #44,#4A,#53,#4B,#44              ; marine, jaune, cyan, blanc
+encres_oui: db #44,#4D,#53,#43,#44              ; marine, magenta, cyan, jaune pâle : les couleurs de SEQ-16
+
+; Les lettres de l'écran, lues dans la ROM du CPC (#3800, huit octets par lettre) : seize octets chacune, quatre points par octet dans les deux
+; moitiés, les lignes dans l'ordre 0 1 3 2 6 7 5 4, de gauche à droite puis de droite à gauche (tools/textes.py).  Tourne en ICI.
+copie:  ld bc,#7F89             ; la ROM à la place de #0000-#3FFF
+        out (c),c
+        ld ix,ICI+ordre-copie
+        ld iy,POLICE_
+co_1:   ld a,(ix+0)
+        inc ix
+        or a
+        jr z,co_4               ; (pas de lettre à ce numéro)
+        ld l,a
+        ld h,#38/8
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        push iy
+        pop de
+        ld c,0
+co_2:   ld a,c
+        srl a
+        xor c                   ; la ligne
+        push hl
+        or l
+        ld l,a
+        ld b,(hl)
+        pop hl
+        bit 0,c
+        jr z,co_3
+        ld a,b                  ; de droite à gauche : les deux moitiés échangées
+        rrca
+        rrca
+        rrca
+        rrca
+        ld b,a
+co_3:   ld a,b
+        rrca
+        rrca
+        rrca
+        rrca
+        push af
+        xor b
+        and #0F
+        xor b                   ; la moitié gauche, deux fois
+        ld (de),a
+        inc de
+        pop af
+        xor b
+        and #F0
+        xor b                   ; la droite
+        ld (de),a
+        inc de
+        inc c
+        bit 3,c
+        jr z,co_2
+co_4:   ld de,16
+        add iy,de
+        ld a,ixl
+        cp (ICI+copie_fin-copie)&255
+        jr nz,co_1
+        ld bc,#7F8D             ; ROM coupées
+        out (c),c
+        ret
+ordre:  incbin '../build/ordre.bin'             ; le code de chaque lettre dans le jeu de caractères du CPC
+copie_fin:
 
 ; Décompresse HL vers DE, jusqu'à DE = IX (tools/lz.py) ; sans adresse à lui : il sert aussi en ABRI
 delz:   ld a,(hl)
@@ -190,12 +289,14 @@ puce:   db 8,0, 9,0, 10,0       ; volumes à zéro
         db #FF
 
 frappe: incbin '../build/frappe.bin'            ; les chiffres ; le reste : 0
+anciennes: incbin '../build/anciennes.bin'      ; les minuscules et les accents d'autrefois
 signes: incbin '../build/signes.bin'            ; caractère, lettre
 NB_SIGNES equ ($-signes)/2
 haut_lz:  incbin '../build/haut.lz'
 bas_lz:   incbin '../build/bas.lz'
 fin:
         assert fin <= #4000
+        assert copie_fin-copie < 256
         assert ABRI+(delz_fin-delz) <= #BFE0
 
         save 'build/demarrage.bin',debut,fin-debut

@@ -31,6 +31,7 @@ TAMPON = 0xAEC0                               # le texte en préparation (64 oct
 P = 32                                        # phase où commencent les morceaux
 E_SOUS = 36                                   # et les sous-programmes
 DELAI, INTERVALLE = 1560, 280                 # répétition des touches, en pas de 256 µs : 0,4 s puis 14 fois par seconde
+REBOND, COURTE, LONGUE = 40, 13, 24           # un rebond ; un passage au silence, sans rien à tracer ou avec un morceau de courbe (même unité)
 BUDGET, ENCORE = 54, 24                       # paires de tranches pour un passage de texte ; et pour commencer une autre zone
 LETTRE_P, BLANCS_P = 32, 32                   # le calage le plus rapide de ces deux boucles (essayés tous)
 
@@ -110,7 +111,7 @@ def tables():
 # Les touches qui écrivent un nom : ici un clavier anglais ; le chargeur y met les lettres du vrai clavier.
 CHIFFRES = dict(zip("1234567890", ((8, 0), (8, 1), (7, 1), (7, 0), (6, 1), (6, 0), (5, 1), (5, 0), (4, 1), (4, 0))))
 PAVE = (("9", (0, 3)), ("0", (1, 7)), (".", (0, 7)))                    # (f1 à f8 sont des commandes)
-LETTRES = dict(zip("QWERTYUIOPASDFGHJKLZXCVBNM", (
+ALPHABET = dict(zip("QWERTYUIOPASDFGHJKLZXCVBNM", (
     (8, 3), (7, 3), (7, 2), (6, 2), (6, 3), (5, 3), (5, 2), (4, 3), (4, 2), (3, 3), (8, 5), (7, 4), (7, 5), (6, 5), (6, 4), (5, 4), (5, 5), (4, 5),
     (4, 4), (8, 7), (7, 7), (7, 6), (6, 7), (6, 6), (5, 6), (4, 6))))
 AUTRES = {"-": (3, 1), ".": (3, 7)}
@@ -118,7 +119,7 @@ AUTRES = {"-": (3, 1), ".": (3, 7)}
 
 def table_frappe():
     m = bytearray(80)
-    for lettre, (l, b) in [*CHIFFRES.items(), *((k.lower(), v) for k, v in LETTRES.items()), *AUTRES.items(), *PAVE]:
+    for lettre, (l, b) in [*CHIFFRES.items(), *((k.lower(), v) for k, v in ALPHABET.items()), *AUTRES.items(), *PAVE]:
         m[8 * l + b] = X.CODE[lettre.upper()]
     return bytes(m)
 
@@ -152,20 +153,26 @@ ATTENTE = """
 """
 
 # Les lignes 0, 1, 2 et 8 à chaque passage : les flèches, RETURN, f1 à f8, ESC et TAB ; une frappe brève est vue même
-# pendant une note grave.  Des lignes 3 à 7, une à chaque passage ; deux sans le MIDI, ou quand l'onde est longue.
+# pendant une note grave.  Hors du jeu, la 8 et la 9 (DEL) chacune son tour.  Des lignes 3 à 7, une à chaque passage ;
+# deux sans le MIDI, ou quand l'onde est longue.
 # (6 NOP entre deux lectures : pas plus !)
 CLAVIER = """
-        ld a,(rebond) : ld b,a : ld a,(muet) : neg : and b : ld (rebond),a
-        .si nz                          ; (au silence, dix millisecondes après chaque touche : un rebond ne compte pas)
-          dec a : ld (rebond),a
+        ld a,(gr_x) : or a : ld e,%(COURTE)d
+        .court nz
+          ld e,%(LONGUE)d
+        .fin
+        ld a,(muet) : neg : ld hl,rebond : and (hl) : sub e
+        .si nc                          ; (au silence, dix millisecondes après chaque touche : un rebond ne compte pas)
+          ld (hl),a
         .sinon
+        ld (hl),0
         ld e,#40
         .appel m_touches
         ld (#%(LU)04X),a : ld e,#41
         .appel m_touches
         ld (#%(LU)04X+1),a : ld e,#42
         .appel m_touches
-        ld (#%(LU)04X+2),a : ld e,#48
+        ld (#%(LU)04X+2),a : &m_t8 ld e,#48
         .appel m_touches
         ld (#%(LU)04X+3),a : &m_tx ld e,#43
         .appel m_touches
@@ -181,15 +188,7 @@ CLAVIER = """
           .appel m_touches
           ld (#%(LU)04X+5),a
         .fin
-        ld a,(mode) : or a : ld b,#43
-        .court nz                       ; (la ligne 9, DEL, ne sert pas dans le jeu)
-          ld b,#49
-        .fin
         ld a,ixl : inc a : cp #48
-        .court z
-          ld a,b
-        .fin
-        cp #4A
         .court z
           ld a,#43
         .fin
@@ -202,7 +201,7 @@ CLAVIER = """
           inc e : inc l : ld a,(de) : xor (hl)
         .fin
         .court z
-          inc e : ld l,#48 : ld a,(de) : xor (hl)
+          inc e : ld a,(m_t8+1) : ld l,a : ld a,(de) : xor (hl)
         .fin
         .court z
           inc e : ld a,ixl : ld l,a : ld a,(de) : xor (hl)
@@ -212,7 +211,7 @@ CLAVIER = """
         .fin
         .si nz                          ; une touche a bougé
           ld c,a
-          ld a,5 : ld (rebond),a
+          ld a,%(REBOND)d : ld (rebond),a
           ld a,c : neg : and c : ld b,a                       ; une seule à la fois
           ld a,(hl) : xor b : ld (hl),a : and b : ld c,a      ; C = 0 : enfoncée
           ld e,0 : ld a,b : and #AA
@@ -284,16 +283,21 @@ CLAVIER = """
             .fin
           .fin
         .fin
+        ld a,(mode) : add a,255 : sbc a,a : ld e,a : ld hl,m_t8+1 : ld a,(hl) : cpl : and e : and 1 : or #48 : ld (hl),a      ; (dans le jeu, toujours la 8)
         .fin
 """
 
-# Une touche tenue se répète : le temps passé depuis la dernière fois, d'après la taille de l'onde
+# Une touche tenue se répète : le temps passé depuis la dernière fois, d'après la taille de l'onde ; au silence, une courbe allonge la ligne
 REPETE = """
         ld a,(rep_c) : or a
         .si nz
-          ld a,(muet) : or a : ld e,10
+          ld a,(gr_x) : or a : ld e,%(COURTE)d
+          .court nz
+            ld e,%(LONGUE)d
+          .fin
+          ld a,(muet) : or a
           .si z
-            ld a,(m_fe+1) : neg : ld e,a : srl a : srl a : ld d,a : ld a,e : sub d : add a,19 : ld e,a
+            ld a,(m_fe+1) : neg : ld e,a : srl a : srl a : ld d,a : ld a,e : sub d : add a,29 : ld e,a
           .fin
           ld d,0 : ld hl,(rep_t) : or a : sbc hl,de : ld (rep_t),hl
           .si c
@@ -768,7 +772,7 @@ EFFACE = """
 PIANO = """
         ld a,(vue) : or a
         .saut_si nz m_t_zone
-        ld h,a : ld l,a : ld (aff_n),hl : ld (aff_n+2),a        ; (les touches qui jouent seront rallumées)
+        ld h,a : ld l,a : ld (aff_n),hl : ld (aff_n+2),a : ld hl,sale : set %(Z_NOTES)d,(hl)      ; (les touches qui jouent seront rallumées)
         ld ix,#%(LIGNE_PIANO)04X : ld iy,#0E0F : ld hl,#0E03 : ld (tx_u),hl : ld bc,#080F : ld de,#0803 : ld a,#%(LIGNE_PIANO)04X+2*%(H_NOIRE)d&255 : ld (tmp_n),a
         .boucle
           .boucle
@@ -1016,8 +1020,8 @@ ACTIONS = dict(
         .court z
           ld b,#FE                      ; « rien » est juste avant le premier
         .fin
-        ld a,(pas) : add a,a : add a,b
-        .si m
+        ld a,(pas) : add a,a : add a,b : cp #C0        ; (de -22 à 132)
+        .si nc
           xor a : ld b,(ix+6) : bit 7,b
           .si nz
             ld (de),a
@@ -1339,7 +1343,7 @@ def valeurs():
     v.update({n: getattr(X, n) for n in ("AILLEURS", "BLANCS", "N_TITRES", "N_AIDES", "N_MIDI", "N_MESSAGES", "N_BANQUES")})
     v.update({c: code[c] for c in "DBSMZH"})
     v.update(
-        TOUCHES=E.TOUCHES, LU=E.TOUCHES << 8 | 0x50, REPETES=E.EFFACER + 1, DELAI=DELAI, INTERVALLE=INTERVALLE, PILE=E.PILE, BUDGET=BUDGET, ENCORE=ENCORE,
+        TOUCHES=E.TOUCHES, LU=E.TOUCHES << 8 | 0x50, REPETES=E.EFFACER + 1, DELAI=DELAI, INTERVALLE=INTERVALLE, REBOND=REBOND, COURTE=COURTE, LONGUE=LONGUE, PILE=E.PILE, BUDGET=BUDGET, ENCORE=ENCORE,
         PIANO=D.PIANO[0] // 4, PIANO_L=E.adresse(0, D.PIANO[1]) & 255, PIANO_H=E.adresse(0, D.PIANO[1]) >> 8, LIGNE_PIANO=ligne, H_NOIRE=D.H_NOIRE,
         LIGNE_PIANO_FIN=ligne + 2 * D.PIANO[2] & 255, DOUZE=bas("DOUZE"), DOUZE_H=haut("DOUZE"), POLICE_L=ADR["POLICE"] >> 4 & 255, POLICE_H=ADR["POLICE"] >> 12,
         COULEURS=bas("COULEURS") - 2 * X.C_CYAN & 255, PAGE_L=PAGE_L, TAMPON=TAMPON, SONS=SONS, PERSO=PERSO, LG=LG, FRAPPE=FRAPPE,

@@ -84,7 +84,8 @@ def carte_sortie():
     r = []
     for n in range(8):
         for case in range(-16, 16):
-            v = float(O.DAC[max(0, case)]) - centre(n) if case >= 0 or 0 < n < 7 else 0     # (0 : aucune note encore ; 7 : presque rien)
+            muette = case < 0 if n == 0 else case <= 0 and n == 7                           # (aucune note encore ; ou presque plus rien)
+            v = 0 if muette else float(O.DAC[max(0, case)]) - centre(n)
             r.append(D.limite(D.JEU["s"], .5 + AFFICHAGE * v))
     return bytes(r)
 
@@ -249,7 +250,8 @@ aff_b:    dw #FFFF
 aff_f:    dw #FFFF              ;   le filtre,
 aff_e:    dw #FFFF,#FFFF        ;   l'enveloppe,
 aff_v:    dw #FFFF,#FFFF,#FFFF  ;   le pas et le volume des trois voix,
-aff_m:    dw #FFFF              ;   et leur mélange, à refaire si ce n'est pas 0
+aff_m:    dw #FFFF              ;   leur mélange, à refaire si ce n'est pas 0,
+aff_s:    dw #FFFF              ;   et la sortie : 0 si c'était au silence
 """
 
 QUITTE = """
@@ -287,7 +289,7 @@ qu_puce: db 7,#3F, 8,0, 9,0, 10,0, #FF
 # --- le tracé ------------------------------------------------------------------------------------------------------------
 # BC = la colonne (un octet de l'écran), IYL = les paires de tranches qui restent pour ce passage, à peu près.  SP parcourt les adresses des
 # lignes : aucun noyau appelé.  Une paire par colonne, une de plus si elle change d'une à cinq lignes, une par six lignes au-delà.
-PASSAGE, NEUVE, SILENCE = 10, 24, 48          # paires par passage : d'ordinaire, au premier tour d'une vue ; au silence, en plus
+PASSAGE, NEUVE, SILENCE = 10, 24, 16          # paires par passage : d'ordinaire, au premier tour d'une vue ; au silence, en plus
 
 _LIGNE = "pop hl : add hl,bc : ld a,(hl) : xor e : ld (hl),a\n"
 COLONNES = """
@@ -364,8 +366,8 @@ SUIVANTE = """
         .vers 31
         jp (hl)
 """
-PAREILLE = """                          ; rien n'a changé : à la suivante, s'il reste du temps
-        ld a,iyl : sub 4 : ld iyl,a
+PAREILLE = """                          ; rien n'a changé : à la suivante, s'il reste du temps (au silence, une par passage : le clavier est lu plus souvent)
+        ld a,(muet) : neg : cpl : and iyl : sub 4 : ld iyl,a
         .saut_si nc m_g_suivante
         .saut m_echange
 """
@@ -414,6 +416,8 @@ LIT_IMAGE = """
 """
 # L'onde qui joue : de m_debj à m_fin.  Le pas : 256 x ses points / 46 (à très peu près), ou / 32
 SORTIE = """
+        ld a,(muet) : dec a : ld b,a : ld hl,aff_s : or (hl) : ld (hl),b
+        .saut_si z m_g_pareille         ; (au silence, une fois suffit)
         .appel m_g_cadre
         ld a,(m_debj) : ld c,a : ld a,(m_fin) : sub c : inc a : ld l,a : ld h,0 : ld d,h : ld e,l : add hl,hl : add hl,hl : ld a,b : cp 32
         .court nz
@@ -482,7 +486,7 @@ _FINIE = ".saut m_g_pose"
 ENV = _NEUVE + """
         ld a,(s_att)
         """ + _VITESSE + """
-        ld hl,0 : ld a,#%(ATTAQUE)02X : ld (m_ge1+1),a : ld a,64 : ld (m_ge2+1),a
+        ld hl,1 : ld a,#%(ATTAQUE)02X : ld (m_ge1+1),a : ld a,64 : ld (m_ge2+1),a         ; (1 : la plus courte finit dès la première colonne)
         .appel m_g_volume
         ld a,(s_rel)
         """ + _VITESSE + """
@@ -510,7 +514,7 @@ VOLUME = """
 ENV2 = _NEUVE + """
         ld a,(s_att2)
         """ + _VITESSE + """
-        ld hl,0 : ld a,-63 : ld (m_gd1+1),a : ld a,126 : ld (m_gd2+1),a
+        ld hl,1 : ld a,-63 : ld (m_gd1+1),a : ld a,126 : ld (m_gd2+1),a
         .appel m_g_deux
         ld a,(s_rel2)
         """ + _VITESSE + """
@@ -611,7 +615,7 @@ MELANGE = """
 # --- quand la vue change ----------------------------------------------------------------------------------------------------------
 NOUVELLE = """                          ; la liste des courbes de cette vue ; tout sera relevé
         xor a : ld (gr_x),a : ld (gr_m),a : ld (gr_k),a : dec a : ld l,a : ld h,a
-""" + "        ld (%s),hl\n" * 9 % ("aff_a", "aff_b", "aff_f", "aff_e", "aff_e+2", "aff_v", "aff_v+2", "aff_v+4", "aff_m") + """
+""" + "        ld (%s),hl\n" * 10 % ("aff_a", "aff_b", "aff_f", "aff_e", "aff_e+2", "aff_v", "aff_v+2", "aff_v+4", "aff_m", "aff_s") + """
         ld a,(aff_poly) : ld b,a : add a,a : add a,b : add a,a : ld hl,vue : add a,(hl) : add a,%(DEBUTS)d : ld l,a : ld h,#%(TOUCHES)02X : ld l,(hl)
         ld (gr_debut),hl : ld (gr_l),hl : ld a,(aff_poly) : add a,a : add a,a : add a,a : ld hl,vue : add a,(hl) : sub 3 : cp 2 : sbc a,a : ld (gr_mod),a : ld a,%(NEUVE)d : ld (gr_b),a
         .saut m_echange
@@ -679,7 +683,7 @@ def tracer(c, G):
     pose(un, "m_g_fin", ".saut m_echange")
     pose(deux, "m_g_a", OSCILLATEUR + IMAGE, o="a")
     pose(deux, "m_g_b", OSCILLATEUR + IMAGE, o="b")
-    pose(deux, "m_g_lfo", FORME_LFO + IMAGE, o="a")
+    pose(un, "m_g_lfo", FORME_LFO + IMAGE, o="a")
     pose(un, "m_g_filtre", FILTRE)
     for nom, texte in ("m_g_image", LIT_IMAGE), ("m_g_sortie", SORTIE), ("m_g_direct", DIRECT):
         pose(deux, nom, texte)

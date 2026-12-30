@@ -573,6 +573,10 @@ def reglage_boucles():
         .fin
         ld (m_al1),a : ld c,a
         xor a : ld (rate),a
+        ld a,(m_flq+1) : and 15 : sub 15 : ld d,a : ld a,(etape) : dec a : or d
+        .court z                        ; une note commence, le filtre grand ouvert : ce qui restait dedans pourrait déborder
+          ld h,a : ld l,a : ld (m_sx),hl : ld (m_sy),hl
+        .fin
         ld hl,m_flt
         ld a,(etape) : dec a
         .court z                        ; première onde : elle part au premier point,
