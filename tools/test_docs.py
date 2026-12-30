@@ -11,6 +11,9 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import gen_release as R  # noqa: E402
+
 LANGUES = "en", "fr", "es"
 PAGES = {"README": "", "guide": "docs", "sounds": "docs", "settings": "docs"}
 AUTRES = ["docs/moteur.md", "docs/liaison.md", "docs/essai.md", "docs/essai-1/README.md", "docs/release-notes.md"]
@@ -94,7 +97,7 @@ def references():
 
 
 def noms():
-    """Le nom du synthé, les disquettes et le firmware cités sont bien ceux du dépôt."""
+    """Le nom du synthé, les disquettes et le firmware cités sont bien ceux du dépôt ; les fichiers à télécharger, ceux de cette version."""
     code = "import textes as X; print(X.NOM, X.LANCEUR)"
     nom, lanceur = subprocess.run([sys.executable, "-c", code], cwd=HERE, capture_output=True, text=True, check=True).stdout.split()
     version = re.search(r"CPC-MIDI v(\d\.\d)", lire("promicro/promicro.ino"))[1]
@@ -105,7 +108,15 @@ def noms():
             assert v == version, (f, "firmware", v)
         for d in re.findall(r"build/([\w-]+\.dsk)", texte):
             assert d.startswith(nom.lower()) and os.path.exists(os.path.join(ROOT, "build", d)), (f, d)
-    return "%s, RUN\"%s, firmware %s" % (nom, lanceur, version)
+        for adresse in re.findall(r"%s/releases/download/[^)\s]+" % re.escape(R.GH), texte):
+            assert adresse in map(R.lien, R.NOMS), (f, adresse)
+        for d in re.findall(r"cpc-wave-v\d+-\w\w\.dsk", texte):
+            assert d in R.NOMS, (f, d)
+    for l in LANGUES:                                  # chaque README mène à la disquette de sa langue et au firmware
+        texte = lire(chemin("README", l))
+        assert "](%s)" % R.lien(R.disquette(l)) in texte and "](%s)" % R.lien(R.ZIP) in texte, (l, "README : téléchargements")
+        assert R.disquette(l) in R.notes() and R.ZIP in R.notes() and R.HEX in R.notes(), (l, "notes de publication")
+    return "%s %s, RUN\"%s, firmware %s" % (nom, R.VERSION, lanceur, version)
 
 
 def prive():

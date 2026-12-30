@@ -18,6 +18,7 @@ ROOT = os.path.dirname(HERE)
 DOCS = os.path.join(ROOT, "docs")
 sys.path.insert(0, HERE)
 import gen_audio as A  # noqa: E402
+import gen_release as R  # noqa: E402
 import gen_site as S  # noqa: E402
 import test_docs as D  # noqa: E402
 
@@ -94,10 +95,7 @@ def lues():
 
 def du_depot(url):
     """Un lien vers un fichier du dépôt sur GitHub -> (chemin, ancre) ; None pour une autre adresse."""
-    for racine in (S.FICHIER, S.BRUT):
-        if url.startswith(racine):
-            return url[len(racine):].partition("#")[::2]
-    return None
+    return url[len(S.FICHIER):].partition("#")[::2] if url.startswith(S.FICHIER) else None
 
 
 def a_jour():
@@ -129,6 +127,7 @@ def liens():
             n += 1
             if re.match("https?:", lien):
                 assert lien.startswith("https://"), lien
+                assert "/releases/" not in lien or lien == R.PAGE or lien in map(R.lien, R.NOMS), (ici, lien)
                 if du_depot(lien):
                     f, ancre = du_depot(lien)
                     depot += 1
@@ -139,7 +138,9 @@ def liens():
             cible = os.path.normpath(os.path.join(os.path.dirname(ici), chemin)) if chemin else os.path.normpath(ici)
             assert os.path.isfile(os.path.join(DOCS, cible)), (ici, lien)
             assert not ancre or ancre in ids[cible], (ici, lien)
-    for l, nom in READMES.items():                     # les README mènent au site et aux disquettes de leur langue
+    for l in S.PAGES:
+        assert {R.lien(n) for n in R.NOMS} <= set(lues()[l, 0].liens), (l, "accueil : téléchargements")
+    for l, nom in READMES.items():                     # les README mènent au site dans leur langue
         t = lire(nom)
         for lien in D.LIEN.findall(t):
             if lien.startswith(S.BASE):
@@ -148,7 +149,7 @@ def liens():
                 assert chemin == os.path.normpath(S.PAGES[l][0]) and (not ancre or ancre in ids[chemin]), (nom, lien)
             elif du_depot(lien):
                 assert os.path.isfile(os.path.join(ROOT, du_depot(lien)[0])), (nom, lien)
-        assert S.BASE in t and S.BRUT + "build/" + S.disquette(l) in t, nom
+        assert S.BASE in t, nom
     return "%d liens, dont %d vers le dépôt" % (n, depot)
 
 

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CPC-Wave · Mode d’emploi</title>
-<meta name="description" content="Le mode d’emploi de CPC-Wave : le matériel, la disquette sur un Gotek, le jeu au clavier MIDI ou au clavier du CPC, les accords, l’éditeur, l’enregistrement des sons et les pannes.">
+<meta name="description" content="Le mode d’emploi de CPC-Wave : le matériel, la disquette sur un Gotek, le jeu au clavier MIDI ou au clavier du CPC, les accords, les réglages, l’enregistrement des sons et les pannes.">
 <meta name="theme-color" content="#000080">
 <link rel="canonical" href="https://christophecruz.github.io/CPC-Wave/fr/guide.html">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://christophecruz.github.io/CPC-Wave/fr/guide.html">
 <meta property="og:site_name" content="CPC-Wave">
 <meta property="og:title" content="CPC-Wave · Mode d’emploi">
-<meta property="og:description" content="Le mode d’emploi de CPC-Wave : le matériel, la disquette sur un Gotek, le jeu au clavier MIDI ou au clavier du CPC, les accords, l’éditeur, l’enregistrement des sons et les pannes.">
+<meta property="og:description" content="Le mode d’emploi de CPC-Wave : le matériel, la disquette sur un Gotek, le jeu au clavier MIDI ou au clavier du CPC, les accords, les réglages, l’enregistrement des sons et les pannes.">
 <meta property="og:image" content="https://christophecruz.github.io/CPC-Wave/assets/img/og-cpc-wave.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -66,16 +66,16 @@
 <p><strong>Les accords au clavier MIDI demandent la version 3.0.</strong> Avec la 2.0, tout le reste marche, mais un son à accords ne joue qu’une note à la fois. MIDITEST marche avec les deux.</p>
 <ol class="steps">
 <li>Relie le Pro Micro au PC en USB.</li>
-<li>Ouvre <a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/promicro/promicro.ino">promicro/promicro.ino</a> dans l’IDE Arduino.</li>
+<li>Décompresse <a href="https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/promicro-v3.0.zip">promicro-v3.0.zip</a> et ouvre <code>promicro.ino</code> dans l’IDE Arduino.</li>
 <li>Dans <strong>Outils</strong>, choisis la carte <strong>Arduino Leonardo</strong> et son port.</li>
 <li>Clique sur <strong>Téléverser</strong>.</li>
 <li>Ouvre le moniteur série et tape <code>c</code>. La réponse doit commencer par <code>CPC-MIDI v3.0</code>.</li>
 </ol>
-<p>Avec <code>arduino-cli</code>, remplace COM10 par ton port :</p>
-<pre>arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro/promicro-v3.0.hex</pre>
+<p>Avec <code>arduino-cli</code>, prends plutôt <a href="https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/promicro-v3.0.hex">promicro-v3.0.hex</a>, et remplace COM10 par ton port :</p>
+<pre>arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v3.0.hex</pre>
 <p>Si l’IDE ne voit pas la carte, relie RST à GND deux fois de suite : elle attend un programme pendant 8 secondes.</p>
 <h2 id="3-mettre-la-disquette-sur-un-gotek"><span id="gotek"></span>3. Mettre la disquette sur un Gotek</h2>
-<p>La disquette existe en trois langues : <code>cpc-wave-fr.dsk</code>, <code>cpc-wave-en.dsk</code> et <code>cpc-wave-es.dsk</code>.</p>
+<p>La disquette existe en <a href="https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-fr.dsk">français</a>, en <a href="https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-en.dsk">anglais</a> et en <a href="https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-es.dsk">espagnol</a>.</p>
 <p>Avec le firmware HxC, le Gotek retient <strong>l’endroit</strong> où se trouve chaque image sur la clé USB, pas son nom. Si tu remplaces une image par une autre du même nom, la lecture devient imprévisible : un programme peut marcher et un autre non (<a href="https://github.com/keirf/flashfloppy/wiki/Image-Navigation-Modes">explication, en anglais</a>).</p>
 <ol class="steps">
 <li>Copie la disquette sur la clé <strong>sous un nouveau nom</strong>, sans écraser l’ancienne.</li>
@@ -89,27 +89,27 @@
 <ol class="steps">
 <li>Alimente le Pro Micro.</li>
 <li>Tape <code>RUN"WAVE</code>. L’image ci-dessous apparaît, puis le synthé, au bout d’une vingtaine de secondes. Le numéro de la version est en haut à droite, et une barre avance sous l’image.</li>
-<li>Regarde le voyant <strong>MIDI</strong>, en haut à droite. Il se remplit dès que le Pro Micro répond.</li>
+<li>Regarde la deuxième ligne de l’écran : <strong>MIDI:NON</strong> devient <strong>MIDI:OUI</strong> dès que le Pro Micro répond.</li>
 </ol>
 <figure class="crt-fig"><div class="crt"><img src="../img/chargement-fr.png" width="640" height="400" alt="L’image de chargement" loading="lazy" decoding="async"></div></figure>
 <p>Si un fichier ne se lit pas, le chargeur essaie quatre fois, puis affiche son nom et l’erreur. Avec un Gotek, choisis alors l’image à nouveau (<a href="#gotek">partie 3</a>).</p>
 <p>Tant que le Pro Micro n’a rien reçu du clavier MIDI, il joue do mi sol toutes les 4 secondes. C’est normal, et pratique pour vérifier le montage.</p>
 <h2 id="5-choisir-un-son">5. Choisir un son</h2>
 <p>Le synthé a <strong>112 sons prêts à l’emploi</strong>, dans sept banques de seize. La huitième est pour les tiens.</p>
-<div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Touche</th><th scope="col">Banque</th><th scope="col">Programmes MIDI</th></tr></thead>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">N°</th><th scope="col">Banque</th><th scope="col">Programmes MIDI</th></tr></thead>
 <tbody>
-<tr><td data-label="Touche" class="wrapok">f1</td><td data-label="Banque" class="wrapok">Essentiels</td><td data-label="Programmes MIDI" class="wrapok">1 à 16</td></tr>
-<tr><td data-label="Touche" class="wrapok">f2</td><td data-label="Banque" class="wrapok">Basses</td><td data-label="Programmes MIDI" class="wrapok">17 à 32</td></tr>
-<tr><td data-label="Touche" class="wrapok">f3</td><td data-label="Banque" class="wrapok">Solos</td><td data-label="Programmes MIDI" class="wrapok">33 à 48</td></tr>
-<tr><td data-label="Touche" class="wrapok">f4</td><td data-label="Banque" class="wrapok">Nappes</td><td data-label="Programmes MIDI" class="wrapok">49 à 64</td></tr>
-<tr><td data-label="Touche" class="wrapok">f5</td><td data-label="Banque" class="wrapok">Claviers</td><td data-label="Programmes MIDI" class="wrapok">65 à 80</td></tr>
-<tr><td data-label="Touche" class="wrapok">f6</td><td data-label="Banque" class="wrapok">Voix et FX</td><td data-label="Programmes MIDI" class="wrapok">81 à 96</td></tr>
-<tr><td data-label="Touche" class="wrapok">f7</td><td data-label="Banque" class="wrapok">Accords</td><td data-label="Programmes MIDI" class="wrapok">97 à 112</td></tr>
-<tr><td data-label="Touche" class="wrapok">f8</td><td data-label="Banque" class="wrapok">Perso</td><td data-label="Programmes MIDI" class="wrapok">113 à 128</td></tr>
+<tr><td data-label="N°" class="wrapok">1</td><td data-label="Banque" class="wrapok">Essentiels</td><td data-label="Programmes MIDI" class="wrapok">1 à 16</td></tr>
+<tr><td data-label="N°" class="wrapok">2</td><td data-label="Banque" class="wrapok">Basses</td><td data-label="Programmes MIDI" class="wrapok">17 à 32</td></tr>
+<tr><td data-label="N°" class="wrapok">3</td><td data-label="Banque" class="wrapok">Solos</td><td data-label="Programmes MIDI" class="wrapok">33 à 48</td></tr>
+<tr><td data-label="N°" class="wrapok">4</td><td data-label="Banque" class="wrapok">Nappes</td><td data-label="Programmes MIDI" class="wrapok">49 à 64</td></tr>
+<tr><td data-label="N°" class="wrapok">5</td><td data-label="Banque" class="wrapok">Claviers</td><td data-label="Programmes MIDI" class="wrapok">65 à 80</td></tr>
+<tr><td data-label="N°" class="wrapok">6</td><td data-label="Banque" class="wrapok">Voix et FX</td><td data-label="Programmes MIDI" class="wrapok">81 à 96</td></tr>
+<tr><td data-label="N°" class="wrapok">7</td><td data-label="Banque" class="wrapok">Accords</td><td data-label="Programmes MIDI" class="wrapok">97 à 112</td></tr>
+<tr><td data-label="N°" class="wrapok">8</td><td data-label="Banque" class="wrapok">Perso</td><td data-label="Programmes MIDI" class="wrapok">113 à 128</td></tr>
 </tbody></table></div>
 <ul>
-<li><strong>Sur le CPC :</strong> f1 à f8 (le pavé numérique) choisissent la banque, TAB passe à la suivante, ↑ et ↓ choisissent le son.</li>
+<li><strong>Sur le CPC :</strong> ↑ et ↓ choisissent le son, ← et → la banque.</li>
 <li><strong>Sur le clavier MIDI :</strong> les programmes 1 à 128.</li>
 </ul>
 <p>La liste complète, avec l’effet de la molette sur chaque son : <a href="../fr/index.html#sounds">les 112 sons</a>.</p>
@@ -133,42 +133,47 @@
 <ul>
 <li><strong>Rangée du bas du clavier :</strong> les notes blanches, à partir d’un do. La rangée juste au-dessus fait les noires.</li>
 <li><strong>Rangée sous les chiffres :</strong> l’octave suivante. Les chiffres font les noires.</li>
-<li><strong>← et → :</strong> une octave plus bas, une octave plus haut.</li>
+<li><strong>SHIFT + ↑ ou ↓ :</strong> une octave plus haut, une octave plus bas.</li>
 <li><strong>ESPACE :</strong> coupe le son.</li>
-<li><strong>ESC :</strong> quitte. Le synthé demande confirmation : ESC encore une fois pour redémarrer le CPC, ESPACE pour rester.</li>
+<li><strong>ESC :</strong> quitte. Le synthé demande confirmation : ESC encore une fois pour redémarrer le CPC, une autre touche pour rester.</li>
 </ul>
 <h2 id="9-régler-un-son">9. Régler un son</h2>
-<figure class="crt-fig"><div class="crt"><img src="../img/reglages-fr.png" width="1032" height="672" alt="L’éditeur, page du filtre" loading="lazy" decoding="async"></div></figure>
-<p><strong>RETURN</strong> ouvre l’éditeur sur le son qui joue. Tu peux continuer à jouer : chaque changement s’entend tout de suite.</p>
+<figure class="crt-fig"><div class="crt"><img src="../img/reglages-fr.png" width="1032" height="672" alt="La page du filtre" loading="lazy" decoding="async"></div></figure>
+<p><strong>f2 à f5</strong> ouvrent les réglages du son qui joue : ses ondes, son filtre, son volume, son LFO. Ces touches sont sur le pavé numérique. Tu peux continuer à jouer : chaque changement s’entend et se voit tout de suite.</p>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Touche</th><th scope="col">Effet</th></tr></thead>
 <tbody>
 <tr><td data-label="Touche" class="wrapok">↑ ↓</td><td data-label="Effet" class="wrapok">choisir un réglage</td></tr>
 <tr><td data-label="Touche" class="wrapok">← →</td><td data-label="Effet" class="wrapok">changer sa valeur ; plus vite si tu gardes la touche enfoncée</td></tr>
-<tr><td data-label="Touche" class="wrapok">f1 à f7, ou TAB</td><td data-label="Effet" class="wrapok">changer de page (f1 à f5 pour un son à accords)</td></tr>
-<tr><td data-label="Touche" class="wrapok">ESC</td><td data-label="Effet" class="wrapok">fermer l’éditeur</td></tr>
+<tr><td data-label="Touche" class="wrapok">SHIFT + ← →</td><td data-label="Effet" class="wrapok">aller de dix en dix</td></tr>
+<tr><td data-label="Touche" class="wrapok">f1 à f6, ou TAB</td><td data-label="Effet" class="wrapok">changer de page</td></tr>
+<tr><td data-label="Touche" class="wrapok">DEL</td><td data-label="Effet" class="wrapok">revenir au son d’origine</td></tr>
+<tr><td data-label="Touche" class="wrapok">ESC</td><td data-label="Effet" class="wrapok">revenir au jeu</td></tr>
 </tbody></table></div>
+<p>Pour un son à accords, f2 et f3 s’appellent MOTIF et BRUIT.</p>
 <p>Une étoile après le nom rappelle que le son a changé. Il reste ainsi tant que tu n’en choisis pas un autre.</p>
-<p>Chaque réglage est expliqué dans <a href="../fr/reglages.html">les réglages de l’éditeur</a>.</p>
-<h2 id="10-enregistrer-un-son">10. Enregistrer un son</h2>
-<figure class="crt-fig"><div class="crt"><img src="../img/enregistrer-fr.png" width="1032" height="672" alt="La page « Son »" loading="lazy" decoding="async"></div></figure>
+<p>Chaque réglage est expliqué dans <a href="../fr/reglages.html">les réglages d’un son</a>.</p>
+<h2 id="10-enregistrer-un-son"><span id="save"></span>10. Enregistrer un son</h2>
+<figure class="crt-fig"><div class="crt"><img src="../img/enregistrer-fr.png" width="1032" height="672" alt="La page du disque" loading="lazy" decoding="async"></div></figure>
 <ol class="steps">
 <li>Laisse la disquette du synthé dans le lecteur A. Elle ne doit pas être protégée en écriture.</li>
-<li>Dans l’éditeur, va à la dernière page (<strong>f7</strong>, ou <strong>f5</strong> pour un son à accords).</li>
-<li>Pour changer le nom, appuie sur RETURN sur la première ligne, écris, puis RETURN. Dix lettres au plus.</li>
-<li>Choisis une <strong>place</strong>, de 1 à 16. La ligne du dessous montre ce qui s’y trouve déjà, et qui sera remplacé.</li>
-<li>Va sur <strong>Enregistrer</strong> et appuie sur RETURN.</li>
+<li>Appuie sur <strong>f6</strong>. La page DISQ montre les seize places de la banque 8.</li>
+<li>Choisis une place avec ↑ et ↓. Si un son s’y trouve déjà, il sera remplacé.</li>
+<li>Pour changer le nom, appuie sur <strong>COPY</strong>, écris dix lettres au plus, puis appuie sur ENTER.</li>
+<li>Appuie sur <strong>ENTER</strong> (ou RETURN) pour enregistrer.</li>
 </ol>
-<p>Le son se coupe pendant trois à six secondes, le temps d’écrire. Le message « Enregistré ! » confirme. Le son est maintenant dans la banque 8, et il sera là au prochain démarrage.</p>
-<p>Les sons d’origine ne changent jamais. <strong>Rétablir</strong> annule tes réglages.</p>
+<p>Le son se coupe pendant trois à six secondes, le temps d’écrire. Le message « ENREGISTRE ! » confirme. Le son est maintenant dans la banque 8, et il sera là au prochain démarrage.</p>
+<p>Les sons d’origine ne changent jamais. <strong>DEL</strong> annule tes réglages.</p>
 <p>Pour emporter tes sons sur une nouvelle version du synthé, copie le fichier <code>USER.BNK</code> d’une disquette à l’autre.</p>
 <h2 id="11-lécran">11. L’écran</h2>
 <ul>
-<li><strong>Osc A, Osc B :</strong> l’image lue par chaque oscillateur. Elle change quand le son parcourt ses ondes.</li>
-<li><strong>Filtre :</strong> ce qui passe, du grave à gauche à l’aigu à droite. La bosse est la résonance.</li>
-<li><strong>Vol, Env, LFO :</strong> le volume, la deuxième enveloppe et le LFO, l’un sur l’autre.</li>
-<li><strong>Sortie :</strong> l’onde envoyée à la puce.</li>
-<li><strong>Voix 1, 2, 3 :</strong> pour un son à accords, le carré de chaque voix ; leurs volumes sont dans le quatrième cadre.</li>
+<li><strong>En haut :</strong> les six pages, puis le son choisi, la liaison MIDI et la note qui joue.</li>
+<li><strong>ONDE A, ONDE B :</strong> l’image lue par chaque oscillateur. Elle change quand le son parcourt ses ondes.</li>
+<li><strong>FILTRE :</strong> ce qui passe, du grave à gauche à l’aigu à droite. La bosse est la résonance.</li>
+<li><strong>ENVELOPPE :</strong> le volume pendant la vie d’une note. En jaune, ce qui se passe une fois la touche relâchée.</li>
+<li><strong>SORTIE :</strong> l’onde envoyée à la puce.</li>
+<li><strong>VOIX 1, 2, 3 :</strong> pour un son à accords, la note et le carré de chaque voix.</li>
+<li><strong>VOLUME et LFO</strong>, sur les pages f4 et f5 : leur mouvement en direct.</li>
 <li><strong>Piano :</strong> les notes qui jouent.</li>
 </ul>
 <h2 id="12-si-ça-ne-marche-pas">12. Si ça ne marche pas</h2>
@@ -176,13 +181,13 @@
 <thead><tr><th scope="col">Ce que tu vois</th><th scope="col">À vérifier</th></tr></thead>
 <tbody>
 <tr><td data-label="Ce que tu vois" class="wrapok">« Fichier illisible ou abime »</td><td data-label="À vérifier" class="wrapok">Sur un Gotek HxC, choisis l’image à nouveau (<a href="#gotek">partie 3</a>).</td></tr>
-<tr><td data-label="Ce que tu vois" class="wrapok">Le voyant MIDI reste vide</td><td data-label="À vérifier" class="wrapok">Le Pro Micro est-il alimenté ? A-t-il la version 3.0 ? Le fil STROBE est-il bien relié ?</td></tr>
-<tr><td data-label="Ce que tu vois" class="wrapok">Le voyant est plein, mais aucune note</td><td data-label="À vérifier" class="wrapok">Le voyant RX du Pro Micro clignote-t-il quand tu joues ? Sinon, c’est le module MIDI ou son câble.</td></tr>
+<tr><td data-label="Ce que tu vois" class="wrapok">MIDI:NON reste affiché</td><td data-label="À vérifier" class="wrapok">Le Pro Micro est-il alimenté ? A-t-il la version 3.0 ? Le fil STROBE est-il bien relié ?</td></tr>
+<tr><td data-label="Ce que tu vois" class="wrapok">MIDI:OUI, mais aucune note</td><td data-label="À vérifier" class="wrapok">Le voyant RX du Pro Micro clignote-t-il quand tu joues ? Sinon, c’est le module MIDI ou son câble.</td></tr>
 <tr><td data-label="Ce que tu vois" class="wrapok">Un son à accords ne joue qu’une note</td><td data-label="À vérifier" class="wrapok">Le Pro Micro a encore la version 2.0 (<a href="#2-mettre-à-jour-le-pro-micro">partie 2</a>).</td></tr>
-<tr><td data-label="Ce que tu vois" class="wrapok">« Protégé » à l’enregistrement</td><td data-label="À vérifier" class="wrapok">Enlève la protection de la disquette, ou de l’image sur la clé USB.</td></tr>
-<tr><td data-label="Ce que tu vois" class="wrapok">« Pas de disque »</td><td data-label="À vérifier" class="wrapok">Le lecteur A est vide, ou aucune image n’est choisie sur le Gotek.</td></tr>
-<tr><td data-label="Ce que tu vois" class="wrapok">« Sans USER.BNK »</td><td data-label="À vérifier" class="wrapok">Ce n’est pas la disquette du synthé.</td></tr>
-<tr><td data-label="Ce que tu vois" class="wrapok">« Erreur disque »</td><td data-label="À vérifier" class="wrapok">L’écriture a échoué. Essaie encore, ou avec une copie de la disquette.</td></tr>
+<tr><td data-label="Ce que tu vois" class="wrapok">« DISQUE PROTEGE »</td><td data-label="À vérifier" class="wrapok">Enlève la protection de la disquette, ou de l’image sur la clé USB.</td></tr>
+<tr><td data-label="Ce que tu vois" class="wrapok">« PAS DE DISQUE »</td><td data-label="À vérifier" class="wrapok">Le lecteur A est vide, ou aucune image n’est choisie sur le Gotek.</td></tr>
+<tr><td data-label="Ce que tu vois" class="wrapok">« SANS USER.BNK »</td><td data-label="À vérifier" class="wrapok">Ce n’est pas la disquette du synthé.</td></tr>
+<tr><td data-label="Ce que tu vois" class="wrapok">« ERREUR DISQUE »</td><td data-label="À vérifier" class="wrapok">L’écriture a échoué. Essaie encore, ou avec une copie de la disquette.</td></tr>
 <tr><td data-label="Ce que tu vois" class="wrapok">« Il faut un CPC de 128 Ko (6128). »</td><td data-label="À vérifier" class="wrapok">Le programme ne tourne pas sur un 464 ou un 664.</td></tr>
 </tbody></table></div>
 <p>Pour être sûr du fil STROBE : pendant que le synthé tourne, tape <code>c</code> plusieurs fois dans le moniteur série. Le nombre d’impulsions doit augmenter.</p>

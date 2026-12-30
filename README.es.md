@@ -7,9 +7,9 @@
 Se toca con un teclado MIDI, o con las teclas del CPC.
 Trae 112 sonidos listos para tocar, acordes de tres notas y un editor para crear los tuyos.
 
-<img src="docs/img/chargement-es.png" width="50%" alt="La imagen de carga: un mar de ondas bajo una puesta de sol"> <img src="docs/img/jeu-es.png" width="48%" alt="El sintetizador mientras se toca: las dos ondas, el filtro, las envolventes, la salida y un piano">
+<img src="docs/img/chargement-es.png" width="50%" alt="La imagen de carga: un mar de ondas bajo una puesta de sol"> <img src="docs/img/jeu-es.png" width="48%" alt="El sintetizador mientras se toca: los sonidos, las dos ondas, el filtro, la envolvente, la salida y un piano">
 
-🎧 **[Escuchar los 112 sonidos](https://christophecruz.github.io/CPC-Wave/es/#sounds)** · 💾 **[Descargar el disco](https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-es.dsk)** · 📖 **[Leer la guía de uso](docs/guide.es.md)**
+🎧 **[Escuchar los 112 sonidos](https://christophecruz.github.io/CPC-Wave/es/#sounds)** · 💾 **[Descargar el disco](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-es.dsk)** · 📖 **[Leer la guía de uso](docs/guide.es.md)**
 
 🇪🇸 Español · [🇬🇧 English](README.md) · [🇫🇷 Français](README.fr.md)
 
@@ -23,46 +23,46 @@ Trae 112 sonidos listos para tocar, acordes de tres notas y un editor para crear
 | **tocarlo con las teclas del CPC** | un CPC 6128, con un Gotek o su lector de discos |
 | **tocarlo con un teclado MIDI** | lo mismo, más un módulo MIDI 6N138, un Pro Micro de 5 V, dos resistencias de 470 Ω y un conector para el puerto de impresora |
 
-> **Funciona en un CPC 6128 real**, con los bancos, el editor y los acordes ([las pruebas](#pruebas)). **Algunos sonidos todavía chisporrotean:** se está mejorando.
+> **Funciona en un CPC 6128 real** ([las pruebas](#pruebas)). La V6 cambia toda la pantalla: **aún espera su primera prueba en el CPC real.** Algunos sonidos todavía chisporrotean: se está mejorando.
 
 ## 💾 Empezar
 
-1. **Disco.** Copia [`cpc-wave-es.dsk`](https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-es.dsk) en tu Gotek o en un disco real. También existe en [inglés](https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-en.dsk) y en [francés](https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-fr.dsk).
+1. **Disco.** Copia [`cpc-wave-v6-es.dsk`](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-es.dsk) en tu Gotek o en un disco real. También existe en [inglés](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-en.dsk) y en [francés](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-fr.dsk).
 2. **Arranque.** Escribe `RUN"WAVE`. El sintetizador aparece al cabo de unos veinte segundos.
-3. **A tocar.** La fila inferior del teclado toca las notas blancas. `f1` a `f8` eligen un banco, `↑` `↓` un sonido, `RETURN` abre el editor.
+3. **A tocar.** La fila inferior del teclado toca las notas blancas. `↑` `↓` eligen un sonido, `←` `→` un banco. `f2` a `f5` abren sus ajustes, `f6` lo guarda.
 
 **Para tocar con un teclado MIDI**, haz antes esto:
 
 1. **Cableado.** Conecta el módulo y el Pro Micro al puerto de impresora, como se ve [más abajo](#wiring). El CPC ni se abre ni se modifica.
-2. **Firmware.** Abre [`promicro.ino`](promicro/promicro.ino) en el IDE de Arduino, elige la placa «Arduino Leonardo» y súbelo. Los acordes necesitan la versión 3.0.
-3. **Alimentación.** Enciende el Pro Micro y escribe `RUN"WAVE`. El indicador MIDI, arriba a la derecha de la pantalla, se llena.
+2. **Firmware.** Descomprime [`promicro-v3.0.zip`](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/promicro-v3.0.zip), abre `promicro.ino` en el IDE de Arduino, elige la placa «Arduino Leonardo» y súbelo. Los acordes necesitan esta versión 3.0.
+3. **Alimentación.** Enciende el Pro Micro y escribe `RUN"WAVE`. `MIDI:SI` aparece arriba en la pantalla.
 
 En un Gotek con el firmware HxC, [da siempre un nombre nuevo a cada disco nuevo](docs/guide.es.md#gotek): si no, la carga puede fallar.
 
 ## 🎹 Lo que sabe hacer
 
-| ![Un sonido de acordes: tres voces, tres notas](docs/img/accords-es.png) | ![El editor, página del filtro](docs/img/reglages-es.png) | ![La página que guarda un sonido](docs/img/enregistrer-es.png) |
+| ![Un sonido de acordes: tres voces, tres notas](docs/img/accords-es.png) | ![La página del filtro](docs/img/reglages-es.png) | ![La página que guarda un sonido](docs/img/enregistrer-es.png) |
 |---|---|---|
-| **Acordes de tres notas**, con las ondas cuadradas del chip. | **Un editor.** Cada cambio se oye mientras tocas. | **Tus propios sonidos**, guardados en el disco: dieciséis lugares. |
+| **Acordes de tres notas**, con las ondas cuadradas del chip. | **Todos los ajustes en la pantalla.** Cada cambio se oye y se ve mientras tocas. | **Tus propios sonidos**, guardados en el disco: dieciséis lugares. |
 
 - **Sonidos ricos, una nota a la vez:** dos osciladores de tablas de ondas, una saturación, un filtro resonante, dos envolventes y un LFO.
 - **Sigue a tu teclado:** fuerza de pulsación, ruedas de tono y de modulación, pedal, programas 1 a 128.
-- **Responde rápido:** de 11 a 14 ms entre la tecla y el sonido, de 3 a 5 ms en los acordes (valores medianos, en simulación).
+- **Responde rápido:** de 11 a 14 ms entre la tecla y el sonido, de 4 a 6 ms en los acordes (valores medianos, en simulación).
 
 ## 🎵 Los bancos de sonidos
 
-| Tecla | Banco | Para |
+| N.º | Banco | Para |
 |---|---|---|
-| `f1` | Esenciales | empezar: un sonido de cada tipo |
-| `f2` | Bajos | ácido, FM, wobble, subgrave… |
-| `f3` | Solos | tocar una melodía |
-| `f4` | Fondos | notas largas que se mueven |
-| `f5` | Teclados | pianos, órganos, campanas |
-| `f6` | Voces y FX | vocales, viento, sirenas, láseres |
-| `f7` | Acordes | tres notas a la vez |
-| `f8` | Usuario | tus propios sonidos |
+| 1 | Esenciales | empezar: un sonido de cada tipo |
+| 2 | Bajos | ácido, FM, wobble, subgrave… |
+| 3 | Solos | tocar una melodía |
+| 4 | Fondos | notas largas que se mueven |
+| 5 | Teclados | pianos, órganos, campanas |
+| 6 | Voces y FX | vocales, viento, sirenas, láseres |
+| 7 | Acordes | tres notas a la vez |
+| 8 | Usuario | tus propios sonidos |
 
-Dos páginas de referencia: [los 112 sonidos](docs/sounds.es.md), con el efecto de la rueda en cada uno, y [los ajustes del editor](docs/settings.es.md).
+Dos páginas de referencia: [los 112 sonidos](docs/sounds.es.md), con el efecto de la rueda en cada uno, y [los ajustes de un sonido](docs/settings.es.md).
 
 <a id="wiring"></a>
 
@@ -99,6 +99,8 @@ Para saber más (en francés): [el motor de sonido](docs/moteur.md) y [la conexi
 | 1 | [El motor](docs/essai-1/README.md), con seis demos calculadas de antemano | 🟢 el mismo sonido que la simulación (24 de diciembre de 2026) |
 | 2 | El sintetizador con un teclado MIDI, dieciséis sonidos | 🟢 funciona (29 de diciembre de 2026) |
 | 3 | [Los bancos, el editor, los acordes](docs/essai.md) | 🟢 funciona, pero algunos sonidos chisporrotean (30 de diciembre de 2026) |
+| 4 | Los mismos sonidos con menos chisporroteo (V5) | 🟢 chisporrotean menos, pero todavía (30 de diciembre de 2026) |
+| 5 | La nueva pantalla, al estilo de SEQ-16 (V6) | ⏳ por probar |
 
 Las pruebas automáticas comparan el Z80 simulado con un modelo escrito aparte, punto por punto. El disco real también funciona en el emulador Caprice32, con las ROM originales.
 
@@ -115,7 +117,7 @@ python tools/test_moteur.py       # los sonidos ricos, comparados con el modelo
 python tools/test_accords.py      # los acordes
 python tools/test_filtre.py       # el filtro no se desborda nunca
 python tools/test_tranches.py     # un punto cada 64 µs, por todos los caminos
-python tools/test_ecran.py        # la pantalla punto por punto, el editor, las teclas
+python tools/test_ecran.py        # la pantalla punto por punto, los ajustes, las teclas
 python tools/test_disque.py       # el disco, desde RUN"WAVE hasta guardar un sonido
 python tools/test_liaison.py      # el firmware, en un Pro Micro simulado
 python tools/test_ensemble.py     # toda la cadena: bytes MIDI, Pro Micro, disco, CPC

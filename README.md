@@ -7,9 +7,9 @@
 Play it from a MIDI keyboard, or from the CPC's own keys.
 It comes with 112 ready-made sounds, three-note chords and an editor to make your own.
 
-<img src="docs/img/chargement-en.png" width="50%" alt="The loading picture: a sea of waves under a setting sun"> <img src="docs/img/jeu-en.png" width="48%" alt="The synth while playing: both waves, the filter, the envelopes, the output and a piano">
+<img src="docs/img/chargement-en.png" width="50%" alt="The loading picture: a sea of waves under a setting sun"> <img src="docs/img/jeu-en.png" width="48%" alt="The synth while playing: the sounds, both waves, the filter, the envelope, the output and a piano">
 
-🎧 **[Hear the 112 sounds](https://christophecruz.github.io/CPC-Wave/#sounds)** · 💾 **[Download the disk](https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-en.dsk)** · 📖 **[Read the user guide](docs/guide.md)**
+🎧 **[Hear the 112 sounds](https://christophecruz.github.io/CPC-Wave/#sounds)** · 💾 **[Download the disk](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-en.dsk)** · 📖 **[Read the user guide](docs/guide.md)**
 
 🇬🇧 English · [🇫🇷 Français](README.fr.md) · [🇪🇸 Español](README.es.md)
 
@@ -23,46 +23,46 @@ It comes with 112 ready-made sounds, three-note chords and an editor to make you
 | **play it on the CPC's keys** | a CPC 6128, with a Gotek or its own disk drive |
 | **play it from a MIDI keyboard** | the same, plus a 6N138 MIDI module, a 5 V Pro Micro, two 470 Ω resistors and a printer port connector |
 
-> **It works on a real CPC 6128**, sound banks, editor and chords included ([the tests](#tests)). **Some sounds still crackle:** this is being improved.
+> **It works on a real CPC 6128** ([the tests](#tests)). V6 changes the whole screen: **it is still waiting for its first run on the real CPC.** Some sounds still crackle: this is being improved.
 
 ## 💾 Getting started
 
-1. **Disk.** Copy [`cpc-wave-en.dsk`](https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-en.dsk) to your Gotek or to a real disk. It also comes in [French](https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-fr.dsk) and [Spanish](https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-es.dsk).
+1. **Disk.** Copy [`cpc-wave-v6-en.dsk`](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-en.dsk) to your Gotek or to a real disk. It also comes in [French](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-fr.dsk) and [Spanish](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-es.dsk).
 2. **Start.** Type `RUN"WAVE`. The synth appears after about twenty seconds.
-3. **Play.** The bottom row of the keyboard plays the white notes. `f1` to `f8` select a bank, `↑` `↓` a sound, `RETURN` opens the editor.
+3. **Play.** The bottom row of the keyboard plays the white notes. `↑` `↓` select a sound, `←` `→` a bank. `f2` to `f5` open its settings, `f6` saves it.
 
 **To play from a MIDI keyboard**, do this first:
 
 1. **Wiring.** Connect the module and the Pro Micro to the printer port, as shown [below](#wiring). The CPC is neither opened nor modified.
-2. **Firmware.** Open [`promicro.ino`](promicro/promicro.ino) in the Arduino IDE, select the “Arduino Leonardo” board and upload. Chords need version 3.0.
-3. **Power.** Turn on the Pro Micro, then type `RUN"WAVE`. The MIDI light, at the top right of the screen, fills in.
+2. **Firmware.** Unzip [`promicro-v3.0.zip`](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/promicro-v3.0.zip), open `promicro.ino` in the Arduino IDE, select the “Arduino Leonardo” board and upload. Chords need this version 3.0.
+3. **Power.** Turn on the Pro Micro, then type `RUN"WAVE`. `MIDI:ON` shows at the top of the screen.
 
 On a Gotek with the HxC firmware, [always give a new disk image a new name](docs/guide.md#gotek): otherwise loading may fail.
 
 ## 🎹 What it can do
 
-| ![A chord sound: three voices, three notes](docs/img/accords-en.png) | ![The editor, filter page](docs/img/reglages-en.png) | ![The page that saves a sound](docs/img/enregistrer-en.png) |
+| ![A chord sound: three voices, three notes](docs/img/accords-en.png) | ![The filter page](docs/img/reglages-en.png) | ![The page that saves a sound](docs/img/enregistrer-en.png) |
 |---|---|---|
-| **Three-note chords**, with the chip's square waves. | **An editor.** You hear every change while you play. | **Your own sounds**, saved on the disk: sixteen slots. |
+| **Three-note chords**, with the chip's square waves. | **Every setting on the screen.** You hear and see each change while you play. | **Your own sounds**, saved on the disk: sixteen slots. |
 
 - **Rich sounds, one note at a time:** two wavetable oscillators, drive, a resonant filter, two envelopes and an LFO.
 - **It follows your keyboard:** velocity, pitch and modulation wheels, pedal, programs 1 to 128.
-- **It answers quickly:** 11 to 14 ms from key to sound, 3 to 5 ms for chords (median values, in simulation).
+- **It answers quickly:** 11 to 14 ms from key to sound, 4 to 6 ms for chords (median values, in simulation).
 
 ## 🎵 The sound banks
 
-| Key | Bank | For |
+| No. | Bank | For |
 |---|---|---|
-| `f1` | Essentials | a good start: one sound of each kind |
-| `f2` | Basses | acid, FM, wobble, sub… |
-| `f3` | Leads | playing a tune |
-| `f4` | Pads | long notes that keep moving |
-| `f5` | Keys | pianos, organs, bells |
-| `f6` | Voices, FX | vowels, wind, sirens, lasers |
-| `f7` | Chords | three notes at once |
-| `f8` | User | your own sounds |
+| 1 | Essentials | a good start: one sound of each kind |
+| 2 | Basses | acid, FM, wobble, sub… |
+| 3 | Leads | playing a tune |
+| 4 | Pads | long notes that keep moving |
+| 5 | Keys | pianos, organs, bells |
+| 6 | Voices, FX | vowels, wind, sirens, lasers |
+| 7 | Chords | three notes at once |
+| 8 | User | your own sounds |
 
-Two reference pages: [the 112 sounds](docs/sounds.md), with what the wheel does on each one, and [the editor's settings](docs/settings.md).
+Two reference pages: [the 112 sounds](docs/sounds.md), with what the wheel does on each one, and [the settings of a sound](docs/settings.md).
 
 <a id="wiring"></a>
 
@@ -99,6 +99,8 @@ To go further (in French): [the sound engine](docs/moteur.md) and [the link with
 | 1 | [The engine](docs/essai-1/README.md), with six demos computed beforehand | 🟢 same sound as the simulation (24 December 2026) |
 | 2 | The synth with a MIDI keyboard, sixteen sounds | 🟢 it works (29 December 2026) |
 | 3 | [The banks, the editor, the chords](docs/essai.md) | 🟢 it works, but some sounds crackle (30 December 2026) |
+| 4 | The same sounds with less crackle (V5) | 🟢 less crackle, but still some (30 December 2026) |
+| 5 | The new screen, in the style of SEQ-16 (V6) | ⏳ still to be tried |
 
 The automatic tests compare the simulated Z80 with a separate model, point by point. The real disk also runs in the Caprice32 emulator, with the original ROMs.
 
@@ -115,7 +117,7 @@ python tools/test_moteur.py       # the rich sounds, compared with the model
 python tools/test_accords.py      # the chords
 python tools/test_filtre.py       # the filter never overflows
 python tools/test_tranches.py     # one point every 64 µs, on every path
-python tools/test_ecran.py        # the screen pixel by pixel, the editor, the keys
+python tools/test_ecran.py        # the screen pixel by pixel, the settings, the keys
 python tools/test_disque.py       # the disk, from RUN"WAVE to saving a sound
 python tools/test_liaison.py      # the firmware, in a simulated Pro Micro
 python tools/test_ensemble.py     # the whole chain: MIDI bytes, Pro Micro, disk, CPC

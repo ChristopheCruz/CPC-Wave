@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CPC-Wave · Los ajustes del editor</title>
-<meta name="description" content="Todos los ajustes del editor de CPC-Wave, página por página: ondas, movimiento, filtro, envolventes, LFO, niveles y acordes.">
+<title>CPC-Wave · Los ajustes de un sonido</title>
+<meta name="description" content="Todos los ajustes de CPC-Wave, página por página: ondas, filtro, volumen, LFO, y los de los sonidos de acordes.">
 <meta name="theme-color" content="#000080">
 <link rel="canonical" href="https://christophecruz.github.io/CPC-Wave/es/ajustes.html">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://christophecruz.github.io/CPC-Wave/es/ajustes.html">
 <meta property="og:site_name" content="CPC-Wave">
-<meta property="og:title" content="CPC-Wave · Los ajustes del editor">
-<meta property="og:description" content="Todos los ajustes del editor de CPC-Wave, página por página: ondas, movimiento, filtro, envolventes, LFO, niveles y acordes.">
+<meta property="og:title" content="CPC-Wave · Los ajustes de un sonido">
+<meta property="og:description" content="Todos los ajustes de CPC-Wave, página por página: ondas, filtro, volumen, LFO, y los de los sonidos de acordes.">
 <meta property="og:image" content="https://christophecruz.github.io/CPC-Wave/assets/img/og-cpc-wave.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -45,158 +45,159 @@
 
 <section class="hero court" aria-labelledby="top-title">
 <div class="wrap">
-<p class="tag">EL EDITOR DE CPC-WAVE</p>
-<h1 id="top-title">Los ajustes del editor</h1>
-<p class="lead">RETURN abre el editor con el sonido actual. f1 a f7 eligen una página, ↑↓ un ajuste, ←→ cambian su valor. Los nombres son los de la pantalla.</p>
-<nav aria-label="Índice"><ul class="toc"><li><a href="#los-sonidos-ricos-bancos-1-a-6">Los sonidos ricos (bancos 1 a 6)</a></li><li><a href="#los-sonidos-de-acordes-banco-7">Los sonidos de acordes (banco 7)</a></li><li><a href="#la-última-página-sonido">La última página: Sonido</a></li></ul></nav>
+<p class="tag">DE F2 A F6</p>
+<h1 id="top-title">Los ajustes de un sonido</h1>
+<p class="lead">f2 a f6 abren las páginas del sonido actual. Puedes seguir tocando: cada cambio se oye al instante. Los nombres son los de la pantalla.</p>
+<nav aria-label="Índice"><ul class="toc"><li><a href="#los-sonidos-ricos-bancos-1-a-6">Los sonidos ricos (bancos 1 a 6)</a></li><li><a href="#los-sonidos-de-acordes-banco-7">Los sonidos de acordes (banco 7)</a></li><li><a href="#f6-disco">f6. DISCO</a></li></ul></nav>
 </div>
 </section>
 
-<section class="doc" aria-label="Los ajustes del editor">
+<section class="doc" aria-label="Los ajustes de un sonido">
 <div class="wrap">
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Tecla</th><th scope="col">Efecto</th></tr></thead>
+<tbody>
+<tr><td data-label="Tecla" class="wrapok">↑ ↓</td><td data-label="Efecto" class="wrapok">elegir un ajuste</td></tr>
+<tr><td data-label="Tecla" class="wrapok">← →</td><td data-label="Efecto" class="wrapok">cambiar su valor; más rápido si mantienes la tecla, de diez en diez con SHIFT</td></tr>
+<tr><td data-label="Tecla" class="wrapok">DEL</td><td data-label="Efecto" class="wrapok">volver al sonido original</td></tr>
+<tr><td data-label="Tecla" class="wrapok">f1 o ESC</td><td data-label="Efecto" class="wrapok">volver a tocar</td></tr>
+</tbody></table></div>
 <p>El camino del sonido: los dos osciladores se suman y pasan por la saturación, el filtro y el volumen. La segunda envolvente y el LFO no suenan: mueven todo lo demás.</p>
 <h2 id="los-sonidos-ricos-bancos-1-a-6">Los sonidos ricos (bancos 1 a 6)</h2>
-<h3 id="f1-ondas">f1. Ondas</h3>
-<p>Dos osciladores leen cada uno un cuadro de una onda. Una familia es una serie de cuadros: recorrerla cambia el timbre.</p>
+<h3 id="f2-onda">f2. ONDA</h3>
+<p>Dos osciladores leen cada uno un cuadro de una onda. Una familia es una serie de cuadros: recorrerla cambia el timbre. MOVIMIENTO mueve el cuadro leído, durante la nota; dos unidades son un cuadro. En MOVIMIENTO, los ajustes LFO, ENVOLVENTE 2 y RUEDA, sin su signo, no pueden sumar más de 63.</p>
+<figure class="crt-fig"><div class="crt"><img src="../img/ondes-es.png" width="1032" height="672" alt="La página ONDA" loading="lazy" decoding="async"></div></figure>
 <div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Ajuste</th><th scope="col">Lo que hace</th><th scope="col">Valores</th></tr></thead>
+<thead><tr><th scope="col">Título</th><th scope="col">Ajuste</th><th scope="col">Lo que hace</th><th scope="col">Valores</th></tr></thead>
 <tbody>
-<tr><td data-label="Ajuste" class="wrapok">Onda A</td><td data-label="Lo que hace" class="wrapok">la familia de cuadros del oscilador A (ver <a href="#ondes">las ondas</a>)</td><td data-label="Valores" class="wrapok">11 familias</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Cuadr.A</td><td data-label="Lo que hace" class="wrapok">el cuadro inicial, dentro de esa familia</td><td data-label="Valores" class="wrapok">según la familia</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Onda B</td><td data-label="Lo que hace" class="wrapok">la familia del oscilador B</td><td data-label="Valores" class="wrapok">11 familias</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Cuadr.B</td><td data-label="Lo que hace" class="wrapok">su cuadro inicial</td><td data-label="Valores" class="wrapok">según la familia</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">B sigue</td><td data-label="Lo que hace" class="wrapok">el cuadro de B se mueve con el de A</td><td data-label="Valores" class="wrapok">no · sí</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Oct. B</td><td data-label="Lo que hace" class="wrapok">+1: B toca una octava más arriba</td><td data-label="Valores" class="wrapok">0 · +1</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Desaf.</td><td data-label="Lo que hace" class="wrapok">la desafinación entre A y B, en batidos por segundo</td><td data-label="Valores" class="wrapok">0,06 a 6,6 Hz o -</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Fase B</td><td data-label="Lo que hace" class="wrapok">el desfase de B; 32 es media vuelta. Con las ondas «sierr» y «sier-», es el ancho del pulso</td><td data-label="Valores" class="wrapok">0 a 63</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">LFO&gt;Fa.</td><td data-label="Lo que hace" class="wrapok">cuánto mueve el LFO ese desfase</td><td data-label="Valores" class="wrapok">-63 a +63</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Satur.</td><td data-label="Lo que hace" class="wrapok">la saturación, antes del filtro</td><td data-label="Valores" class="wrapok">no · suave · dura · plieg</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>ONDA A</strong></td><td data-label="Ajuste" class="wrapok">FAMILIA</td><td data-label="Lo que hace" class="wrapok">la familia de cuadros del oscilador A (ver <a href="#ondes">las ondas</a>)</td><td data-label="Valores" class="wrapok">11 familias</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">IMAGEN</td><td data-label="Lo que hace" class="wrapok">el cuadro inicial, dentro de esa familia</td><td data-label="Valores" class="wrapok">según la familia</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>ONDA B</strong></td><td data-label="Ajuste" class="wrapok">FAMILIA</td><td data-label="Lo que hace" class="wrapok">la familia del oscilador B</td><td data-label="Valores" class="wrapok">11 familias</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">IMAGEN</td><td data-label="Lo que hace" class="wrapok">su cuadro inicial</td><td data-label="Valores" class="wrapok">según la familia</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">SIGUE A A</td><td data-label="Lo que hace" class="wrapok">el cuadro de B se mueve con el de A</td><td data-label="Valores" class="wrapok">NO · SI</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">OCTAVA</td><td data-label="Lo que hace" class="wrapok">+1: B toca una octava más arriba</td><td data-label="Valores" class="wrapok">0 · +1</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">DESAFINADO</td><td data-label="Lo que hace" class="wrapok">la desafinación entre A y B, en batidos por segundo</td><td data-label="Valores" class="wrapok">0,06 a 6,6 Hz o -</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">FASE</td><td data-label="Lo que hace" class="wrapok">el desfase de B; 32 es media vuelta. Con las ondas SIERRA y SIERRA-, es el ancho del pulso</td><td data-label="Valores" class="wrapok">0 a 63</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">LFO &gt; FASE</td><td data-label="Lo que hace" class="wrapok">cuánto mueve el LFO ese desfase</td><td data-label="Valores" class="wrapok">-63 a +63</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>MOVIMIENTO</strong></td><td data-label="Ajuste" class="wrapok">LFO</td><td data-label="Lo que hace" class="wrapok">el LFO lo mueve</td><td data-label="Valores" class="wrapok">-63 a +63</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">ENVOLVENTE 2</td><td data-label="Lo que hace" class="wrapok">la segunda envolvente lo mueve</td><td data-label="Valores" class="wrapok">-63 a +63</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">RUEDA</td><td data-label="Lo que hace" class="wrapok">la rueda de modulación lo mueve</td><td data-label="Valores" class="wrapok">-63 a +63</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">NOTA</td><td data-label="Lo que hace" class="wrapok">la altura de la nota lo mueve</td><td data-label="Valores" class="wrapok">-32 a +32</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>A + B</strong></td><td data-label="Ajuste" class="wrapok">SATURACION</td><td data-label="Lo que hace" class="wrapok">la saturación, antes del filtro</td><td data-label="Valores" class="wrapok">NO · SUAVE · FUERTE · PLIEGUE</td></tr>
 </tbody></table></div>
-<h3 id="f2-movimiento">f2. Movimiento</h3>
-<p>Lo que mueve el cuadro leído, durante la nota. Dos unidades son un cuadro. Los tres primeros ajustes, sin su signo, no pueden sumar más de 63.</p>
+<h3 id="f3-filt">f3. FILT</h3>
+<p>Un paso de corte es algo más de un semitono. En FILTRO, los ajustes LFO, ENVOLVENTE 2 y RUEDA, sin su signo, no pueden sumar más de 63.</p>
+<figure class="crt-fig"><div class="crt"><img src="../img/reglages-es.png" width="1032" height="672" alt="La página FILT" loading="lazy" decoding="async"></div></figure>
 <div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Ajuste</th><th scope="col">Lo que hace</th><th scope="col">Valores</th></tr></thead>
+<thead><tr><th scope="col">Título</th><th scope="col">Ajuste</th><th scope="col">Lo que hace</th><th scope="col">Valores</th></tr></thead>
 <tbody>
-<tr><td data-label="Ajuste" class="wrapok">LFO</td><td data-label="Lo que hace" class="wrapok">por el LFO</td><td data-label="Valores" class="wrapok">-63 a +63</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Env. 2</td><td data-label="Lo que hace" class="wrapok">por la segunda envolvente</td><td data-label="Valores" class="wrapok">-63 a +63</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Rueda</td><td data-label="Lo que hace" class="wrapok">por la rueda de modulación</td><td data-label="Valores" class="wrapok">-63 a +63</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Nota</td><td data-label="Lo que hace" class="wrapok">por la altura de la nota</td><td data-label="Valores" class="wrapok">-32 a +32</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>FILTRO</strong></td><td data-label="Ajuste" class="wrapok">TIPO</td><td data-label="Lo que hace" class="wrapok">GRAVE: pasa lo que está por debajo del corte; BANDA: solo lo que lo rodea</td><td data-label="Valores" class="wrapok">GRAVE · BANDA</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">CORTE</td><td data-label="Lo que hace" class="wrapok">la frecuencia de corte; 54: el filtro está abierto</td><td data-label="Valores" class="wrapok">0 a 54</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">RESONANCIA</td><td data-label="Lo que hace" class="wrapok">la resonancia: el pico en el punto de corte</td><td data-label="Valores" class="wrapok">0 a 14</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">ENVOLVENTE 2</td><td data-label="Lo que hace" class="wrapok">lo que la segunda envolvente suma al corte</td><td data-label="Valores" class="wrapok">-63 a +63</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">LFO</td><td data-label="Lo que hace" class="wrapok">lo que le suma el LFO</td><td data-label="Valores" class="wrapok">-63 a +63</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">RUEDA</td><td data-label="Lo que hace" class="wrapok">lo que le suma la rueda de modulación</td><td data-label="Valores" class="wrapok">-63 a +63</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">FUERZA</td><td data-label="Lo que hace" class="wrapok">lo que le suma una pulsación fuerte</td><td data-label="Valores" class="wrapok">-40 a +40</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">SEGUIMIENTO</td><td data-label="Lo que hace" class="wrapok">cuánto sigue el corte la altura de la nota; 27: por completo</td><td data-label="Valores" class="wrapok">0 a 27</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>ENVOLVENTE 2</strong></td><td data-label="Ajuste" class="wrapok">ATAQUE</td><td data-label="Lo que hace" class="wrapok">la subida de la segunda envolvente</td><td data-label="Valores" class="wrapok">1,0 ms a 16 s</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">CAIDA</td><td data-label="Lo que hace" class="wrapok">su bajada</td><td data-label="Valores" class="wrapok">1,0 ms a 16 s</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">SOSTEN</td><td data-label="Lo que hace" class="wrapok">su nivel de sostén</td><td data-label="Valores" class="wrapok">0 a 63</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">RELAJACION</td><td data-label="Lo que hace" class="wrapok">su final, al soltar la tecla</td><td data-label="Valores" class="wrapok">1,0 ms a 16 s</td></tr>
 </tbody></table></div>
-<h3 id="f3-filtro">f3. Filtro</h3>
-<p>Un paso de corte es algo más de un semitono. Env. 2, LFO y Rueda, sin su signo, no pueden sumar más de 63.</p>
+<h3 id="f4-vol">f4. VOL</h3>
+<figure class="crt-fig"><div class="crt"><img src="../img/volume-es.png" width="1032" height="672" alt="La página VOL" loading="lazy" decoding="async"></div></figure>
 <div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Ajuste</th><th scope="col">Lo que hace</th><th scope="col">Valores</th></tr></thead>
+<thead><tr><th scope="col">Título</th><th scope="col">Ajuste</th><th scope="col">Lo que hace</th><th scope="col">Valores</th></tr></thead>
 <tbody>
-<tr><td data-label="Ajuste" class="wrapok">Tipo</td><td data-label="Lo que hace" class="wrapok">grave: pasa lo que está por debajo del corte; banda: solo lo que lo rodea</td><td data-label="Valores" class="wrapok">grave · banda</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Corte</td><td data-label="Lo que hace" class="wrapok">la frecuencia de corte; 54: el filtro está abierto</td><td data-label="Valores" class="wrapok">0 a 54</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Reson.</td><td data-label="Lo que hace" class="wrapok">la resonancia: el pico en el punto de corte</td><td data-label="Valores" class="wrapok">0 a 14</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Env. 2</td><td data-label="Lo que hace" class="wrapok">lo que la segunda envolvente suma al corte</td><td data-label="Valores" class="wrapok">-63 a +63</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">LFO</td><td data-label="Lo que hace" class="wrapok">lo que le suma el LFO</td><td data-label="Valores" class="wrapok">-63 a +63</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Rueda</td><td data-label="Lo que hace" class="wrapok">lo que le suma la rueda de modulación</td><td data-label="Valores" class="wrapok">-63 a +63</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Fuerza</td><td data-label="Lo que hace" class="wrapok">lo que le suma una pulsación fuerte</td><td data-label="Valores" class="wrapok">-40 a +40</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Seguim.</td><td data-label="Lo que hace" class="wrapok">cuánto sigue el corte la altura de la nota; 27: por completo</td><td data-label="Valores" class="wrapok">0 a 27</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>ENVOLVENTE</strong></td><td data-label="Ajuste" class="wrapok">ATAQUE</td><td data-label="Lo que hace" class="wrapok">el tiempo para llegar al volumen máximo</td><td data-label="Valores" class="wrapok">1,0 ms a 16 s</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">CAIDA</td><td data-label="Lo que hace" class="wrapok">el tiempo para bajar hasta el sostén</td><td data-label="Valores" class="wrapok">1,0 ms a 16 s</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">SOSTEN</td><td data-label="Lo que hace" class="wrapok">el volumen mientras la tecla está pulsada, en dB; NO: el sonido se apaga solo</td><td data-label="Valores" class="wrapok">0 a -47 dB o NO</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">RELAJACION</td><td data-label="Lo que hace" class="wrapok">el tiempo para apagarse al soltar la tecla</td><td data-label="Valores" class="wrapok">1,0 ms a 16 s</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>NIVEL</strong></td><td data-label="Ajuste" class="wrapok">VOLUMEN</td><td data-label="Lo que hace" class="wrapok">la reducción de volumen, en dB</td><td data-label="Valores" class="wrapok">0 a -30 dB</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">FUERZA</td><td data-label="Lo que hace" class="wrapok">cuánto baja el volumen una pulsación suave</td><td data-label="Valores" class="wrapok">0 a 63</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">GANANCIA</td><td data-label="Lo que hace" class="wrapok">la fuerza de la señal enviada al chip; si es excesiva, recorta los picos</td><td data-label="Valores" class="wrapok">BAJO · MEDIO · ALTO</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>SUBGRAVE</strong></td><td data-label="Ajuste" class="wrapok">VOLUMEN</td><td data-label="Lo que hace" class="wrapok">el volumen del subgrave, una onda cuadrada en otro canal del chip</td><td data-label="Valores" class="wrapok">0 a 15</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">OCTAVA</td><td data-label="Lo que hace" class="wrapok">-1: toca una octava más abajo</td><td data-label="Valores" class="wrapok">0 · -1</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>RUIDO</strong></td><td data-label="Ajuste" class="wrapok">VOLUMEN</td><td data-label="Lo que hace" class="wrapok">el volumen del ruido, en el último canal del chip</td><td data-label="Valores" class="wrapok">0 a 15</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">GRANO</td><td data-label="Lo que hace" class="wrapok">el ruido va del más fino (0) al más grave (31)</td><td data-label="Valores" class="wrapok">0 a 31</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">DURACION</td><td data-label="Lo que hace" class="wrapok">su duración tras el ataque; -: tanto como la nota</td><td data-label="Valores" class="wrapok">1,0 ms a 16 s o -</td></tr>
 </tbody></table></div>
-<h3 id="f4-envolv">f4. Envolv.</h3>
+<h3 id="f5-lfo">f5. LFO</h3>
+<figure class="crt-fig"><div class="crt"><img src="../img/lfo-es.png" width="1032" height="672" alt="La página LFO" loading="lazy" decoding="async"></div></figure>
 <div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Ajuste</th><th scope="col">Lo que hace</th><th scope="col">Valores</th></tr></thead>
+<thead><tr><th scope="col">Título</th><th scope="col">Ajuste</th><th scope="col">Lo que hace</th><th scope="col">Valores</th></tr></thead>
 <tbody>
-<tr><td data-label="Ajuste" class="wrapok">Ataque</td><td data-label="Lo que hace" class="wrapok">el tiempo para llegar al volumen máximo</td><td data-label="Valores" class="wrapok">1,0ms a 16s</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Caída</td><td data-label="Lo que hace" class="wrapok">el tiempo para bajar hasta el sostén</td><td data-label="Valores" class="wrapok">1,0ms a 16s</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Sostén</td><td data-label="Lo que hace" class="wrapok">el volumen mientras la tecla está pulsada, en dB; «no»: el sonido se apaga solo</td><td data-label="Valores" class="wrapok">0 a -47 o no</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Relaj.</td><td data-label="Lo que hace" class="wrapok">el tiempo para apagarse al soltar la tecla</td><td data-label="Valores" class="wrapok">1,0ms a 16s</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Ataque2</td><td data-label="Lo que hace" class="wrapok">la subida de la segunda envolvente</td><td data-label="Valores" class="wrapok">1,0ms a 16s</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Caída 2</td><td data-label="Lo que hace" class="wrapok">su bajada</td><td data-label="Valores" class="wrapok">1,0ms a 16s</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Sosten2</td><td data-label="Lo que hace" class="wrapok">su nivel de sostén</td><td data-label="Valores" class="wrapok">0 a 63</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Relaj.2</td><td data-label="Lo que hace" class="wrapok">su final, al soltar la tecla</td><td data-label="Valores" class="wrapok">1,0ms a 16s</td></tr>
-</tbody></table></div>
-<h3 id="f5-lfo-nota">f5. LFO, nota</h3>
-<div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Ajuste</th><th scope="col">Lo que hace</th><th scope="col">Valores</th></tr></thead>
-<tbody>
-<tr><td data-label="Ajuste" class="wrapok">LFO Hz</td><td data-label="Lo que hace" class="wrapok">la velocidad del LFO, en ciclos por segundo</td><td data-label="Valores" class="wrapok">0,06 a 31 Hz</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Forma</td><td data-label="Lo que hace" class="wrapok">su forma; las tres últimas: baja, salta entre dos valores, salta al azar</td><td data-label="Valores" class="wrapok">seno · trian · sube · baja · cuadr · azar</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Reinic.</td><td data-label="Lo que hace" class="wrapok">«sí»: empieza de nuevo en cada nota</td><td data-label="Valores" class="wrapok">no · sí</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Entrada</td><td data-label="Lo que hace" class="wrapok">el tiempo que tarda en alcanzar toda su fuerza al principio de cada nota</td><td data-label="Valores" class="wrapok">1,0ms a 16s</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Vibrato</td><td data-label="Lo que hace" class="wrapok">la profundidad del vibrato; 63: un semitono</td><td data-label="Valores" class="wrapok">0 a 63</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Vib.rue</td><td data-label="Lo que hace" class="wrapok">el vibrato que añade la rueda de modulación</td><td data-label="Valores" class="wrapok">0 a 63</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Trémolo</td><td data-label="Lo que hace" class="wrapok">la profundidad del trémolo, en pasos de 1,5 dB</td><td data-label="Valores" class="wrapok">0 a 16</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Transp.</td><td data-label="Lo que hace" class="wrapok">la altura, en semitonos</td><td data-label="Valores" class="wrapok">-24 a +24</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Glide</td><td data-label="Lo que hace" class="wrapok">el tiempo por semitono para deslizarse de una nota ligada a otra; «-»: sin deslizamiento</td><td data-label="Valores" class="wrapok">1,0ms a 128ms o -</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Ligado</td><td data-label="Lo que hace" class="wrapok">«sí»: las envolventes no se reinician entre dos notas ligadas</td><td data-label="Valores" class="wrapok">no · sí</td></tr>
-</tbody></table></div>
-<h3 id="f6-niveles">f6. Niveles</h3>
-<div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Ajuste</th><th scope="col">Lo que hace</th><th scope="col">Valores</th></tr></thead>
-<tbody>
-<tr><td data-label="Ajuste" class="wrapok">Volumen</td><td data-label="Lo que hace" class="wrapok">la reducción de volumen, en dB</td><td data-label="Valores" class="wrapok">0 a -30</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Fuerza</td><td data-label="Lo que hace" class="wrapok">cuánto baja el volumen una pulsación suave</td><td data-label="Valores" class="wrapok">0 a 63</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Ganan.</td><td data-label="Lo que hace" class="wrapok">la fuerza de la señal enviada al chip; si es excesiva, recorta los picos</td><td data-label="Valores" class="wrapok">bajo · medio · alto</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Sub</td><td data-label="Lo que hace" class="wrapok">el volumen del subgrave, una onda cuadrada en otro canal del chip</td><td data-label="Valores" class="wrapok">0 a 15</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Sub oct</td><td data-label="Lo que hace" class="wrapok">-1: toca una octava más abajo</td><td data-label="Valores" class="wrapok">0 · -1</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Ruido</td><td data-label="Lo que hace" class="wrapok">el volumen del ruido, en el último canal del chip</td><td data-label="Valores" class="wrapok">0 a 15</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Grano</td><td data-label="Lo que hace" class="wrapok">el ruido va del más fino (0) al más grave (31)</td><td data-label="Valores" class="wrapok">0 a 31</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Duració</td><td data-label="Lo que hace" class="wrapok">su duración tras el ataque; «-»: tanto como la nota</td><td data-label="Valores" class="wrapok">1,0ms a 16s o -</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>LFO</strong></td><td data-label="Ajuste" class="wrapok">VELOCIDAD</td><td data-label="Lo que hace" class="wrapok">la velocidad del LFO, en ciclos por segundo</td><td data-label="Valores" class="wrapok">0,06 a 31 Hz</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">FORMA</td><td data-label="Lo que hace" class="wrapok">su forma; CUADR.: salta entre dos valores, AZAR: salta al azar</td><td data-label="Valores" class="wrapok">SENO · TRIANG. · SUBE · BAJA · CUADR. · AZAR</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">REINICIO</td><td data-label="Lo que hace" class="wrapok">SI: empieza de nuevo en cada nota</td><td data-label="Valores" class="wrapok">NO · SI</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">ENTRADA</td><td data-label="Lo que hace" class="wrapok">el tiempo que tarda en alcanzar toda su fuerza al principio de cada nota</td><td data-label="Valores" class="wrapok">1,0 ms a 16 s</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>VIBRATO</strong></td><td data-label="Ajuste" class="wrapok">PROFUNDIDAD</td><td data-label="Lo que hace" class="wrapok">la profundidad del vibrato; 63: un semitono</td><td data-label="Valores" class="wrapok">0 a 63</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">RUEDA</td><td data-label="Lo que hace" class="wrapok">el vibrato que añade la rueda de modulación</td><td data-label="Valores" class="wrapok">0 a 63</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>TREMOLO</strong></td><td data-label="Ajuste" class="wrapok">PROFUNDIDAD</td><td data-label="Lo que hace" class="wrapok">la profundidad del trémolo, en pasos de 1,5 dB</td><td data-label="Valores" class="wrapok">0 a 16</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>NOTA</strong></td><td data-label="Ajuste" class="wrapok">TRANSPOSICION</td><td data-label="Lo que hace" class="wrapok">la altura, en semitonos</td><td data-label="Valores" class="wrapok">-24 a +24</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">GLIDE</td><td data-label="Lo que hace" class="wrapok">el tiempo por semitono para deslizarse de una nota ligada a otra; -: sin deslizamiento</td><td data-label="Valores" class="wrapok">1,0 a 128 ms o -</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">LIGADO</td><td data-label="Lo que hace" class="wrapok">SI: las envolventes no se reinician entre dos notas ligadas</td><td data-label="Valores" class="wrapok">NO · SI</td></tr>
 </tbody></table></div>
 <h3 id="las-ondas"><span id="ondes"></span>Las ondas</h3>
 <p>Las dos primeras familias van juntas, y las otras nueve también: si pasas de un grupo al otro, cambian los dos osciladores.</p>
-<div class="table-wrap reglages"><table>
+<div class="table-wrap"><table>
 <thead><tr><th scope="col">Familia</th><th scope="col">Cuadros</th><th scope="col">Qué es</th></tr></thead>
 <tbody>
-<tr><td data-label="Familia" class="wrapok">base</td><td data-label="Cuadros" class="wrapok">32</td><td data-label="Qué es" class="wrapok">de la más redonda a la más rica: seno, triángulo, sierra, cuadrada, pulso</td></tr>
+<tr><td data-label="Familia" class="wrapok">BASE</td><td data-label="Cuadros" class="wrapok">32</td><td data-label="Qué es" class="wrapok">de la más redonda a la más rica: seno, triángulo, sierra, cuadrada, pulso</td></tr>
 <tr><td data-label="Familia" class="wrapok">FM</td><td data-label="Cuadros" class="wrapok">32</td><td data-label="Qué es" class="wrapok">modulación de frecuencia, de la más pura a la más metálica</td></tr>
-<tr><td data-label="Familia" class="wrapok">voz</td><td data-label="Cuadros" class="wrapok">32</td><td data-label="Qué es" class="wrapok">vocales: a, e, i, o, u</td></tr>
-<tr><td data-label="Familia" class="wrapok">sierr</td><td data-label="Cuadros" class="wrapok">8</td><td data-label="Qué es" class="wrapok">una sierra cada vez más suave, para las notas agudas</td></tr>
-<tr><td data-label="Familia" class="wrapok">sier-</td><td data-label="Cuadros" class="wrapok">8</td><td data-label="Qué es" class="wrapok">la misma, al revés; con «sierr» en el otro oscilador, forma un pulso</td></tr>
-<tr><td data-label="Familia" class="wrapok">4 cic</td><td data-label="Cuadros" class="wrapok">1</td><td data-label="Qué es" class="wrapok">cuatro ciclos: la base de un acorde mayor, con «acor.» en el otro oscilador</td></tr>
-<tr><td data-label="Familia" class="wrapok">acor.</td><td data-label="Cuadros" class="wrapok">1</td><td data-label="Qué es" class="wrapok">las otras dos notas de ese acorde</td></tr>
-<tr><td data-label="Familia" class="wrapok">2 cic</td><td data-label="Cuadros" class="wrapok">1</td><td data-label="Qué es" class="wrapok">dos ciclos: la base de una quinta, con «3 cic» en el otro oscilador</td></tr>
-<tr><td data-label="Familia" class="wrapok">3 cic</td><td data-label="Cuadros" class="wrapok">1</td><td data-label="Qué es" class="wrapok">la otra nota de esa quinta</td></tr>
-<tr><td data-label="Familia" class="wrapok">órgan</td><td data-label="Cuadros" class="wrapok">4</td><td data-label="Qué es" class="wrapok">un órgano, con cada vez más registros</td></tr>
-<tr><td data-label="Familia" class="wrapok">campa</td><td data-label="Cuadros" class="wrapok">8</td><td data-label="Qué es" class="wrapok">una campana, cada vez más metálica</td></tr>
+<tr><td data-label="Familia" class="wrapok">VOZ</td><td data-label="Cuadros" class="wrapok">32</td><td data-label="Qué es" class="wrapok">vocales: a, e, i, o, u</td></tr>
+<tr><td data-label="Familia" class="wrapok">SIERRA</td><td data-label="Cuadros" class="wrapok">8</td><td data-label="Qué es" class="wrapok">una sierra cada vez más suave, para las notas agudas</td></tr>
+<tr><td data-label="Familia" class="wrapok">SIERRA-</td><td data-label="Cuadros" class="wrapok">8</td><td data-label="Qué es" class="wrapok">la misma, al revés; con SIERRA en el otro oscilador, forma un pulso</td></tr>
+<tr><td data-label="Familia" class="wrapok">4 CIC</td><td data-label="Cuadros" class="wrapok">1</td><td data-label="Qué es" class="wrapok">cuatro ciclos: la base de un acorde mayor, con ACORDE en el otro oscilador</td></tr>
+<tr><td data-label="Familia" class="wrapok">ACORDE</td><td data-label="Cuadros" class="wrapok">1</td><td data-label="Qué es" class="wrapok">las otras dos notas de ese acorde</td></tr>
+<tr><td data-label="Familia" class="wrapok">2 CIC</td><td data-label="Cuadros" class="wrapok">1</td><td data-label="Qué es" class="wrapok">dos ciclos: la base de una quinta, con 3 CIC en el otro oscilador</td></tr>
+<tr><td data-label="Familia" class="wrapok">3 CIC</td><td data-label="Cuadros" class="wrapok">1</td><td data-label="Qué es" class="wrapok">la otra nota de esa quinta</td></tr>
+<tr><td data-label="Familia" class="wrapok">ORGANO</td><td data-label="Cuadros" class="wrapok">4</td><td data-label="Qué es" class="wrapok">un órgano, con cada vez más registros</td></tr>
+<tr><td data-label="Familia" class="wrapok">CAMPANA</td><td data-label="Cuadros" class="wrapok">8</td><td data-label="Qué es" class="wrapok">una campana, cada vez más metálica</td></tr>
 </tbody></table></div>
 <h2 id="los-sonidos-de-acordes-banco-7">Los sonidos de acordes (banco 7)</h2>
 <p>Cada nota es una onda cuadrada en su propio canal del chip: sin tablas de ondas ni filtro.</p>
-<h3 id="f1-voces">f1. Voces</h3>
+<h3 id="f2-arp">f2. ARP</h3>
 <div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Ajuste</th><th scope="col">Lo que hace</th><th scope="col">Valores</th></tr></thead>
+<thead><tr><th scope="col">Título</th><th scope="col">Ajuste</th><th scope="col">Lo que hace</th><th scope="col">Valores</th></tr></thead>
 <tbody>
-<tr><td data-label="Ajuste" class="wrapok">Motivo</td><td data-label="Lo que hace" class="wrapok">cuatro alturas tocadas en bucle (ver <a href="#motifs">los motivos</a>)</td><td data-label="Valores" class="wrapok">no · 8 · 8 8 · 5 8 · menor · mayor · 8 -8 · trino</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Mot. Hz</td><td data-label="Lo que hace" class="wrapok">cuántas veces por segundo pasa el motivo</td><td data-label="Valores" class="wrapok">0,06 a 31 Hz</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Salto</td><td data-label="Lo que hace" class="wrapok">la nota empieza a tantos semitonos de su altura y luego la alcanza</td><td data-label="Valores" class="wrapok">-24 a +24</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Duració</td><td data-label="Lo que hace" class="wrapok">el tiempo que tarda en alcanzarla</td><td data-label="Valores" class="wrapok">1,0ms a 16s</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Desaf.</td><td data-label="Lo que hace" class="wrapok">la separación entre las tres voces, en dieciseisavos de semitono</td><td data-label="Valores" class="wrapok">0 a 15</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Transp.</td><td data-label="Lo que hace" class="wrapok">la altura, en semitonos</td><td data-label="Valores" class="wrapok">-24 a +24</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>ARPEGIO</strong></td><td data-label="Ajuste" class="wrapok">NOTAS</td><td data-label="Lo que hace" class="wrapok">cuatro alturas tocadas en bucle (ver <a href="#motifs">los motivos</a>)</td><td data-label="Valores" class="wrapok">NO · 8 · 8 8 · 5 8 · MENOR · MAYOR · 8 -8 · TRINO</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">VELOCIDAD</td><td data-label="Lo que hace" class="wrapok">cuántas veces por segundo pasa el motivo</td><td data-label="Valores" class="wrapok">0,06 a 31 Hz</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>SALTO</strong></td><td data-label="Ajuste" class="wrapok">INICIO</td><td data-label="Lo que hace" class="wrapok">la nota empieza a tantos semitonos de su altura y luego la alcanza</td><td data-label="Valores" class="wrapok">-24 a +24</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">DURACION</td><td data-label="Lo que hace" class="wrapok">el tiempo que tarda en alcanzarla</td><td data-label="Valores" class="wrapok">1,0 ms a 16 s</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>NOTA</strong></td><td data-label="Ajuste" class="wrapok">DESAFINADO</td><td data-label="Lo que hace" class="wrapok">la separación entre las tres voces, en dieciseisavos de semitono</td><td data-label="Valores" class="wrapok">0 a 15</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">TRANSPOSICION</td><td data-label="Lo que hace" class="wrapok">la altura, en semitonos</td><td data-label="Valores" class="wrapok">-24 a +24</td></tr>
 </tbody></table></div>
-<h3 id="f2-envolv">f2. Envolv.</h3>
+<h3 id="f3-ruido">f3. RUIDO</h3>
 <div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Ajuste</th><th scope="col">Lo que hace</th><th scope="col">Valores</th></tr></thead>
+<thead><tr><th scope="col">Título</th><th scope="col">Ajuste</th><th scope="col">Lo que hace</th><th scope="col">Valores</th></tr></thead>
 <tbody>
-<tr><td data-label="Ajuste" class="wrapok">Ataque</td><td data-label="Lo que hace" class="wrapok">el tiempo para llegar al volumen máximo</td><td data-label="Valores" class="wrapok">1,0ms a 16s</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Caída</td><td data-label="Lo que hace" class="wrapok">el tiempo para bajar hasta el sostén</td><td data-label="Valores" class="wrapok">1,0ms a 16s</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Sostén</td><td data-label="Lo que hace" class="wrapok">el volumen mientras la tecla está pulsada, en dB; «no»: el sonido se apaga solo</td><td data-label="Valores" class="wrapok">0 a -47 o no</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Relaj.</td><td data-label="Lo que hace" class="wrapok">el tiempo para apagarse al soltar la tecla</td><td data-label="Valores" class="wrapok">1,0ms a 16s</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>RUIDO</strong></td><td data-label="Ajuste" class="wrapok">MODO</td><td data-label="Lo que hace" class="wrapok">ruido en el ataque: con la nota, o solo en su lugar</td><td data-label="Valores" class="wrapok">NO · CON · SOLO</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">GRANO</td><td data-label="Lo que hace" class="wrapok">el ruido va del más fino (0) al más grave (31)</td><td data-label="Valores" class="wrapok">0 a 31</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">DURACION</td><td data-label="Lo que hace" class="wrapok">su duración tras el ataque; -: tanto como la nota</td><td data-label="Valores" class="wrapok">1,0 ms a 16 s o -</td></tr>
 </tbody></table></div>
-<h3 id="f3-lfo">f3. LFO</h3>
+<h3 id="f4-vol-1">f4. VOL</h3>
 <div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Ajuste</th><th scope="col">Lo que hace</th><th scope="col">Valores</th></tr></thead>
+<thead><tr><th scope="col">Título</th><th scope="col">Ajuste</th><th scope="col">Lo que hace</th><th scope="col">Valores</th></tr></thead>
 <tbody>
-<tr><td data-label="Ajuste" class="wrapok">LFO Hz</td><td data-label="Lo que hace" class="wrapok">la velocidad del LFO, en ciclos por segundo</td><td data-label="Valores" class="wrapok">0,06 a 31 Hz</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Forma</td><td data-label="Lo que hace" class="wrapok">su forma; las tres últimas: baja, salta entre dos valores, salta al azar</td><td data-label="Valores" class="wrapok">seno · trian · sube · baja · cuadr · azar</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Reinic.</td><td data-label="Lo que hace" class="wrapok">«sí»: empieza de nuevo en cada nota</td><td data-label="Valores" class="wrapok">no · sí</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Entrada</td><td data-label="Lo que hace" class="wrapok">el tiempo que tarda en alcanzar toda su fuerza al principio de cada nota</td><td data-label="Valores" class="wrapok">1,0ms a 16s</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Vibrato</td><td data-label="Lo que hace" class="wrapok">la profundidad del vibrato; 63: un semitono</td><td data-label="Valores" class="wrapok">0 a 63</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Vib.rue</td><td data-label="Lo que hace" class="wrapok">el vibrato que añade la rueda de modulación</td><td data-label="Valores" class="wrapok">0 a 63</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Trémolo</td><td data-label="Lo que hace" class="wrapok">la profundidad del trémolo, en pasos de 1,5 dB</td><td data-label="Valores" class="wrapok">0 a 16</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>ENVOLVENTE</strong></td><td data-label="Ajuste" class="wrapok">ATAQUE</td><td data-label="Lo que hace" class="wrapok">el tiempo para llegar al volumen máximo</td><td data-label="Valores" class="wrapok">1,0 ms a 16 s</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">CAIDA</td><td data-label="Lo que hace" class="wrapok">el tiempo para bajar hasta el sostén</td><td data-label="Valores" class="wrapok">1,0 ms a 16 s</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">SOSTEN</td><td data-label="Lo que hace" class="wrapok">el volumen mientras la tecla está pulsada, en dB; NO: el sonido se apaga solo</td><td data-label="Valores" class="wrapok">0 a -47 dB o NO</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">RELAJACION</td><td data-label="Lo que hace" class="wrapok">el tiempo para apagarse al soltar la tecla</td><td data-label="Valores" class="wrapok">1,0 ms a 16 s</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>NIVEL</strong></td><td data-label="Ajuste" class="wrapok">VOLUMEN</td><td data-label="Lo que hace" class="wrapok">la reducción de volumen, en dB</td><td data-label="Valores" class="wrapok">0 a -30 dB</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">FUERZA</td><td data-label="Lo que hace" class="wrapok">cuánto baja el volumen una pulsación suave</td><td data-label="Valores" class="wrapok">0 a 63</td></tr>
 </tbody></table></div>
-<h3 id="f4-niveles">f4. Niveles</h3>
+<h3 id="f5-lfo-1">f5. LFO</h3>
 <div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Ajuste</th><th scope="col">Lo que hace</th><th scope="col">Valores</th></tr></thead>
+<thead><tr><th scope="col">Título</th><th scope="col">Ajuste</th><th scope="col">Lo que hace</th><th scope="col">Valores</th></tr></thead>
 <tbody>
-<tr><td data-label="Ajuste" class="wrapok">Volumen</td><td data-label="Lo que hace" class="wrapok">la reducción de volumen, en dB</td><td data-label="Valores" class="wrapok">0 a -30</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Fuerza</td><td data-label="Lo que hace" class="wrapok">cuánto baja el volumen una pulsación suave</td><td data-label="Valores" class="wrapok">0 a 63</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Soplo</td><td data-label="Lo que hace" class="wrapok">ruido en el ataque: con la nota, o solo en su lugar</td><td data-label="Valores" class="wrapok">no · con · solo</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Grano</td><td data-label="Lo que hace" class="wrapok">el ruido va del más fino (0) al más grave (31)</td><td data-label="Valores" class="wrapok">0 a 31</td></tr>
-<tr><td data-label="Ajuste" class="wrapok">Duració</td><td data-label="Lo que hace" class="wrapok">su duración tras el ataque; «-»: tanto como la nota</td><td data-label="Valores" class="wrapok">1,0ms a 16s o -</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>LFO</strong></td><td data-label="Ajuste" class="wrapok">VELOCIDAD</td><td data-label="Lo que hace" class="wrapok">la velocidad del LFO, en ciclos por segundo</td><td data-label="Valores" class="wrapok">0,06 a 31 Hz</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">FORMA</td><td data-label="Lo que hace" class="wrapok">su forma; CUADR.: salta entre dos valores, AZAR: salta al azar</td><td data-label="Valores" class="wrapok">SENO · TRIANG. · SUBE · BAJA · CUADR. · AZAR</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">REINICIO</td><td data-label="Lo que hace" class="wrapok">SI: empieza de nuevo en cada nota</td><td data-label="Valores" class="wrapok">NO · SI</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">ENTRADA</td><td data-label="Lo que hace" class="wrapok">el tiempo que tarda en alcanzar toda su fuerza al principio de cada nota</td><td data-label="Valores" class="wrapok">1,0 ms a 16 s</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>VIBRATO</strong></td><td data-label="Ajuste" class="wrapok">PROFUNDIDAD</td><td data-label="Lo que hace" class="wrapok">la profundidad del vibrato; 63: un semitono</td><td data-label="Valores" class="wrapok">0 a 63</td></tr>
+<tr><td data-label="Título" class="wrapok"></td><td data-label="Ajuste" class="wrapok">RUEDA</td><td data-label="Lo que hace" class="wrapok">el vibrato que añade la rueda de modulación</td><td data-label="Valores" class="wrapok">0 a 63</td></tr>
+<tr><td data-label="Título" class="wrapok"><strong>TREMOLO</strong></td><td data-label="Ajuste" class="wrapok">PROFUNDIDAD</td><td data-label="Lo que hace" class="wrapok">la profundidad del trémolo, en pasos de 1,5 dB</td><td data-label="Valores" class="wrapok">0 a 16</td></tr>
 </tbody></table></div>
 <h3 id="los-motivos"><span id="motifs"></span>Los motivos</h3>
 <div class="table-wrap"><table>
@@ -205,21 +206,20 @@
 <tr><td data-label="Motivo" class="wrapok">8</td><td data-label="Partiendo de do" class="wrapok">do, do agudo, do, do agudo</td></tr>
 <tr><td data-label="Motivo" class="wrapok">8 8</td><td data-label="Partiendo de do" class="wrapok">do, do agudo, do muy agudo, do agudo</td></tr>
 <tr><td data-label="Motivo" class="wrapok">5 8</td><td data-label="Partiendo de do" class="wrapok">do, sol, do agudo, sol</td></tr>
-<tr><td data-label="Motivo" class="wrapok">menor</td><td data-label="Partiendo de do" class="wrapok">do, mi b, sol, do agudo</td></tr>
-<tr><td data-label="Motivo" class="wrapok">mayor</td><td data-label="Partiendo de do" class="wrapok">do, mi, sol, do agudo</td></tr>
+<tr><td data-label="Motivo" class="wrapok">MENOR</td><td data-label="Partiendo de do" class="wrapok">do, mi b, sol, do agudo</td></tr>
+<tr><td data-label="Motivo" class="wrapok">MAYOR</td><td data-label="Partiendo de do" class="wrapok">do, mi, sol, do agudo</td></tr>
 <tr><td data-label="Motivo" class="wrapok">8 -8</td><td data-label="Partiendo de do" class="wrapok">do, do agudo, do, do grave</td></tr>
-<tr><td data-label="Motivo" class="wrapok">trino</td><td data-label="Partiendo de do" class="wrapok">do, do #, do, do #</td></tr>
+<tr><td data-label="Motivo" class="wrapok">TRINO</td><td data-label="Partiendo de do" class="wrapok">do, do #, do, do #</td></tr>
 </tbody></table></div>
-<h2 id="la-última-página-sonido">La última página: Sonido</h2>
-<p>f7 para un sonido rico, f5 para uno de acordes.</p>
+<h2 id="f6-disco">f6. DISCO</h2>
+<p>Esta página guarda el sonido en el disco, en uno de los dieciséis lugares del banco 8 (<a href="../es/guia.html#save">guía de uso, parte 10</a>).</p>
 <div class="table-wrap"><table>
-<thead><tr><th scope="col">Línea</th><th scope="col">Lo que hace</th></tr></thead>
+<thead><tr><th scope="col">Tecla</th><th scope="col">Efecto</th></tr></thead>
 <tbody>
-<tr><td data-label="Línea" class="wrapok">(el nombre)</td><td data-label="Lo que hace" class="wrapok">RETURN para escribirlo, RETURN para terminar</td></tr>
-<tr><td data-label="Línea" class="wrapok">Lugar</td><td data-label="Lo que hace" class="wrapok">el lugar en el banco 8, de 1 a 16</td></tr>
-<tr><td data-label="Línea" class="wrapok">→</td><td data-label="Lo que hace" class="wrapok">lo que ya hay ahí, y que será reemplazado</td></tr>
-<tr><td data-label="Línea" class="wrapok">Guardar</td><td data-label="Lo que hace" class="wrapok">RETURN: el sonido se escribe en el disco</td></tr>
-<tr><td data-label="Línea" class="wrapok">Deshacer</td><td data-label="Lo que hace" class="wrapok">RETURN: el sonido vuelve a ser como antes</td></tr>
+<tr><td data-label="Tecla" class="wrapok">↑ ↓</td><td data-label="Efecto" class="wrapok">elegir el lugar; lo que haya ahí será reemplazado</td></tr>
+<tr><td data-label="Tecla" class="wrapok">COPY</td><td data-label="Efecto" class="wrapok">escribir el nombre, diez letras como máximo; ENTER para terminar</td></tr>
+<tr><td data-label="Tecla" class="wrapok">ENTER</td><td data-label="Efecto" class="wrapok">guardar</td></tr>
+<tr><td data-label="Tecla" class="wrapok">DEL</td><td data-label="Efecto" class="wrapok">volver al sonido original</td></tr>
 </tbody></table></div>
 <p class="note"><em>Página escrita por <a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/tools/gen_docs.py">tools/gen_docs.py</a>, a partir del programa.</em></p>
 </div>

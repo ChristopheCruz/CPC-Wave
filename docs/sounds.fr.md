@@ -2,7 +2,7 @@
 
 [English](sounds.md) · **Français** · [Español](sounds.es.md)
 
-Huit banques de seize sons, sur les touches f1 à f8. Les sons des banques 1 à 6 ne jouent qu'une note, mais riche : tables d'ondes et filtre. Ceux de la banque 7 jouent trois notes à la fois. La banque 8 est vide : c'est la place de tes propres sons.
+Huit banques de seize sons : ← et → passent de l'une à l'autre. Les sons des banques 1 à 6 ne jouent qu'une note, mais riche : tables d'ondes et filtre. Ceux de la banque 7 jouent trois notes à la fois. La banque 8 est vide : c'est la place de tes propres sons.
 
 - **Prog. :** le programme à choisir sur le clavier MIDI, de 1 à 128. Certains claviers comptent à partir de 0 : enlève alors 1.
 - **Molette :** ce que fait la molette de modulation.
@@ -113,7 +113,7 @@ Huit banques de seize sons, sur les touches f1 à f8. Les sons des banques 1 à 
 | 15 | Numérique | 79 | ouvre le filtre | repartent |
 | 16 | Xylophone | 80 | change l'onde | repartent |
 
-## 6. Voix et FX
+## 6. Voix FX
 
 | N° | Son | Prog. | Molette | Notes liées |
 |---|---|---|---|---|

@@ -31,7 +31,7 @@ oscillateur B ─┘
 
 ## Ce qui fait vivre une note
 
-Entre deux ondes, le CPC avance d'un pas les deux enveloppes, le LFO, le vibrato, le glissé et les modulations. Un pas dure 9 à 29 ms selon la note ; les vitesses en tiennent compte, pour que tout aille à la même allure sur tout le clavier.
+Entre deux ondes, le CPC avance d'un pas les deux enveloppes, le LFO, le vibrato, le glissé et les modulations. Un pas dure 9 à 29 ms selon la note, un peu plus quand l'écran s'écrit. Le temps passé est compté : tout va à la même allure sur tout le clavier, à 2 % près.
 
 Un son tient en une cinquantaine de réglages : voir [la page qui les explique](settings.fr.md).
 
@@ -55,7 +55,7 @@ exx
 
 Un niveau négatif met à 1 le bit 4 du registre de volume : la puce prend alors le volume de son enveloppe, arrêtée à zéro. Le silence ne coûte donc aucun test.
 
-Il reste 40 NOP pour tout le reste. `tools/tranches.py` découpe le programme : il glisse le noyau entre les instructions et complète chaque chemin, pour que le point parte toujours à l'heure. Les 11 400 lignes de `src/moteur.asm` sont écrites ainsi, par un programme.
+Il reste 40 NOP pour tout le reste. `tools/tranches.py` découpe le programme : il glisse le noyau entre les instructions et complète chaque chemin, pour que le point parte toujours à l'heure. Les 12 300 lignes de `src/moteur.asm` sont écrites ainsi, par un programme.
 
 **Écrire aux autres voies de la puce ou lire le clavier du CPC** dépasse un peu ces 40 NOP. Le point suivant part alors avec 2 µs de retard (14 pour le clavier). Le bruit ajouté est 33 dB sous le son, ou moins.
 
@@ -65,13 +65,13 @@ Une note qui arrive interrompt le calcul en cours. Sa première onde se calcule 
 
 Depuis le silence, en simulation :
 
-| Note (numéro MIDI) | Temps moyen avant le premier point |
-|---|---|
-| 36 | 15,5 ms |
-| 48 | 11,5 ms |
-| 60 | 9,6 ms |
-| 72 | 8,9 ms |
-| 90 | 10,2 ms |
+| Note (numéro MIDI) | Temps moyen avant le premier point | Au pire |
+|---|---|---|
+| 36 | 14,9 ms | 18,4 ms |
+| 48 | 11,2 ms | 14,0 ms |
+| 60 | 9,5 ms | 12,5 ms |
+| 72 | 8,3 ms | 11,4 ms |
+| 90 | 9,9 ms | 12,7 ms |
 
 ## Les accords
 
@@ -81,13 +81,15 @@ Un son à accords n'a ni table d'ondes ni filtre : chacune des trois voies de la
 - **Un passage toutes les 4 à 15 ms :** enveloppes, hauteurs, puis la puce, où seuls les registres qui changent sont écrits.
 - **Le choix d'une voix :** la même note si elle sonne déjà, sinon une voix libre, sinon une voix qui s'éteint, sinon la plus ancienne.
 
-## L'écran, l'éditeur et le clavier du CPC
+## L'écran, les réglages et le clavier du CPC
 
 Leur programme est dans la mémoire normale, derrière la fenêtre des banques : une instruction suffit pour passer de l'une à l'autre.
 
-Après chaque onde, une trentaine de tranches leur reviennent : une colonne des modulations, puis une seule tâche (une touche du piano, trois lettres, une commande ou douze tirets d'une courbe). Cinq lignes du clavier du CPC sont lues au passage.
+**Après chaque onde, l'écran a droit à quelques millisecondes.** Le clavier du CPC est lu, puis une seule tâche avance : du texte, une touche du piano ou un morceau de courbe. Ce qui n'est pas fini attend l'onde suivante, et une note qui arrive passe devant.
 
-L'éditeur change directement les réglages du son qui joue : l'onde suivante est déjà calculée avec eux.
+- **Le texte :** l'écran est découpé en 27 zones. Un changement marque les siennes, et elles se réécrivent une par une, par paquets d'une dizaine de lettres pendant une note. Les lettres sont celles de la ROM du CPC, copiées au démarrage.
+- **Les courbes :** chacune est une surface pleine, dont seules les lignes qui changent sont redessinées. Pendant une note, elles sont relues plusieurs fois par seconde : les ondes, le filtre et la sortie bougent avec le son.
+- **Les réglages** changent directement le son qui joue : l'onde suivante est déjà calculée avec eux.
 
 **Enregistrer** arrête le moteur et parle directement au contrôleur de disquette, car AMSDOS n'est plus en mémoire. `USER.BNK` est déjà sur la disquette : ses trois secteurs sont lus, modifiés, écrits, puis relus et comparés. Le reste de la disquette n'est jamais touché. Le son se coupe pendant trois à six secondes.
 
@@ -109,15 +111,16 @@ L'éditeur change directement les réglages du son qui joue : l'onde suivante es
 | `#B400-#BFFF` | tracé des courbes, pile |
 | `#C000-#FFFF` | l'écran |
 
-Les interruptions sont coupées et les ROM absentes : le moteur a toute la machine. ESC la rend en redémarrant le CPC.
+Les interruptions sont coupées et les ROM absentes : le moteur a toute la machine. QUITTER la rend en redémarrant le CPC.
 
 ## Ce qui est vérifié
 
 - **Contre un modèle en Python** (`tools/modele.py`) : chaque onde calculée par le Z80 simulé est identique, point par point, et aucun point n'est sauté.
 - **Justesse** de toutes les notes de 21 à 108 : 10 centièmes de demi-ton d'écart au pire.
-- **Dans Caprice32, avec les ROM d'origine :** les trois disquettes, jouées au hasard avec des sons riches et des accords, donnent exactement les mêmes écritures dans la puce que le simulateur, à la microseconde près. L'éditeur et l'enregistrement y marchent aussi : le son enregistré est toujours là après un redémarrage.
+- **Dans Caprice32, avec les ROM d'origine :** les trois disquettes, jouées au hasard avec des sons riches et des accords, donnent exactement les mêmes écritures dans la puce que le simulateur, à la microseconde près. L'enregistrement y marche aussi : le son est toujours là après un redémarrage.
+- **L'écran**, comparé point par point à un dessin fait à part, pour chaque page et chaque langue, pendant qu'on joue et qu'on change les réglages.
 - **Les accords** ont leur propre modèle, écrit à part : mêmes registres, au même passage, sur des parties jouées au hasard.
-- **Sur un vrai CPC 6128 :** la première version du moteur, avec des démos calculées d'avance ([essai n° 1](essai-1/README.md)). Puis le synthé joué au clavier MIDI, et enfin les banques, l'éditeur et les accords ([essais n° 2 et 3](essai.md)). Beaucoup de sons riches grésillaient : la V5, qui réduit ce bruit, reste à essayer.
+- **Sur un vrai CPC 6128 :** la première version du moteur, avec des démos calculées d'avance ([essai n° 1](essai-1/README.md)). Puis le synthé joué au clavier MIDI, et enfin les banques, l'éditeur et les accords ([essais n° 2 et 3](essai.md)). Beaucoup de sons riches grésillaient ; ils grésillent moins depuis la V5, mais encore. Le nouvel écran de la V6 reste à essayer.
 
 ## Ses limites
 

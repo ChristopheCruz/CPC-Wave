@@ -174,8 +174,8 @@
 <li><a class="son" href="assets/audio/080.mp3" data-quoi="Program 80 · wheel: changes the wave · tied notes: restart" data-air="Offenbach, Can-can"><b>16</b> Xylophone</a></li>
 </ol>
 </div>
-<div class="banque" id="bank-6" data-nom="Voices, FX">
-<h3>6. Voices, FX</h3>
+<div class="banque" id="bank-6" data-nom="Voices FX">
+<h3>6. Voices FX</h3>
 <ol class="juke-liste">
 <li><a class="son" href="assets/audio/081.mp3" data-quoi="Program 81 · wheel: more vibrato · tied notes: restart" data-air="Danny Boy"><b>1</b> Aah</a></li>
 <li><a class="son" href="assets/audio/082.mp3" data-quoi="Program 82 · wheel: more vibrato · tied notes: restart" data-air="Scarborough Fair"><b>2</b> Ooh</a></li>
@@ -233,14 +233,16 @@
 <div class="wrap">
 <h2 id="screens-h">What it can do</h2>
 <div class="gallery">
-<figure class="crt-fig"><div class="crt"><img src="img/jeu-en.png" width="1032" height="672" alt="The synth while playing: the list of sounds, both waves, the filter, the envelopes, the output and a piano" loading="lazy" decoding="async"></div><figcaption><strong>Rich sounds, one note at a time</strong>The screen shows the waves, the filter and the envelopes while they are computed.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img src="img/jeu-en.png" width="1032" height="672" alt="The synth while playing: the list of sounds on the left; both waves, the filter, the envelope and the output on the right; a piano at the bottom" loading="lazy" decoding="async"></div><figcaption><strong>Rich sounds, one note at a time</strong>The waves, the filter and the output move on screen with the note you play.</figcaption></figure>
 <figure class="crt-fig"><div class="crt"><img src="img/accords-en.png" width="1032" height="672" alt="A chord sound: three voices, three lit piano keys" loading="lazy" decoding="async"></div><figcaption><strong>Three-note chords</strong>With the chip’s square waves, a pattern and a vibrato. No wavetables or filter here.</figcaption></figure>
-<figure class="crt-fig"><div class="crt"><img src="img/reglages-en.png" width="1032" height="672" alt="The editor, filter page" loading="lazy" decoding="async"></div><figcaption><strong>An on-screen editor</strong><kbd>RETURN</kbd> opens it. You hear every change while you play. <a href="settings.html">All the settings</a>.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img src="img/ondes-en.png" width="1032" height="672" alt="The waves page: both oscillators, their curves and their settings" loading="lazy" decoding="async"></div><figcaption><strong>Waves that change shape</strong>Each oscillator slides from one picture of its table to the next, during the note.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img src="img/reglages-en.png" width="1032" height="672" alt="The filter page: its curve and its settings" loading="lazy" decoding="async"></div><figcaption><strong>Every setting on screen</strong><kbd class="fn">f2</kbd> to <kbd class="fn">f6</kbd> open them. You hear and see every change while you play. <a href="settings.html">The full list</a>.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img src="img/lfo-en.png" width="1032" height="672" alt="The LFO page: the second envelope and the shape of the movement" loading="lazy" decoding="async"></div><figcaption><strong>Movement</strong>A second envelope and an LFO move the waves, the filter or the pitch.</figcaption></figure>
 <figure class="crt-fig"><div class="crt"><img src="img/enregistrer-en.png" width="1032" height="672" alt="The page that saves a sound" loading="lazy" decoding="async"></div><figcaption><strong>Your sounds on the disk</strong>Sixteen slots, in a bank of your own.</figcaption></figure>
 </div>
 <ul class="grid">
 <li class="card"><h3>It follows your keyboard</h3><p>Velocity, pitch and modulation wheels, pedal, programs 1 to 128.</p></li>
-<li class="card"><h3>It answers quickly</h3><p>11–14 ms from key to sound, 3–5 ms for chords (median values, in simulation).</p></li>
+<li class="card"><h3>It answers quickly</h3><p>11–14 ms from key to sound, 4–6 ms for chords (median values, in simulation).</p></li>
 <li class="card"><h3>No wiring needed</h3><p>The CPC’s keys play the notes, two octaves at a time.</p></li>
 <li class="card"><h3>Three languages</h3><p>One disk in English, one in French, one in Spanish.</p></li>
 </ul>
@@ -306,18 +308,18 @@
 <h2 id="start-h">Get started</h2>
 <h3>With nothing to wire</h3>
 <ol class="steps">
-<li>Copy <a href="https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-en.dsk">cpc-wave-en.dsk</a> to your Gotek or to a real disk. You need a <strong>CPC 6128</strong>.</li>
+<li>Copy <a href="https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-en.dsk">cpc-wave-v6-en.dsk</a> to your Gotek or to a real disk. You need a <strong>CPC 6128</strong>.</li>
 <li>Type <code>RUN"WAVE</code>. The synth appears after about twenty seconds.</li>
-<li>Play on the bottom row of the keyboard: the white notes, starting from a C. <kbd class="fn">f1</kbd> to <kbd class="fn">f8</kbd> select the bank, <kbd>↑</kbd> <kbd>↓</kbd> the sound.</li>
+<li>Play on the bottom row of the keyboard: the white notes, starting from a C. <kbd>↑</kbd> <kbd>↓</kbd> choose a sound, <kbd>←</kbd> <kbd>→</kbd> a bank.</li>
 </ol>
 <h3>With a MIDI keyboard</h3>
 <ol class="steps">
 <li>Build <a href="#wiring">the wiring</a>: a MIDI module, a Pro Micro and a few wires on the printer port.</li>
-<li>Put version 3.0 of the firmware in the Pro Micro: open <a href="https://github.com/ChristopheCruz/CPC-Wave/raw/main/promicro/promicro.ino">promicro.ino</a> in the Arduino IDE, “Arduino Leonardo” board.</li>
-<li>Power the Pro Micro, then type <code>RUN"WAVE</code>. The MIDI light, at the top right, fills in.</li>
+<li>Put version 3.0 of the firmware in the Pro Micro: unzip <a href="https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/promicro-v3.0.zip">promicro-v3.0.zip</a>, open <code>promicro.ino</code> in the Arduino IDE, “Arduino Leonardo” board, and upload.</li>
+<li>Power the Pro Micro, then type <code>RUN"WAVE</code>. <code>MIDI:ON</code> appears at the top of the screen.</li>
 </ol>
 <div class="callout"><p><strong>On a Gotek with the HxC firmware, always give a new disk image a new name.</strong> Otherwise loading may fail: <a href="guide.html#gotek">here is why</a>.</p></div>
-<div class="actions"><a class="btn" href="guide.html">User guide<small>playing, editor, saving, fixes</small></a></div>
+<div class="actions"><a class="btn" href="guide.html">User guide<small>playing, settings, saving, fixes</small></a></div>
 </div>
 </section>
 
@@ -561,25 +563,27 @@
 <div class="table-wrap fichiers"><table>
 <thead><tr><th scope="col">File</th><th scope="col">What it is for</th></tr></thead>
 <tbody>
-<tr><td data-label="File" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-en.dsk">cpc-wave-en.dsk</a></strong></td><td data-label="What it is for" class="wrapok">The synth disk in English, for a Gotek, a real disk or an emulator. It also comes in <a href="https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-fr.dsk">French</a> and <a href="https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-es.dsk">Spanish</a>.</td></tr>
-<tr><td data-label="File" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-Wave/raw/main/promicro/promicro.ino">promicro.ino</a></strong></td><td data-label="What it is for" class="wrapok">The Pro Micro firmware 3.0, to open in the Arduino IDE. It also works with MIDITEST, the CPC-MIDI program.</td></tr>
-<tr><td data-label="File" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-Wave/raw/main/promicro/promicro-v3.0.hex">promicro-v3.0.hex</a></strong></td><td data-label="What it is for" class="wrapok">The same, already compiled, for arduino-cli.</td></tr>
+<tr><td data-label="File" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-en.dsk">cpc-wave-v6-en.dsk</a></strong></td><td data-label="What it is for" class="wrapok">The synth disk in English, for a Gotek, a real disk or an emulator. It also comes in <a href="https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-fr.dsk">French</a> and <a href="https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-es.dsk">Spanish</a>.</td></tr>
+<tr><td data-label="File" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/promicro-v3.0.zip">promicro-v3.0.zip</a></strong></td><td data-label="What it is for" class="wrapok">The Pro Micro firmware 3.0, to open in the Arduino IDE. It also works with MIDITEST, the CPC-MIDI program.</td></tr>
+<tr><td data-label="File" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/promicro-v3.0.hex">promicro-v3.0.hex</a></strong></td><td data-label="What it is for" class="wrapok">The same, already compiled, for arduino-cli.</td></tr>
 </tbody></table></div>
-<p>These are the latest files in the repository (the disk shows “V5” while loading). There is no numbered release yet.</p>
+<p>This is version V6: its number shows at the top right of the loading picture. <a href="https://github.com/ChristopheCruz/CPC-Wave/releases/tag/v6">What has changed</a>.</p>
 </div>
 </section>
 
 <section id="status" aria-labelledby="status-h">
 <div class="wrap">
 <h2 id="status-h">Where the project stands</h2>
-<p class="vu"><strong>It works on a real CPC 6128</strong>, sound banks, editor and chords included, since 30 December 2026.</p>
-<div class="callout"><p><strong>Some sounds still crackle.</strong> The “V5” disk removes about a third of it, according to the simulation. The next step is being prepared.</p></div>
+<p class="vu"><strong>It works on a real CPC 6128</strong>, with the 112 sounds, saving and chords, since 30 December 2026.</p>
+<div class="callout"><p><strong>The new V6 screen awaits its first test on the real CPC.</strong> Some sounds still crackle: V5 removed part of it, and the next step is being prepared.</p></div>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Date</th><th scope="col">Test on the real CPC</th><th scope="col">Result</th></tr></thead>
 <tbody>
 <tr><td data-label="Date" class="wrapok"><strong>24 Dec. 2026</strong></td><td data-label="Test on the real CPC" class="wrapok">The engine, with six demos computed beforehand</td><td data-label="Result" class="wrapok"><span class="verdict oui">Same sound</span> as the simulation</td></tr>
 <tr><td data-label="Date" class="wrapok"><strong>29 Dec. 2026</strong></td><td data-label="Test on the real CPC" class="wrapok">The synth played from a MIDI keyboard, sixteen sounds</td><td data-label="Result" class="wrapok"><span class="verdict oui">It works</span></td></tr>
 <tr><td data-label="Date" class="wrapok"><strong>30 Dec. 2026</strong></td><td data-label="Test on the real CPC" class="wrapok">The 112 sounds, the editor, the chords</td><td data-label="Result" class="wrapok"><span class="verdict oui">It works</span> but some sounds crackle</td></tr>
+<tr><td data-label="Date" class="wrapok"><strong>30 Dec. 2026</strong></td><td data-label="Test on the real CPC" class="wrapok">The same sounds, with less crackle (V5)</td><td data-label="Result" class="wrapok"><span class="verdict oui">Better</span> but some sounds still crackle</td></tr>
+<tr><td data-label="Date" class="wrapok"><strong>Next</strong></td><td data-label="Test on the real CPC" class="wrapok">The new screen (V6)</td><td data-label="Result" class="wrapok"><span class="verdict moyen">To be tried</span></td></tr>
 </tbody></table></div>
 </div>
 </section>
@@ -618,7 +622,7 @@ python tools/test_ensemble.py</pre>
 <div><h3>Documents</h3>
 <ul>
 <li><a href="guide.html">User guide</a></li>
-<li><a href="settings.html">The editor’s settings</a></li>
+<li><a href="settings.html">The settings of a sound</a></li>
 <li><a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/docs/moteur.md">The sound engine (in French)</a></li>
 <li><a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/docs/liaison.md">The link with the Pro Micro (in French)</a></li>
 <li><a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/docs/essai.md">The tests on the real CPC (in French)</a></li>

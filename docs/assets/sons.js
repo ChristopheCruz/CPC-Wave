@@ -40,7 +40,7 @@
   var choix = banques.map(function (d, i) {
     var b = document.createElement("button"), f = document.createElement("b");
     b.type = "button";
-    f.textContent = "f" + (i + 1);
+    f.textContent = i + 1;
     b.appendChild(f);
     b.appendChild(document.createTextNode(" " + d.dataset.nom));
     b.addEventListener("click", function () { montrer(i); });
