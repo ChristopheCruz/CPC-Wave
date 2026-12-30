@@ -39,7 +39,7 @@ sys.path.insert(0, HERE)
 import gen_audio  # noqa: E402
 import gen_release as R  # noqa: E402
 
-BASE = "https://christophecruz.github.io/CPC-Wave/"          # l'adresse du site
+BASE = "https://cpc-wave.slr-ai.com/"                       # l'adresse du site (et docs/CNAME)
 GH = R.GH
 FICHIER = GH + "/blob/main/"                                 # voir un fichier (les télécharger : R.lien)
 MIDI = {"en": "https://cpc-midi.slr-ai.com/tutorial.html", "fr": "https://cpc-midi.slr-ai.com/fr/tutoriel.html", "es": "https://cpc-midi.slr-ai.com/es/tutorial.html"}

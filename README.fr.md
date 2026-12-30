@@ -9,7 +9,7 @@ Il offre 112 sons prêts à jouer, des accords de trois notes et un éditeur pou
 
 <img src="docs/img/chargement-fr.png" width="50%" alt="L'image de chargement : une mer d'ondes sous un soleil couchant"> <img src="docs/img/jeu-fr.png" width="48%" alt="Le synthé en plein jeu : les sons, les deux ondes, le filtre, l'enveloppe, la sortie et un piano">
 
-🎧 **[Écouter les 112 sons](https://christophecruz.github.io/CPC-Wave/fr/#sounds)** · 💾 **[Télécharger la disquette](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-fr.dsk)** · 📖 **[Lire le mode d'emploi](docs/guide.fr.md)**
+🎧 **[Écouter les 112 sons](https://cpc-wave.slr-ai.com/fr/#sounds)** · 💾 **[Télécharger la disquette](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-fr.dsk)** · 📖 **[Lire le mode d'emploi](docs/guide.fr.md)**
 
 🇫🇷 Français · [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md)
 
@@ -19,7 +19,7 @@ Il offre 112 sons prêts à jouer, des accords de trois notes et un éditeur pou
 
 | Pour… | Il faut |
 |---|---|
-| **l'écouter** | rien : tous les sons jouent sur [le site](https://christophecruz.github.io/CPC-Wave/fr/) |
+| **l'écouter** | rien : tous les sons jouent sur [le site](https://cpc-wave.slr-ai.com/fr/) |
 | **en jouer avec les touches du CPC** | un CPC 6128, avec un Gotek ou son lecteur de disquettes |
 | **en jouer au clavier MIDI** | la même chose, plus un module MIDI 6N138, un Pro Micro 5 V, deux résistances de 470 Ω et une fiche pour la prise imprimante |
 

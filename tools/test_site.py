@@ -150,6 +150,7 @@ def liens():
             elif du_depot(lien):
                 assert os.path.isfile(os.path.join(ROOT, du_depot(lien)[0])), (nom, lien)
         assert S.BASE in t, nom
+    assert S.BASE == "https://%s/" % lire(os.path.join("docs", "CNAME")).strip(), "docs/CNAME n'est pas l'adresse des pages"
     return "%d liens, dont %d vers le dépôt" % (n, depot)
 
 
