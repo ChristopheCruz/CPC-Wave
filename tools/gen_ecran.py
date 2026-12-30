@@ -238,6 +238,7 @@ gr_2:     db 0                  ;   et combien de jaunes viendront ensuite
 gr_debut: dw #B300              ; les courbes de cette vue,
 gr_l:     dw #B300              ;   la prochaine,
 gr_f:     dw 0                  ;   et la fiche de celle-ci
+gr_b:     db 10                 ; les paires de tranches d'un passage,
 gr_mod:   db 0                  ; 1 : cette vue montre une modulation, colonne par colonne,
 gr_k:     db 0                  ;   arrivée là,
 gr_dir:   db 0                  ;   et c'est elle qu'on trace
@@ -286,7 +287,7 @@ qu_puce: db 7,#3F, 8,0, 9,0, 10,0, #FF
 # --- le tracé ------------------------------------------------------------------------------------------------------------
 # BC = la colonne (un octet de l'écran), IYL = les paires de tranches qui restent pour ce passage, à peu près.  SP parcourt les adresses des
 # lignes : aucun noyau appelé.  Une paire par colonne, une de plus si elle change d'une à cinq lignes, une par six lignes au-delà.
-PASSAGE, SILENCE = 7, 54                      # paires par passage : quand une note joue, quand rien ne joue
+PASSAGE, NEUVE, SILENCE = 10, 24, 48          # paires par passage : d'ordinaire, au premier tour d'une vue ; au silence, en plus
 
 _LIGNE = "pop hl : add hl,bc : ld a,(hl) : xor e : ld (hl),a\n"
 COLONNES = """
@@ -348,7 +349,7 @@ _REPREND = """
         .saut m_g_colonnes
 """
 PASSE = """
-        ld a,(muet) : neg : and %(SILENCE)d-%(PASSAGE)d : add a,%(PASSAGE)d : ld iyl,a : ld a,(gr_mod) : or a
+        ld a,(muet) : neg : and %(SILENCE)d : ld hl,gr_b : or (hl) : ld iyl,a : ld a,(gr_mod) : or a
         .saut_si nz m_g_direct
 """ + _REPREND
 SUITE = _REPREND
@@ -356,7 +357,7 @@ SUITE = _REPREND
 SUIVANTE = """
         ld hl,(gr_l) : ld a,(hl) : inc a
         .court z
-          ld hl,(gr_debut)
+          ld a,%(PASSAGE)d : ld (gr_b),a : ld hl,(gr_debut)
         .fin
         ld a,(hl) : inc l : ld (gr_l),hl : ld l,a : ld h,0 : add hl,hl : add hl,hl : add hl,hl : ld de,m_g_fiches : add hl,de : ld (gr_f),hl
         ld a,(hl) : inc hl : ld c,(hl) : add a,a : ld l,a : ld h,0 : ld de,m_g_releveurs : add hl,de : ld a,(hl) : inc hl : ld h,(hl) : ld l,a
@@ -612,7 +613,7 @@ NOUVELLE = """                          ; la liste des courbes de cette vue ; to
         xor a : ld (gr_x),a : ld (gr_m),a : ld (gr_k),a : dec a : ld l,a : ld h,a
 """ + "        ld (%s),hl\n" * 9 % ("aff_a", "aff_b", "aff_f", "aff_e", "aff_e+2", "aff_v", "aff_v+2", "aff_v+4", "aff_m") + """
         ld a,(aff_poly) : ld b,a : add a,a : add a,b : add a,a : ld hl,vue : add a,(hl) : add a,%(DEBUTS)d : ld l,a : ld h,#%(TOUCHES)02X : ld l,(hl)
-        ld (gr_debut),hl : ld (gr_l),hl : ld a,(aff_poly) : add a,a : add a,a : add a,a : ld hl,vue : add a,(hl) : sub 3 : cp 2 : sbc a,a : ld (gr_mod),a
+        ld (gr_debut),hl : ld (gr_l),hl : ld a,(aff_poly) : add a,a : add a,a : add a,a : ld hl,vue : add a,(hl) : sub 3 : cp 2 : sbc a,a : ld (gr_mod),a : ld a,%(NEUVE)d : ld (gr_b),a
         .saut m_echange
 """
 # L'écran vient d'être effacé : les colonnes sont vides (celles de la sortie ont pu rester : ef_tout)
@@ -635,7 +636,7 @@ def valeurs(G):
     """Les nombres des textes ci-dessus (G : gen_moteur)."""
     debut, _, pas_22, pas_32 = place_filtre()
     assert place_filtre()[1] == 127           # (128 - 1 : FILTRE)
-    return dict(A.V, VOIX=A.VOIX, ANCIEN=ANCIEN, VOULU=VOULU, LIGNES_2=T_LIGNES >> 9, PILE=PILE, PASSAGE=PASSAGE, SILENCE=SILENCE, CARTE=CARTE,
+    return dict(A.V, VOIX=A.VOIX, ANCIEN=ANCIEN, VOULU=VOULU, LIGNES_2=T_LIGNES >> 9, PILE=PILE, PASSAGE=PASSAGE, NEUVE=NEUVE, SILENCE=SILENCE, CARTE=CARTE,
                 CARTE_S=CARTE_S, COURBES=COURBES, ONDE=ONDE, LFO0=G.LFO0, X=G.X, ATTAQUE=G.ATTAQUE, DECLIN=G.DECLIN, EXPO=G.EXPO, SQ=G.SQ,
                 AMPLI_L=AMPLI & 255, AMPLI_H=AMPLI >> 8, PLEIN_30=PLEIN_30, IMAGE_BAS=IMAGE_BAS, DESCEND=DESCEND, F_DEBUT=debut, F_PAS_22=pas_22, F_PAS_32=pas_32,
                 DIR_RANG=D.REGLAGE["volume"].rang, DIR_OCTET=D.REGLAGE["volume"].octet, BASE_VOLUME=D.base(D.REGLAGE["volume"]), BASE_LFO=D.base(D.REGLAGE["bas"]),

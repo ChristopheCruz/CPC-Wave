@@ -4533,6 +4533,7 @@ gr_2:     db 0                  ;   et combien de jaunes viendront ensuite
 gr_debut: dw #B300              ; les courbes de cette vue,
 gr_l:     dw #B300              ;   la prochaine,
 gr_f:     dw 0                  ;   et la fiche de celle-ci
+gr_b:     db 10                 ; les paires de tranches d'un passage,
 gr_mod:   db 0                  ; 1 : cette vue montre une modulation, colonne par colonne,
 gr_k:     db 0                  ;   arrivée là,
 gr_dir:   db 0                  ;   et c'est elle qu'on trace
@@ -10998,12 +10999,12 @@ m_gf:
 m_j_suite:
         ld a,(muet)
         neg
-        and 54-7
-        add a,7
+        and 48
+        ld hl,gr_b
+        or (hl)
         ld iyl,a
         ld a,(gr_mod)
         or a
-        jr $+2
         push hl
         pop hl
         rst #08
@@ -11075,16 +11076,18 @@ m_g_suivante:
         ld a,(hl)
         inc a
         jr nz,m_x231
+        ld a,10
+        ld (gr_b),a
         ld hl,(gr_debut)
         jr m_x232
 m_x231:
-        ds 7
+        ds 13
 m_x232:
         ld a,(hl)
         inc l
+        rst #08
         ld (gr_l),hl
         ld l,a
-        rst #08
         ld h,0
         add hl,hl
         add hl,hl
@@ -11093,12 +11096,12 @@ m_x232:
         add hl,de
         ld (gr_f),hl
         ld a,(hl)
+        nop
+        rst #20
         inc hl
         ld c,(hl)
         add a,a
         ld l,a
-        nop
-        rst #20
         ld h,0
         ld de,m_g_releveurs
         add hl,de
@@ -11106,10 +11109,9 @@ m_x232:
         inc hl
         ld h,(hl)
         ld l,a
-        inc hl
-        dec hl
-        ex (sp),hl
-        ex (sp),hl
+        jr $+2
+        push hl
+        pop hl
         rst #08
         ex (sp),hl
         ex (sp),hl
@@ -11787,8 +11789,20 @@ m_c_courbes:
         cp 2
         sbc a,a
         ld (gr_mod),a
+        ld a,24
+        jr $+2
+        rst #20
+        ld (gr_b),a
+        nop
         push hl
         pop hl
+        rst #38
+        rst #08
+        nop
+        nop
+        ex (sp),hl
+        ex (sp),hl
+        rst #38
         jp m_echange
 m_z_listes:
         ld hl,(gr_debut)
