@@ -28,14 +28,13 @@ import courbes as K
 import reglages as R
 
 VOIX = 0x3F00                                 # trois voix de 32 octets
-TRAIT = 0x3F80                                # une voix à dessiner : 24 colonnes
 CHAMPS = """note et phl phh vit max att force age mol moh sal sah brl brh base piano hal hah pel peh vol veut rang ton souffle""".split()
 V = {"v_" + c: i for i, c in enumerate(CHAMPS)}
 PERIODES, MOTIFS, DUREES = 0xAF00, 0xB080, 0xB0A0
 GRAVE = 24                                    # la note la plus grave de la puce, ici ; huit octaves
 SEUIL = 32                                    # entre deux réglages, au moins : 4 ms (en pas de 128 µs)
 FILE = 6                                      # touches prises d'affilée, au plus
-LIGNE = 256 - 37                              # pour la répétition des touches : une ligne dure 12 ms (gen_fenetre.py, REPETE)
+LIGNE = 256 - 37                              # pour lire le clavier comme pendant une onde courte (gen_fenetre.py, CLAVIER)
 
 VARIABLES = """
 ; --- les accords (tools/gen_accords.py) -------------------------------------------------
@@ -46,15 +45,14 @@ ev_dit:   dw #FFFF              ; le dernier message reçu
 po_lu:    db 0                  ; il vient d'en arriver un,
 po_file:  db 0                  ;   et tant d'affilée
 po_ev:    db 0                  ; 1 : une voix a changé de note
-po_t:     db 0                  ; l'heure du dernier réglage
-po_logt:  db 0                  ; le temps passé depuis
+po_t:     db 0                  ; l'heure lue en dernier,
+po_m:     db 0                  ; le temps passé depuis le dernier réglage (en pas de 128 µs),
+po_logt:  db 0                  ;   et le même, à l'échelle des vitesses
 po_h:     db 0                  ; vibrato et molette : en seizièmes de demi-ton
 po_base:  db 0                  ; volume et trémolo
 po_mix:   db 0                  ; registre 7 : voulu,
 po_r7:    db 0                  ;   envoyé
 po_r6:    db 0
-vo_n:     db 0                  ; l'écran : quel morceau de quelle voix,
-vo_m:     db 0                  ;   quelle voix s'ajoute au mélange
 """
 
 
@@ -102,7 +100,7 @@ EVENEMENT = """
 """ + SUIVANTE + """
         .sinon
           ld c,0 : ld hl,0
-          .boucle 3                     ; la meilleure voix : la même note, puis une libre, une qui s'éteint, la plus ancienne
+          .boucle 3                     ; la meilleure voix : la même note, puis une libre, une qui s'éteint, la plus ancienne ; à égalité, la première
             ld a,(ix+%(v_age)d) : cp 63
             .court c
               inc a
@@ -119,9 +117,9 @@ EVENEMENT = """
             .court z
               ld b,255
             .fin
-            ld a,b : cp c
-            .court nc
-              ld c,a : ld a,ixl : ld l,a
+            ld a,c : cp b
+            .court c
+              ld c,b : ld a,ixl : ld l,a
             .fin
 """ + SUIVANTE + """
           ld a,l : ld ixl,a : ld a,h : or a
@@ -154,7 +152,7 @@ ENTRER = """
         ld a,(poly) : or a
         .si z
           ld (e1_et),a : ld (etape),a : ld (porte),a : ld (neuve),a : ld (premiere),a : ld (touche),a : ld (muet),a : ld (po_lu),a : ld (ev_midi+1),a
-          dec a : ld (poly),a : ld (po_r6),a : ld (po_r7),a : ld (po_ev),a : ld a,%(LIGNE)d : ld (m_fe+1),a
+          dec a : ld (poly),a : ld (po_r6),a : ld (po_r7),a : ld (po_ev),a : ld a,%(LIGNE)d : ld (m_fe+1),a : ld a,45 : ld (base),a
           ld a,15 : ld (m_ayr+1),a : ld (m_tor+1),a             ; le noyau écrit dans un registre sans effet
           ld a,#E6 : ld (m_fr1+1),a : ld (m_fr2+1),a            ; un coup de plus par échange : « j'écoute chaque touche »
           ld d,0 : ld c,8
@@ -177,7 +175,22 @@ ENTRER = """
         .fin
 """
 
-EVENEMENTS = """
+# B = l'heure, A = le temps passé depuis po_t, en pas de 128 µs.  L'anneau fait le tour en 16 ms : jamais plus entre deux lectures,
+# d'où une lecture à chaque échange, ajoutée aux précédentes, et une après les réglages
+HEURE = """
+        .place 3
+        exx : ld a,l : exx : ld b,a : ld hl,po_t : sub (hl) : ld c,a : ld a,(m_impair) : cp #7E : ld a,c
+        .court nz                       ; (la dernière note riche était grave : l'anneau tourne deux fois moins vite)
+          srl a
+        .fin
+        ld (hl),b
+"""
+EVENEMENTS = HEURE + """
+        ld hl,po_m : add a,(hl)
+        .court c
+          ld a,255
+        .fin
+        ld (hl),a
         ld a,(ev_tout) : or a
         .si nz
           xor a : ld (ev_tout),a : ld d,65
@@ -206,14 +219,12 @@ HORLOGE = """
         xor a : ld (po_file),a : ld a,(po_ev) : or a
         .si z
           ld a,(muet) : or a
-          .saut_si nz m_ecran           ; tout est éteint
+          .si nz                        ; tout est éteint
+            xor a : ld (po_m),a
+            .saut m_ecran
+          .fin
         .fin
-        .place 3
-        exx : ld a,l : exx : ld b,a : ld hl,po_t : sub (hl) : ld c,a : ld a,(m_impair) : cp #7E : ld a,c
-        .court nz                       ; (la dernière note riche était grave : l'anneau tourne deux fois moins vite)
-          srl a
-        .fin
-        ld c,a : ld a,(po_ev) : or a : ld a,c
+        ld a,(po_m) : ld c,a : ld a,(po_ev) : or a : ld a,c
         .court nz                       ; une touche vient de bouger : tout de suite
           or %(SEUIL)d
         .fin
@@ -221,7 +232,7 @@ HORLOGE = """
         .si c                           ; trop tôt : la liaison en attendant
           .saut m_echange
         .fin
-        ld a,b : ld (po_t),a : ld a,c : srl a : ld b,95
+        srl c : ld a,c : ld b,95
         .min b
         add a,#%(DUREES_L)02X : ld l,a : ld h,#%(DUREES_H)02X : ld a,(hl) : ld (po_logt),a : ld c,a : xor a : ld (po_ev),a
         ld a,(veille) : cp 11           ; (comme pour les sons riches)
@@ -395,7 +406,8 @@ PUCE = """
 """ + SUIVANTE
 
 # Pour l'écran : les trois niveaux (à la place du volume, de l'enveloppe 2 et du LFO), les touches du piano
-MONTRER = """
+MONTRER = HEURE + """
+        ld (po_m),a
         .etiquette m_montre
         ld a,(%(V1)d+%(v_att)d) : ld (e1_att),a : ld b,63
         ld a,(%(V2)d+%(v_att)d)
@@ -449,90 +461,6 @@ SORTIR = """
         .fin
 """
 
-
-# --- l'écran : chaque voix dans un cadre, un carré dont la hauteur suit le volume ; leur mélange dans « Sortie » --------
-CARRE = "ld a,d : add a,e : ld d,a : rla : sbc a,a : and c : add a,%s : ld (hl),a : inc l\n"
-
-# A = deux fois le numéro d'une voix -> E = l'avance de l'onde par colonne (de 1 à 9 cycles par cadre), C = sa demi-hauteur, de 0 à 6
-ONDE_V = """
-        add a,a : add a,a : add a,a : add a,a : add a,%(v_hal)d : ld l,a : ld h,#%(VOIX_H)02X : ld e,(hl) : inc l : ld d,(hl)
-        ld a,l : add a,%(v_veut)d-%(v_hah)d : ld l,a : ld c,(hl)
-        ld h,d : ld l,e : add hl,hl : add hl,hl : add hl,de : add hl,hl : add hl,hl : ld a,h : sub 34
-        .court c
-          xor a
-        .fin
-        ld b,5
-        .max b
-        ld e,a : ld a,c : inc a : ld b,a : add a,a : add a,b : srl a : srl a : srl a : ld c,a : ld d,0
-"""
-
-UNE_ONDE = """
-        ld hl,vo_n : ld a,(hl) : inc a : cp 6
-        .court nc
-          xor a
-        .fin
-        ld (hl),a : bit 0,a
-        .si z                           ; première moitié : on calcule les 24 colonnes
-          and 6
-          .appel m_onde_v
-          ld a,22 : sub c : ld b,a : sla c : ld hl,#%(TRAIT)04X
-          .boucle 6
-""" + CARRE % "b" * 4 + """
-            ld a,l : cp #%(TRAIT_F)02X
-          .jusqua z
-        .fin
-        ld a,(vo_n) : ld b,a : and 6 : add a,a : add a,vo_cadres&255 : ld l,a : ld h,vo_cadres>>8
-        ld e,(hl) : inc l : ld d,(hl) : inc l : ld a,(hl) : inc l : ld h,(hl) : ld l,a
-        ld a,b : rrca : sbc a,a : and 12 : ld c,a : ld b,0 : add hl,bc : add hl,bc : ex de,hl : add hl,bc
-        add a,#%(TRAIT_D)02X : ld b,h : ld c,l : ex de,hl : ld e,a : ld d,#%(VOIX_H)02X : ld ix,#%(T_DIV)02X01
-"""
-
-MELANGE = """
-        ld hl,vo_m : ld a,(hl) : inc a : cp 3
-        .court nc
-          xor a
-        .fin
-        ld (hl),a : or a
-        .si z                           ; la première voix : on repart de zéro
-          ld hl,#%(PHOTO)04X : ld a,#E0
-          .boucle 6
-""" + "            ld (hl),a : inc l\n" * 8 + """
-            bit 6,l
-          .jusqua nz
-        .fin
-        ld a,(vo_m) : add a,a
-        .appel m_onde_v
-        ld a,c : ld b,5
-        .min b
-        ld c,a : ld hl,#%(PHOTO)04X
-        .boucle 12
-""" + CARRE % "(hl)" * 4 + """
-          ld a,l : cp #%(PHOTO_F)02X
-        .jusqua z
-        .saut m_echange
-"""
-ORDRE = ["m_j_voix"] * 6 + ["m_j_melange"] * 3 + ["m_j_s%d" % k for k in range(4)]
-
-
-def dessins(c, E, q):
-    """Pose les deux tâches ci-dessus dans la partie des courbes (c : gen_moteur.Moteur, E : gen_ecran) ; q : leur phase d'entrée."""
-    photo = E.PHOTO & 255
-    v = dict(V, VOIX_H=VOIX >> 8, TRAIT=TRAIT, TRAIT_D=TRAIT & 255, TRAIT_F=(TRAIT & 255) + 24, T_DIV=E.T_DIV, PHOTO=E.PHOTO, PHOTO_F=photo + 48)
-    assert photo & 0x7F == 0x10 and photo + 48 & 64 and not photo + 47 & 64
-    c.l = c.courbes
-    c.serrer(True)
-    c.sous("m_onde_v", 36, ONDE_V % v)
-    c.entree("m_j_voix", q)
-    c.controle(UNE_ONDE % v)
-    c.serrer(False)                           # (la pile va servir à parcourir les tirets)
-    c.controle("ld sp,hl\n.saut m_trace")
-    c.serrer(True)
-    c.entree("m_j_melange", q)
-    c.controle(MELANGE % v)
-    c.serrer(False)
-    cadres = [x for b, o in ((E.BASE_A, E.OLD_A), (E.BASE_B, E.OLD_B), (E.BASE_F, E.OLD_F)) for x in (b, o)]
-    c.l += ["        if ($ & #FF) > 216", "        ds 256-($ & #FF)", "        endif",
-            "vo_cadres: dw " + ",".join("#%04X" % x for x in cadres), "vo_taches: dw " + ",".join(ORDRE), "vo_fin:"]
 
 
 def valeurs(G):

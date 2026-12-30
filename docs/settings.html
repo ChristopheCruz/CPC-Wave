@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CPC-Wave · The editor’s settings</title>
-<meta name="description" content="Every setting of the CPC-Wave editor, page by page: waves, motion, filter, envelopes, LFO, levels and chords.">
+<title>CPC-Wave · The settings of a sound</title>
+<meta name="description" content="Every CPC-Wave setting, page by page: waves, filter, volume, LFO, and those of the chord sounds.">
 <meta name="theme-color" content="#000080">
 <link rel="canonical" href="https://christophecruz.github.io/CPC-Wave/settings.html">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://christophecruz.github.io/CPC-Wave/settings.html">
 <meta property="og:site_name" content="CPC-Wave">
-<meta property="og:title" content="CPC-Wave · The editor’s settings">
-<meta property="og:description" content="Every setting of the CPC-Wave editor, page by page: waves, motion, filter, envelopes, LFO, levels and chords.">
+<meta property="og:title" content="CPC-Wave · The settings of a sound">
+<meta property="og:description" content="Every CPC-Wave setting, page by page: waves, filter, volume, LFO, and those of the chord sounds.">
 <meta property="og:image" content="https://christophecruz.github.io/CPC-Wave/assets/img/og-cpc-wave.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -45,158 +45,159 @@
 
 <section class="hero court" aria-labelledby="top-title">
 <div class="wrap">
-<p class="tag">THE CPC-WAVE EDITOR</p>
-<h1 id="top-title">The editor’s settings</h1>
-<p class="lead">RETURN opens the editor on the current sound. f1 to f7 select a page, ↑↓ a setting, ←→ change its value. The names are those on the screen.</p>
-<nav aria-label="Contents"><ul class="toc"><li><a href="#the-rich-sounds-banks-1-to-6">The rich sounds (banks 1 to 6)</a></li><li><a href="#the-chord-sounds-bank-7">The chord sounds (bank 7)</a></li><li><a href="#the-last-page-sound">The last page: Sound</a></li></ul></nav>
+<p class="tag">FROM F2 TO F6</p>
+<h1 id="top-title">The settings of a sound</h1>
+<p class="lead">f2 to f6 open the pages of the current sound. You can keep playing: every change is heard at once. The names are those on the screen.</p>
+<nav aria-label="Contents"><ul class="toc"><li><a href="#the-rich-sounds-banks-1-to-6">The rich sounds (banks 1 to 6)</a></li><li><a href="#the-chord-sounds-bank-7">The chord sounds (bank 7)</a></li><li><a href="#f6-disk">f6. DISK</a></li></ul></nav>
 </div>
 </section>
 
-<section class="doc" aria-label="The editor’s settings">
+<section class="doc" aria-label="The settings of a sound">
 <div class="wrap">
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Key</th><th scope="col">Effect</th></tr></thead>
+<tbody>
+<tr><td data-label="Key" class="wrapok">↑ ↓</td><td data-label="Effect" class="wrapok">select a setting</td></tr>
+<tr><td data-label="Key" class="wrapok">← →</td><td data-label="Effect" class="wrapok">change its value; faster if you hold the key down, in steps of ten with SHIFT</td></tr>
+<tr><td data-label="Key" class="wrapok">DEL</td><td data-label="Effect" class="wrapok">go back to the original sound</td></tr>
+<tr><td data-label="Key" class="wrapok">f1 or ESC</td><td data-label="Effect" class="wrapok">go back to playing</td></tr>
+</tbody></table></div>
 <p>The path of the sound: the two oscillators are added, then go through the drive, the filter and the volume. The second envelope and the LFO make no sound: they move everything else.</p>
 <h2 id="the-rich-sounds-banks-1-to-6">The rich sounds (banks 1 to 6)</h2>
-<h3 id="f1-waves">f1. Waves</h3>
-<p>Two oscillators each read one frame of a wave. A family is a series of frames: moving through it changes the tone.</p>
+<h3 id="f2-wave">f2. WAVE</h3>
+<p>Two oscillators each read one frame of a wave. A family is a series of frames: moving through it changes the tone. MOTION moves the frame being read, during the note; two units make one frame. In MOTION, the LFO, ENVELOPE 2 and WHEEL settings, ignoring their signs, cannot exceed 63 together.</p>
+<figure class="crt-fig"><div class="crt"><img src="img/ondes-en.png" width="1032" height="672" alt="The WAVE page" loading="lazy" decoding="async"></div></figure>
 <div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Values</th></tr></thead>
+<thead><tr><th scope="col">Heading</th><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Values</th></tr></thead>
 <tbody>
-<tr><td data-label="Setting" class="wrapok">Wave A</td><td data-label="What it does" class="wrapok">the family of frames of oscillator A (see <a href="#ondes">the waves</a>)</td><td data-label="Values" class="wrapok">11 families</td></tr>
-<tr><td data-label="Setting" class="wrapok">Frame A</td><td data-label="What it does" class="wrapok">the starting frame, within that family</td><td data-label="Values" class="wrapok">depends on the family</td></tr>
-<tr><td data-label="Setting" class="wrapok">Wave B</td><td data-label="What it does" class="wrapok">the family of oscillator B</td><td data-label="Values" class="wrapok">11 families</td></tr>
-<tr><td data-label="Setting" class="wrapok">Frame B</td><td data-label="What it does" class="wrapok">its starting frame</td><td data-label="Values" class="wrapok">depends on the family</td></tr>
-<tr><td data-label="Setting" class="wrapok">B link</td><td data-label="What it does" class="wrapok">B’s frame moves along with A’s</td><td data-label="Values" class="wrapok">off · on</td></tr>
-<tr><td data-label="Setting" class="wrapok">Oct. B</td><td data-label="What it does" class="wrapok">+1: B plays one octave higher</td><td data-label="Values" class="wrapok">0 · +1</td></tr>
-<tr><td data-label="Setting" class="wrapok">Detune</td><td data-label="What it does" class="wrapok">the detune between A and B, in beats per second</td><td data-label="Values" class="wrapok">0.06 to 6.6 Hz or -</td></tr>
-<tr><td data-label="Setting" class="wrapok">Phase B</td><td data-label="What it does" class="wrapok">the offset of B; 32 is half a turn. With the “saw” and “saw-” waves, it is the pulse width</td><td data-label="Values" class="wrapok">0 to 63</td></tr>
-<tr><td data-label="Setting" class="wrapok">LFO&gt;Ph.</td><td data-label="What it does" class="wrapok">how much the LFO moves that offset</td><td data-label="Values" class="wrapok">-63 to +63</td></tr>
-<tr><td data-label="Setting" class="wrapok">Drive</td><td data-label="What it does" class="wrapok">the drive, before the filter</td><td data-label="Values" class="wrapok">off · soft · hard · fold</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>WAVE A</strong></td><td data-label="Setting" class="wrapok">FAMILY</td><td data-label="What it does" class="wrapok">the family of frames of oscillator A (see <a href="#ondes">the waves</a>)</td><td data-label="Values" class="wrapok">11 families</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">FRAME</td><td data-label="What it does" class="wrapok">the starting frame, within that family</td><td data-label="Values" class="wrapok">depends on the family</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>WAVE B</strong></td><td data-label="Setting" class="wrapok">FAMILY</td><td data-label="What it does" class="wrapok">the family of oscillator B</td><td data-label="Values" class="wrapok">11 families</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">FRAME</td><td data-label="What it does" class="wrapok">its starting frame</td><td data-label="Values" class="wrapok">depends on the family</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">FOLLOW A</td><td data-label="What it does" class="wrapok">B’s frame moves along with A’s</td><td data-label="Values" class="wrapok">OFF · ON</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">OCTAVE</td><td data-label="What it does" class="wrapok">+1: B plays one octave higher</td><td data-label="Values" class="wrapok">0 · +1</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">DETUNE</td><td data-label="What it does" class="wrapok">the detune between A and B, in beats per second</td><td data-label="Values" class="wrapok">0.06 to 6.6 Hz or -</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">PHASE</td><td data-label="What it does" class="wrapok">the offset of B; 32 is half a turn. With the SAW and SAW - waves, it is the pulse width</td><td data-label="Values" class="wrapok">0 to 63</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">LFO &gt; PHASE</td><td data-label="What it does" class="wrapok">how much the LFO moves that offset</td><td data-label="Values" class="wrapok">-63 to +63</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>MOTION</strong></td><td data-label="Setting" class="wrapok">LFO</td><td data-label="What it does" class="wrapok">the LFO moves it</td><td data-label="Values" class="wrapok">-63 to +63</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">ENVELOPE 2</td><td data-label="What it does" class="wrapok">the second envelope moves it</td><td data-label="Values" class="wrapok">-63 to +63</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">WHEEL</td><td data-label="What it does" class="wrapok">the modulation wheel moves it</td><td data-label="Values" class="wrapok">-63 to +63</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">NOTE</td><td data-label="What it does" class="wrapok">the pitch of the note moves it</td><td data-label="Values" class="wrapok">-32 to +32</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>A + B</strong></td><td data-label="Setting" class="wrapok">DRIVE</td><td data-label="What it does" class="wrapok">the drive, before the filter</td><td data-label="Values" class="wrapok">OFF · SOFT · HARD · FOLD</td></tr>
 </tbody></table></div>
-<h3 id="f2-motion">f2. Motion</h3>
-<p>What moves the frame being read, during the note. Two units make one frame. The first three settings, ignoring their signs, cannot exceed 63 together.</p>
+<h3 id="f3-filter">f3. FILTER</h3>
+<p>One step of cutoff is a little more than a semitone. In FILTER, the LFO, ENVELOPE 2 and WHEEL settings, ignoring their signs, cannot exceed 63 together.</p>
+<figure class="crt-fig"><div class="crt"><img src="img/reglages-en.png" width="1032" height="672" alt="The FILTER page" loading="lazy" decoding="async"></div></figure>
 <div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Values</th></tr></thead>
+<thead><tr><th scope="col">Heading</th><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Values</th></tr></thead>
 <tbody>
-<tr><td data-label="Setting" class="wrapok">LFO</td><td data-label="What it does" class="wrapok">by the LFO</td><td data-label="Values" class="wrapok">-63 to +63</td></tr>
-<tr><td data-label="Setting" class="wrapok">Env. 2</td><td data-label="What it does" class="wrapok">by the second envelope</td><td data-label="Values" class="wrapok">-63 to +63</td></tr>
-<tr><td data-label="Setting" class="wrapok">Wheel</td><td data-label="What it does" class="wrapok">by the modulation wheel</td><td data-label="Values" class="wrapok">-63 to +63</td></tr>
-<tr><td data-label="Setting" class="wrapok">Note</td><td data-label="What it does" class="wrapok">by the pitch of the note</td><td data-label="Values" class="wrapok">-32 to +32</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>FILTER</strong></td><td data-label="Setting" class="wrapok">TYPE</td><td data-label="What it does" class="wrapok">LOW: what lies below the cutoff goes through; BAND: only what surrounds it</td><td data-label="Values" class="wrapok">LOW · BAND</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">CUTOFF</td><td data-label="What it does" class="wrapok">the cutoff frequency; 54: the filter is open</td><td data-label="Values" class="wrapok">0 to 54</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">RESONANCE</td><td data-label="What it does" class="wrapok">the resonance: the bump at the cutoff</td><td data-label="Values" class="wrapok">0 to 14</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">ENVELOPE 2</td><td data-label="What it does" class="wrapok">what the second envelope adds to the cutoff</td><td data-label="Values" class="wrapok">-63 to +63</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">LFO</td><td data-label="What it does" class="wrapok">what the LFO adds to it</td><td data-label="Values" class="wrapok">-63 to +63</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">WHEEL</td><td data-label="What it does" class="wrapok">what the modulation wheel adds to it</td><td data-label="Values" class="wrapok">-63 to +63</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">VELOCITY</td><td data-label="What it does" class="wrapok">what a hard key press adds to it</td><td data-label="Values" class="wrapok">-40 to +40</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">TRACKING</td><td data-label="What it does" class="wrapok">how much the cutoff follows the pitch of the note; 27: fully</td><td data-label="Values" class="wrapok">0 to 27</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>ENVELOPE 2</strong></td><td data-label="Setting" class="wrapok">ATTACK</td><td data-label="What it does" class="wrapok">the rise of the second envelope</td><td data-label="Values" class="wrapok">1.0 ms to 16 s</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">DECAY</td><td data-label="What it does" class="wrapok">its fall</td><td data-label="Values" class="wrapok">1.0 ms to 16 s</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">SUSTAIN</td><td data-label="What it does" class="wrapok">its sustain level</td><td data-label="Values" class="wrapok">0 to 63</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">RELEASE</td><td data-label="What it does" class="wrapok">its end, once the key is released</td><td data-label="Values" class="wrapok">1.0 ms to 16 s</td></tr>
 </tbody></table></div>
-<h3 id="f3-filter">f3. Filter</h3>
-<p>One step of cutoff is a little more than a semitone. Env. 2, LFO and Wheel, ignoring their signs, cannot exceed 63 together.</p>
+<h3 id="f4-vol">f4. VOL</h3>
+<figure class="crt-fig"><div class="crt"><img src="img/volume-en.png" width="1032" height="672" alt="The VOL page" loading="lazy" decoding="async"></div></figure>
 <div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Values</th></tr></thead>
+<thead><tr><th scope="col">Heading</th><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Values</th></tr></thead>
 <tbody>
-<tr><td data-label="Setting" class="wrapok">Type</td><td data-label="What it does" class="wrapok">low: what lies below the cutoff goes through; band: only what surrounds it</td><td data-label="Values" class="wrapok">low · band</td></tr>
-<tr><td data-label="Setting" class="wrapok">Cutoff</td><td data-label="What it does" class="wrapok">the cutoff frequency; 54: the filter is open</td><td data-label="Values" class="wrapok">0 to 54</td></tr>
-<tr><td data-label="Setting" class="wrapok">Reson.</td><td data-label="What it does" class="wrapok">the resonance: the bump at the cutoff</td><td data-label="Values" class="wrapok">0 to 14</td></tr>
-<tr><td data-label="Setting" class="wrapok">Env. 2</td><td data-label="What it does" class="wrapok">what the second envelope adds to the cutoff</td><td data-label="Values" class="wrapok">-63 to +63</td></tr>
-<tr><td data-label="Setting" class="wrapok">LFO</td><td data-label="What it does" class="wrapok">what the LFO adds to it</td><td data-label="Values" class="wrapok">-63 to +63</td></tr>
-<tr><td data-label="Setting" class="wrapok">Wheel</td><td data-label="What it does" class="wrapok">what the modulation wheel adds to it</td><td data-label="Values" class="wrapok">-63 to +63</td></tr>
-<tr><td data-label="Setting" class="wrapok">Veloc.</td><td data-label="What it does" class="wrapok">what a hard key press adds to it</td><td data-label="Values" class="wrapok">-40 to +40</td></tr>
-<tr><td data-label="Setting" class="wrapok">Track</td><td data-label="What it does" class="wrapok">how much the cutoff follows the pitch of the note; 27: fully</td><td data-label="Values" class="wrapok">0 to 27</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>ENVELOPE</strong></td><td data-label="Setting" class="wrapok">ATTACK</td><td data-label="What it does" class="wrapok">the time to reach full volume</td><td data-label="Values" class="wrapok">1.0 ms to 16 s</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">DECAY</td><td data-label="What it does" class="wrapok">the time to fall to the sustain level</td><td data-label="Values" class="wrapok">1.0 ms to 16 s</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">SUSTAIN</td><td data-label="What it does" class="wrapok">the volume while the key is held, in dB; OFF: the sound dies away by itself</td><td data-label="Values" class="wrapok">0 to -47 dB or OFF</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">RELEASE</td><td data-label="What it does" class="wrapok">the time to fade once the key is released</td><td data-label="Values" class="wrapok">1.0 ms to 16 s</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>LEVEL</strong></td><td data-label="Setting" class="wrapok">VOLUME</td><td data-label="What it does" class="wrapok">the volume reduction, in dB</td><td data-label="Values" class="wrapok">0 to -30 dB</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">VELOCITY</td><td data-label="What it does" class="wrapok">how much a soft key press lowers the volume</td><td data-label="Values" class="wrapok">0 to 63</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">GAIN</td><td data-label="What it does" class="wrapok">the strength of the signal sent to the chip; too strong, and the peaks are clipped</td><td data-label="Values" class="wrapok">LOW · MEDIUM · HIGH</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>SUB BASS</strong></td><td data-label="Setting" class="wrapok">VOLUME</td><td data-label="What it does" class="wrapok">the volume of the sub, a square wave on another channel of the chip</td><td data-label="Values" class="wrapok">0 to 15</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">OCTAVE</td><td data-label="What it does" class="wrapok">-1: it plays one octave lower</td><td data-label="Values" class="wrapok">0 · -1</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>NOISE</strong></td><td data-label="Setting" class="wrapok">VOLUME</td><td data-label="What it does" class="wrapok">the volume of the noise, on the last channel of the chip</td><td data-label="Values" class="wrapok">0 to 15</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">GRAIN</td><td data-label="What it does" class="wrapok">the noise goes from the finest (0) to the deepest (31)</td><td data-label="Values" class="wrapok">0 to 31</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">LENGTH</td><td data-label="What it does" class="wrapok">its length after the attack; -: as long as the note</td><td data-label="Values" class="wrapok">1.0 ms to 16 s or -</td></tr>
 </tbody></table></div>
-<h3 id="f4-envelopes">f4. Envelopes</h3>
+<h3 id="f5-lfo">f5. LFO</h3>
+<figure class="crt-fig"><div class="crt"><img src="img/lfo-en.png" width="1032" height="672" alt="The LFO page" loading="lazy" decoding="async"></div></figure>
 <div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Values</th></tr></thead>
+<thead><tr><th scope="col">Heading</th><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Values</th></tr></thead>
 <tbody>
-<tr><td data-label="Setting" class="wrapok">Attack</td><td data-label="What it does" class="wrapok">the time to reach full volume</td><td data-label="Values" class="wrapok">1.0ms to 16s</td></tr>
-<tr><td data-label="Setting" class="wrapok">Decay</td><td data-label="What it does" class="wrapok">the time to fall to the sustain level</td><td data-label="Values" class="wrapok">1.0ms to 16s</td></tr>
-<tr><td data-label="Setting" class="wrapok">Sustain</td><td data-label="What it does" class="wrapok">the volume while the key is held, in dB; “off”: the sound dies away by itself</td><td data-label="Values" class="wrapok">0 to -47 or off</td></tr>
-<tr><td data-label="Setting" class="wrapok">Release</td><td data-label="What it does" class="wrapok">the time to fade once the key is released</td><td data-label="Values" class="wrapok">1.0ms to 16s</td></tr>
-<tr><td data-label="Setting" class="wrapok">Attack2</td><td data-label="What it does" class="wrapok">the rise of the second envelope</td><td data-label="Values" class="wrapok">1.0ms to 16s</td></tr>
-<tr><td data-label="Setting" class="wrapok">Decay 2</td><td data-label="What it does" class="wrapok">its fall</td><td data-label="Values" class="wrapok">1.0ms to 16s</td></tr>
-<tr><td data-label="Setting" class="wrapok">Sust. 2</td><td data-label="What it does" class="wrapok">its sustain level</td><td data-label="Values" class="wrapok">0 to 63</td></tr>
-<tr><td data-label="Setting" class="wrapok">Releas2</td><td data-label="What it does" class="wrapok">its end, once the key is released</td><td data-label="Values" class="wrapok">1.0ms to 16s</td></tr>
-</tbody></table></div>
-<h3 id="f5-lfo-note">f5. LFO, note</h3>
-<div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Values</th></tr></thead>
-<tbody>
-<tr><td data-label="Setting" class="wrapok">LFO Hz</td><td data-label="What it does" class="wrapok">the speed of the LFO, in cycles per second</td><td data-label="Values" class="wrapok">0.06 to 31 Hz</td></tr>
-<tr><td data-label="Setting" class="wrapok">Shape</td><td data-label="What it does" class="wrapok">its shape; the last three: it falls, it jumps between two values, it jumps at random</td><td data-label="Values" class="wrapok">sine · tri · up · down · squar · rand</td></tr>
-<tr><td data-label="Setting" class="wrapok">Retrig</td><td data-label="What it does" class="wrapok">“on”: it starts again on every note</td><td data-label="Values" class="wrapok">off · on</td></tr>
-<tr><td data-label="Setting" class="wrapok">Fade in</td><td data-label="What it does" class="wrapok">the time it takes to reach full strength at the start of each note</td><td data-label="Values" class="wrapok">1.0ms to 16s</td></tr>
-<tr><td data-label="Setting" class="wrapok">Vibrato</td><td data-label="What it does" class="wrapok">the depth of the vibrato; 63: one semitone</td><td data-label="Values" class="wrapok">0 to 63</td></tr>
-<tr><td data-label="Setting" class="wrapok">Vib.whl</td><td data-label="What it does" class="wrapok">the vibrato added by the modulation wheel</td><td data-label="Values" class="wrapok">0 to 63</td></tr>
-<tr><td data-label="Setting" class="wrapok">Tremolo</td><td data-label="What it does" class="wrapok">the depth of the tremolo, in steps of 1.5 dB</td><td data-label="Values" class="wrapok">0 to 16</td></tr>
-<tr><td data-label="Setting" class="wrapok">Transp.</td><td data-label="What it does" class="wrapok">the pitch, in semitones</td><td data-label="Values" class="wrapok">-24 to +24</td></tr>
-<tr><td data-label="Setting" class="wrapok">Glide</td><td data-label="What it does" class="wrapok">the time per semitone to glide from one tied note to the next; “-”: no glide</td><td data-label="Values" class="wrapok">1.0ms to 128ms or -</td></tr>
-<tr><td data-label="Setting" class="wrapok">Legato</td><td data-label="What it does" class="wrapok">“on”: the envelopes do not restart between two tied notes</td><td data-label="Values" class="wrapok">off · on</td></tr>
-</tbody></table></div>
-<h3 id="f6-levels">f6. Levels</h3>
-<div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Values</th></tr></thead>
-<tbody>
-<tr><td data-label="Setting" class="wrapok">Volume</td><td data-label="What it does" class="wrapok">the volume reduction, in dB</td><td data-label="Values" class="wrapok">0 to -30</td></tr>
-<tr><td data-label="Setting" class="wrapok">Veloc.</td><td data-label="What it does" class="wrapok">how much a soft key press lowers the volume</td><td data-label="Values" class="wrapok">0 to 63</td></tr>
-<tr><td data-label="Setting" class="wrapok">Gain</td><td data-label="What it does" class="wrapok">the strength of the signal sent to the chip; too strong, and the peaks are clipped</td><td data-label="Values" class="wrapok">low · mid · high</td></tr>
-<tr><td data-label="Setting" class="wrapok">Sub</td><td data-label="What it does" class="wrapok">the volume of the sub, a square wave on another channel of the chip</td><td data-label="Values" class="wrapok">0 to 15</td></tr>
-<tr><td data-label="Setting" class="wrapok">Sub oct</td><td data-label="What it does" class="wrapok">-1: it plays one octave lower</td><td data-label="Values" class="wrapok">0 · -1</td></tr>
-<tr><td data-label="Setting" class="wrapok">Noise</td><td data-label="What it does" class="wrapok">the volume of the noise, on the last channel of the chip</td><td data-label="Values" class="wrapok">0 to 15</td></tr>
-<tr><td data-label="Setting" class="wrapok">Grain</td><td data-label="What it does" class="wrapok">the noise goes from the finest (0) to the deepest (31)</td><td data-label="Values" class="wrapok">0 to 31</td></tr>
-<tr><td data-label="Setting" class="wrapok">Length</td><td data-label="What it does" class="wrapok">its length after the attack; “-”: as long as the note</td><td data-label="Values" class="wrapok">1.0ms to 16s or -</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>LFO</strong></td><td data-label="Setting" class="wrapok">SPEED</td><td data-label="What it does" class="wrapok">the speed of the LFO, in cycles per second</td><td data-label="Values" class="wrapok">0.06 to 31 Hz</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">SHAPE</td><td data-label="What it does" class="wrapok">its shape; SQUARE: it jumps between two values, RANDOM: it jumps at random</td><td data-label="Values" class="wrapok">SINE · TRIANG. · UP · DOWN · SQUARE · RANDOM</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">RETRIGGER</td><td data-label="What it does" class="wrapok">ON: it starts again on every note</td><td data-label="Values" class="wrapok">OFF · ON</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">FADE IN</td><td data-label="What it does" class="wrapok">the time it takes to reach full strength at the start of each note</td><td data-label="Values" class="wrapok">1.0 ms to 16 s</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>VIBRATO</strong></td><td data-label="Setting" class="wrapok">DEPTH</td><td data-label="What it does" class="wrapok">the depth of the vibrato; 63: one semitone</td><td data-label="Values" class="wrapok">0 to 63</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">WHEEL</td><td data-label="What it does" class="wrapok">the vibrato added by the modulation wheel</td><td data-label="Values" class="wrapok">0 to 63</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>TREMOLO</strong></td><td data-label="Setting" class="wrapok">DEPTH</td><td data-label="What it does" class="wrapok">the depth of the tremolo, in steps of 1.5 dB</td><td data-label="Values" class="wrapok">0 to 16</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>NOTE</strong></td><td data-label="Setting" class="wrapok">TRANSPOSE</td><td data-label="What it does" class="wrapok">the pitch, in semitones</td><td data-label="Values" class="wrapok">-24 to +24</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">GLIDE</td><td data-label="What it does" class="wrapok">the time per semitone to glide from one tied note to the next; -: no glide</td><td data-label="Values" class="wrapok">1.0 to 128 ms or -</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">LEGATO</td><td data-label="What it does" class="wrapok">ON: the envelopes do not restart between two tied notes</td><td data-label="Values" class="wrapok">OFF · ON</td></tr>
 </tbody></table></div>
 <h3 id="the-waves"><span id="ondes"></span>The waves</h3>
 <p>The first two families go together, and so do the other nine: moving from one group to the other changes both oscillators.</p>
-<div class="table-wrap reglages"><table>
+<div class="table-wrap"><table>
 <thead><tr><th scope="col">Family</th><th scope="col">Frames</th><th scope="col">What it is</th></tr></thead>
 <tbody>
-<tr><td data-label="Family" class="wrapok">basic</td><td data-label="Frames" class="wrapok">32</td><td data-label="What it is" class="wrapok">from the roundest to the richest: sine, triangle, saw, square, pulse</td></tr>
+<tr><td data-label="Family" class="wrapok">BASIC</td><td data-label="Frames" class="wrapok">32</td><td data-label="What it is" class="wrapok">from the roundest to the richest: sine, triangle, saw, square, pulse</td></tr>
 <tr><td data-label="Family" class="wrapok">FM</td><td data-label="Frames" class="wrapok">32</td><td data-label="What it is" class="wrapok">frequency modulation, from the purest to the most metallic</td></tr>
-<tr><td data-label="Family" class="wrapok">voice</td><td data-label="Frames" class="wrapok">32</td><td data-label="What it is" class="wrapok">vowels: ah, ay, ee, oh, oo</td></tr>
-<tr><td data-label="Family" class="wrapok">saw</td><td data-label="Frames" class="wrapok">8</td><td data-label="What it is" class="wrapok">a saw that gets softer and softer, for high notes</td></tr>
-<tr><td data-label="Family" class="wrapok">saw-</td><td data-label="Frames" class="wrapok">8</td><td data-label="What it is" class="wrapok">the same, upside down; with “saw” on the other oscillator, it makes a pulse</td></tr>
-<tr><td data-label="Family" class="wrapok">4 cyc</td><td data-label="Frames" class="wrapok">1</td><td data-label="What it is" class="wrapok">four cycles: the root of a major chord, with “chord” on the other oscillator</td></tr>
-<tr><td data-label="Family" class="wrapok">chord</td><td data-label="Frames" class="wrapok">1</td><td data-label="What it is" class="wrapok">the two other notes of that chord</td></tr>
-<tr><td data-label="Family" class="wrapok">2 cyc</td><td data-label="Frames" class="wrapok">1</td><td data-label="What it is" class="wrapok">two cycles: the root of a fifth, with “3 cyc” on the other oscillator</td></tr>
-<tr><td data-label="Family" class="wrapok">3 cyc</td><td data-label="Frames" class="wrapok">1</td><td data-label="What it is" class="wrapok">the other note of that fifth</td></tr>
-<tr><td data-label="Family" class="wrapok">organ</td><td data-label="Frames" class="wrapok">4</td><td data-label="What it is" class="wrapok">an organ, with more and more drawbars</td></tr>
-<tr><td data-label="Family" class="wrapok">bell</td><td data-label="Frames" class="wrapok">8</td><td data-label="What it is" class="wrapok">a bell, more and more metallic</td></tr>
+<tr><td data-label="Family" class="wrapok">VOICE</td><td data-label="Frames" class="wrapok">32</td><td data-label="What it is" class="wrapok">vowels: ah, ay, ee, oh, oo</td></tr>
+<tr><td data-label="Family" class="wrapok">SAW</td><td data-label="Frames" class="wrapok">8</td><td data-label="What it is" class="wrapok">a saw that gets softer and softer, for high notes</td></tr>
+<tr><td data-label="Family" class="wrapok">SAW -</td><td data-label="Frames" class="wrapok">8</td><td data-label="What it is" class="wrapok">the same, upside down; with SAW on the other oscillator, it makes a pulse</td></tr>
+<tr><td data-label="Family" class="wrapok">4 CYC</td><td data-label="Frames" class="wrapok">1</td><td data-label="What it is" class="wrapok">four cycles: the root of a major chord, with CHORD on the other oscillator</td></tr>
+<tr><td data-label="Family" class="wrapok">CHORD</td><td data-label="Frames" class="wrapok">1</td><td data-label="What it is" class="wrapok">the two other notes of that chord</td></tr>
+<tr><td data-label="Family" class="wrapok">2 CYC</td><td data-label="Frames" class="wrapok">1</td><td data-label="What it is" class="wrapok">two cycles: the root of a fifth, with 3 CYC on the other oscillator</td></tr>
+<tr><td data-label="Family" class="wrapok">3 CYC</td><td data-label="Frames" class="wrapok">1</td><td data-label="What it is" class="wrapok">the other note of that fifth</td></tr>
+<tr><td data-label="Family" class="wrapok">ORGAN</td><td data-label="Frames" class="wrapok">4</td><td data-label="What it is" class="wrapok">an organ, with more and more drawbars</td></tr>
+<tr><td data-label="Family" class="wrapok">BELL</td><td data-label="Frames" class="wrapok">8</td><td data-label="What it is" class="wrapok">a bell, more and more metallic</td></tr>
 </tbody></table></div>
 <h2 id="the-chord-sounds-bank-7">The chord sounds (bank 7)</h2>
 <p>Each note is a square wave on its own channel of the chip: no wavetables and no filter.</p>
-<h3 id="f1-voices">f1. Voices</h3>
+<h3 id="f2-arp">f2. ARP</h3>
 <div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Values</th></tr></thead>
+<thead><tr><th scope="col">Heading</th><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Values</th></tr></thead>
 <tbody>
-<tr><td data-label="Setting" class="wrapok">Pattern</td><td data-label="What it does" class="wrapok">four pitches played in a loop (see <a href="#motifs">the patterns</a>)</td><td data-label="Values" class="wrapok">off · 8 · 8 8 · 5 8 · minor · major · 8 -8 · trill</td></tr>
-<tr><td data-label="Setting" class="wrapok">Pat. Hz</td><td data-label="What it does" class="wrapok">how many times the pattern plays per second</td><td data-label="Values" class="wrapok">0.06 to 31 Hz</td></tr>
-<tr><td data-label="Setting" class="wrapok">Jump</td><td data-label="What it does" class="wrapok">the note starts this many semitones away from its pitch, then joins it</td><td data-label="Values" class="wrapok">-24 to +24</td></tr>
-<tr><td data-label="Setting" class="wrapok">Length</td><td data-label="What it does" class="wrapok">the time it takes to get there</td><td data-label="Values" class="wrapok">1.0ms to 16s</td></tr>
-<tr><td data-label="Setting" class="wrapok">Detune</td><td data-label="What it does" class="wrapok">the spread between the three voices, in sixteenths of a semitone</td><td data-label="Values" class="wrapok">0 to 15</td></tr>
-<tr><td data-label="Setting" class="wrapok">Transp.</td><td data-label="What it does" class="wrapok">the pitch, in semitones</td><td data-label="Values" class="wrapok">-24 to +24</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>ARPEGGIO</strong></td><td data-label="Setting" class="wrapok">NOTES</td><td data-label="What it does" class="wrapok">four pitches played in a loop (see <a href="#motifs">the patterns</a>)</td><td data-label="Values" class="wrapok">OFF · 8 · 8 8 · 5 8 · MINOR · MAJOR · 8 -8 · TRILL</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">SPEED</td><td data-label="What it does" class="wrapok">how many times the pattern plays per second</td><td data-label="Values" class="wrapok">0.06 to 31 Hz</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>JUMP</strong></td><td data-label="Setting" class="wrapok">START</td><td data-label="What it does" class="wrapok">the note starts this many semitones away from its pitch, then joins it</td><td data-label="Values" class="wrapok">-24 to +24</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">LENGTH</td><td data-label="What it does" class="wrapok">the time it takes to get there</td><td data-label="Values" class="wrapok">1.0 ms to 16 s</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>NOTE</strong></td><td data-label="Setting" class="wrapok">DETUNE</td><td data-label="What it does" class="wrapok">the spread between the three voices, in sixteenths of a semitone</td><td data-label="Values" class="wrapok">0 to 15</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">TRANSPOSE</td><td data-label="What it does" class="wrapok">the pitch, in semitones</td><td data-label="Values" class="wrapok">-24 to +24</td></tr>
 </tbody></table></div>
-<h3 id="f2-envelope">f2. Envelope</h3>
+<h3 id="f3-noise">f3. NOISE</h3>
 <div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Values</th></tr></thead>
+<thead><tr><th scope="col">Heading</th><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Values</th></tr></thead>
 <tbody>
-<tr><td data-label="Setting" class="wrapok">Attack</td><td data-label="What it does" class="wrapok">the time to reach full volume</td><td data-label="Values" class="wrapok">1.0ms to 16s</td></tr>
-<tr><td data-label="Setting" class="wrapok">Decay</td><td data-label="What it does" class="wrapok">the time to fall to the sustain level</td><td data-label="Values" class="wrapok">1.0ms to 16s</td></tr>
-<tr><td data-label="Setting" class="wrapok">Sustain</td><td data-label="What it does" class="wrapok">the volume while the key is held, in dB; “off”: the sound dies away by itself</td><td data-label="Values" class="wrapok">0 to -47 or off</td></tr>
-<tr><td data-label="Setting" class="wrapok">Release</td><td data-label="What it does" class="wrapok">the time to fade once the key is released</td><td data-label="Values" class="wrapok">1.0ms to 16s</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>NOISE</strong></td><td data-label="Setting" class="wrapok">MODE</td><td data-label="What it does" class="wrapok">noise on the attack: with the note, or alone in its place</td><td data-label="Values" class="wrapok">OFF · WITH · ONLY</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">GRAIN</td><td data-label="What it does" class="wrapok">the noise goes from the finest (0) to the deepest (31)</td><td data-label="Values" class="wrapok">0 to 31</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">LENGTH</td><td data-label="What it does" class="wrapok">its length after the attack; -: as long as the note</td><td data-label="Values" class="wrapok">1.0 ms to 16 s or -</td></tr>
 </tbody></table></div>
-<h3 id="f3-lfo">f3. LFO</h3>
+<h3 id="f4-vol-1">f4. VOL</h3>
 <div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Values</th></tr></thead>
+<thead><tr><th scope="col">Heading</th><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Values</th></tr></thead>
 <tbody>
-<tr><td data-label="Setting" class="wrapok">LFO Hz</td><td data-label="What it does" class="wrapok">the speed of the LFO, in cycles per second</td><td data-label="Values" class="wrapok">0.06 to 31 Hz</td></tr>
-<tr><td data-label="Setting" class="wrapok">Shape</td><td data-label="What it does" class="wrapok">its shape; the last three: it falls, it jumps between two values, it jumps at random</td><td data-label="Values" class="wrapok">sine · tri · up · down · squar · rand</td></tr>
-<tr><td data-label="Setting" class="wrapok">Retrig</td><td data-label="What it does" class="wrapok">“on”: it starts again on every note</td><td data-label="Values" class="wrapok">off · on</td></tr>
-<tr><td data-label="Setting" class="wrapok">Fade in</td><td data-label="What it does" class="wrapok">the time it takes to reach full strength at the start of each note</td><td data-label="Values" class="wrapok">1.0ms to 16s</td></tr>
-<tr><td data-label="Setting" class="wrapok">Vibrato</td><td data-label="What it does" class="wrapok">the depth of the vibrato; 63: one semitone</td><td data-label="Values" class="wrapok">0 to 63</td></tr>
-<tr><td data-label="Setting" class="wrapok">Vib.whl</td><td data-label="What it does" class="wrapok">the vibrato added by the modulation wheel</td><td data-label="Values" class="wrapok">0 to 63</td></tr>
-<tr><td data-label="Setting" class="wrapok">Tremolo</td><td data-label="What it does" class="wrapok">the depth of the tremolo, in steps of 1.5 dB</td><td data-label="Values" class="wrapok">0 to 16</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>ENVELOPE</strong></td><td data-label="Setting" class="wrapok">ATTACK</td><td data-label="What it does" class="wrapok">the time to reach full volume</td><td data-label="Values" class="wrapok">1.0 ms to 16 s</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">DECAY</td><td data-label="What it does" class="wrapok">the time to fall to the sustain level</td><td data-label="Values" class="wrapok">1.0 ms to 16 s</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">SUSTAIN</td><td data-label="What it does" class="wrapok">the volume while the key is held, in dB; OFF: the sound dies away by itself</td><td data-label="Values" class="wrapok">0 to -47 dB or OFF</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">RELEASE</td><td data-label="What it does" class="wrapok">the time to fade once the key is released</td><td data-label="Values" class="wrapok">1.0 ms to 16 s</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>LEVEL</strong></td><td data-label="Setting" class="wrapok">VOLUME</td><td data-label="What it does" class="wrapok">the volume reduction, in dB</td><td data-label="Values" class="wrapok">0 to -30 dB</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">VELOCITY</td><td data-label="What it does" class="wrapok">how much a soft key press lowers the volume</td><td data-label="Values" class="wrapok">0 to 63</td></tr>
 </tbody></table></div>
-<h3 id="f4-levels">f4. Levels</h3>
+<h3 id="f5-lfo-1">f5. LFO</h3>
 <div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Values</th></tr></thead>
+<thead><tr><th scope="col">Heading</th><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Values</th></tr></thead>
 <tbody>
-<tr><td data-label="Setting" class="wrapok">Volume</td><td data-label="What it does" class="wrapok">the volume reduction, in dB</td><td data-label="Values" class="wrapok">0 to -30</td></tr>
-<tr><td data-label="Setting" class="wrapok">Veloc.</td><td data-label="What it does" class="wrapok">how much a soft key press lowers the volume</td><td data-label="Values" class="wrapok">0 to 63</td></tr>
-<tr><td data-label="Setting" class="wrapok">Noise</td><td data-label="What it does" class="wrapok">noise on the attack: with the note, or alone in its place</td><td data-label="Values" class="wrapok">off · with · only</td></tr>
-<tr><td data-label="Setting" class="wrapok">Grain</td><td data-label="What it does" class="wrapok">the noise goes from the finest (0) to the deepest (31)</td><td data-label="Values" class="wrapok">0 to 31</td></tr>
-<tr><td data-label="Setting" class="wrapok">Length</td><td data-label="What it does" class="wrapok">its length after the attack; “-”: as long as the note</td><td data-label="Values" class="wrapok">1.0ms to 16s or -</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>LFO</strong></td><td data-label="Setting" class="wrapok">SPEED</td><td data-label="What it does" class="wrapok">the speed of the LFO, in cycles per second</td><td data-label="Values" class="wrapok">0.06 to 31 Hz</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">SHAPE</td><td data-label="What it does" class="wrapok">its shape; SQUARE: it jumps between two values, RANDOM: it jumps at random</td><td data-label="Values" class="wrapok">SINE · TRIANG. · UP · DOWN · SQUARE · RANDOM</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">RETRIGGER</td><td data-label="What it does" class="wrapok">ON: it starts again on every note</td><td data-label="Values" class="wrapok">OFF · ON</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">FADE IN</td><td data-label="What it does" class="wrapok">the time it takes to reach full strength at the start of each note</td><td data-label="Values" class="wrapok">1.0 ms to 16 s</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>VIBRATO</strong></td><td data-label="Setting" class="wrapok">DEPTH</td><td data-label="What it does" class="wrapok">the depth of the vibrato; 63: one semitone</td><td data-label="Values" class="wrapok">0 to 63</td></tr>
+<tr><td data-label="Heading" class="wrapok"></td><td data-label="Setting" class="wrapok">WHEEL</td><td data-label="What it does" class="wrapok">the vibrato added by the modulation wheel</td><td data-label="Values" class="wrapok">0 to 63</td></tr>
+<tr><td data-label="Heading" class="wrapok"><strong>TREMOLO</strong></td><td data-label="Setting" class="wrapok">DEPTH</td><td data-label="What it does" class="wrapok">the depth of the tremolo, in steps of 1.5 dB</td><td data-label="Values" class="wrapok">0 to 16</td></tr>
 </tbody></table></div>
 <h3 id="the-patterns"><span id="motifs"></span>The patterns</h3>
 <div class="table-wrap"><table>
@@ -205,21 +206,20 @@
 <tr><td data-label="Pattern" class="wrapok">8</td><td data-label="Starting from C" class="wrapok">C, C (high), C, C (high)</td></tr>
 <tr><td data-label="Pattern" class="wrapok">8 8</td><td data-label="Starting from C" class="wrapok">C, C (high), C (higher), C (high)</td></tr>
 <tr><td data-label="Pattern" class="wrapok">5 8</td><td data-label="Starting from C" class="wrapok">C, G, C (high), G</td></tr>
-<tr><td data-label="Pattern" class="wrapok">minor</td><td data-label="Starting from C" class="wrapok">C, Eb, G, C (high)</td></tr>
-<tr><td data-label="Pattern" class="wrapok">major</td><td data-label="Starting from C" class="wrapok">C, E, G, C (high)</td></tr>
+<tr><td data-label="Pattern" class="wrapok">MINOR</td><td data-label="Starting from C" class="wrapok">C, Eb, G, C (high)</td></tr>
+<tr><td data-label="Pattern" class="wrapok">MAJOR</td><td data-label="Starting from C" class="wrapok">C, E, G, C (high)</td></tr>
 <tr><td data-label="Pattern" class="wrapok">8 -8</td><td data-label="Starting from C" class="wrapok">C, C (high), C, C (low)</td></tr>
-<tr><td data-label="Pattern" class="wrapok">trill</td><td data-label="Starting from C" class="wrapok">C, C#, C, C#</td></tr>
+<tr><td data-label="Pattern" class="wrapok">TRILL</td><td data-label="Starting from C" class="wrapok">C, C#, C, C#</td></tr>
 </tbody></table></div>
-<h2 id="the-last-page-sound">The last page: Sound</h2>
-<p>f7 for a rich sound, f5 for a chord sound.</p>
+<h2 id="f6-disk">f6. DISK</h2>
+<p>This page saves the sound to the disk, in one of the sixteen slots of bank 8 (<a href="guide.html#save">user guide, part 10</a>).</p>
 <div class="table-wrap"><table>
-<thead><tr><th scope="col">Line</th><th scope="col">What it does</th></tr></thead>
+<thead><tr><th scope="col">Key</th><th scope="col">Effect</th></tr></thead>
 <tbody>
-<tr><td data-label="Line" class="wrapok">(the name)</td><td data-label="What it does" class="wrapok">RETURN to write it, RETURN again when done</td></tr>
-<tr><td data-label="Line" class="wrapok">Slot</td><td data-label="What it does" class="wrapok">the slot in bank 8, from 1 to 16</td></tr>
-<tr><td data-label="Line" class="wrapok">→</td><td data-label="What it does" class="wrapok">what is already there, and will be replaced</td></tr>
-<tr><td data-label="Line" class="wrapok">Save</td><td data-label="What it does" class="wrapok">RETURN: the sound is written to the disk</td></tr>
-<tr><td data-label="Line" class="wrapok">Undo edits</td><td data-label="What it does" class="wrapok">RETURN: the sound goes back to what it was</td></tr>
+<tr><td data-label="Key" class="wrapok">↑ ↓</td><td data-label="Effect" class="wrapok">select the slot; what is there will be replaced</td></tr>
+<tr><td data-label="Key" class="wrapok">COPY</td><td data-label="Effect" class="wrapok">write the name, ten letters at most; ENTER when done</td></tr>
+<tr><td data-label="Key" class="wrapok">ENTER</td><td data-label="Effect" class="wrapok">save</td></tr>
+<tr><td data-label="Key" class="wrapok">DEL</td><td data-label="Effect" class="wrapok">go back to the original sound</td></tr>
 </tbody></table></div>
 <p class="note"><em>Page written by <a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/tools/gen_docs.py">tools/gen_docs.py</a>, from the program.</em></p>
 </div>

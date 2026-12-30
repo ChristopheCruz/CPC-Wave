@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CPC-Wave · User guide</title>
-<meta name="description" content="The CPC-Wave user guide: the hardware, the disk on a Gotek, playing from a MIDI keyboard or from the CPC’s keys, chords, the editor, saving sounds and fixing problems.">
+<meta name="description" content="The CPC-Wave user guide: the hardware, the disk on a Gotek, playing from a MIDI keyboard or from the CPC’s keys, chords, the settings, saving sounds and fixing problems.">
 <meta name="theme-color" content="#000080">
 <link rel="canonical" href="https://christophecruz.github.io/CPC-Wave/guide.html">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://christophecruz.github.io/CPC-Wave/guide.html">
 <meta property="og:site_name" content="CPC-Wave">
 <meta property="og:title" content="CPC-Wave · User guide">
-<meta property="og:description" content="The CPC-Wave user guide: the hardware, the disk on a Gotek, playing from a MIDI keyboard or from the CPC’s keys, chords, the editor, saving sounds and fixing problems.">
+<meta property="og:description" content="The CPC-Wave user guide: the hardware, the disk on a Gotek, playing from a MIDI keyboard or from the CPC’s keys, chords, the settings, saving sounds and fixing problems.">
 <meta property="og:image" content="https://christophecruz.github.io/CPC-Wave/assets/img/og-cpc-wave.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -66,16 +66,16 @@
 <p><strong>Chords from the MIDI keyboard need version 3.0.</strong> With 2.0 everything else works, but a chord sound plays only one note at a time. MIDITEST works with both.</p>
 <ol class="steps">
 <li>Connect the Pro Micro to the PC by USB.</li>
-<li>Open <a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/promicro/promicro.ino">promicro/promicro.ino</a> in the Arduino IDE.</li>
+<li>Unzip <a href="https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/promicro-v3.0.zip">promicro-v3.0.zip</a> and open <code>promicro.ino</code> in the Arduino IDE.</li>
 <li>In <strong>Tools</strong>, select the <strong>Arduino Leonardo</strong> board and its port.</li>
 <li>Click <strong>Upload</strong>.</li>
 <li>Open the serial monitor and type <code>c</code>. The answer must start with <code>CPC-MIDI v3.0</code>.</li>
 </ol>
-<p>With <code>arduino-cli</code>, replace COM10 with your port:</p>
-<pre>arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro/promicro-v3.0.hex</pre>
+<p>With <code>arduino-cli</code>, use <a href="https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/promicro-v3.0.hex">promicro-v3.0.hex</a> instead, and replace COM10 with your port:</p>
+<pre>arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v3.0.hex</pre>
 <p>If the IDE cannot see the board, connect RST to GND twice in a row: it then waits for a program for 8 seconds.</p>
 <h2 id="3-putting-the-disk-on-a-gotek"><span id="gotek"></span>3. Putting the disk on a Gotek</h2>
-<p>The disk comes in three languages: <code>cpc-wave-en.dsk</code>, <code>cpc-wave-fr.dsk</code> and <code>cpc-wave-es.dsk</code>.</p>
+<p>The disk comes in <a href="https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-en.dsk">English</a>, <a href="https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-fr.dsk">French</a> and <a href="https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-es.dsk">Spanish</a>.</p>
 <p>With the HxC firmware, the Gotek remembers <strong>where</strong> each image is on the USB stick, not its name. If you replace an image with another of the same name, reading becomes unpredictable: one program may work and another may not (<a href="https://github.com/keirf/flashfloppy/wiki/Image-Navigation-Modes">explanation</a>).</p>
 <ol class="steps">
 <li>Copy the disk to the stick <strong>under a new name</strong>, without overwriting the old one.</li>
@@ -89,27 +89,27 @@
 <ol class="steps">
 <li>Power the Pro Micro.</li>
 <li>Type <code>RUN"WAVE</code>. The picture below appears, then the synth, after about twenty seconds. The version number is at the top right, and a bar moves along under the picture.</li>
-<li>Look at the <strong>MIDI</strong> light, at the top right. It fills in as soon as the Pro Micro answers.</li>
+<li>Look at the second line of the screen: <strong>MIDI:OFF</strong> becomes <strong>MIDI:ON</strong> as soon as the Pro Micro answers.</li>
 </ol>
 <figure class="crt-fig"><div class="crt"><img src="img/chargement-en.png" width="640" height="400" alt="The loading screen" loading="lazy" decoding="async"></div></figure>
 <p>If a file cannot be read, the loader tries four times, then shows its name and the error. On a Gotek, select the image again (<a href="#gotek">part 3</a>).</p>
 <p>Until the Pro Micro receives something from the MIDI keyboard, it plays C, E, G every 4 seconds. This is normal, and a handy way to check the wiring.</p>
 <h2 id="5-choosing-a-sound">5. Choosing a sound</h2>
 <p>The synth has <strong>112 ready-to-use sounds</strong>, in seven banks of sixteen. The eighth bank is for yours.</p>
-<div class="table-wrap reglages"><table>
-<thead><tr><th scope="col">Key</th><th scope="col">Bank</th><th scope="col">MIDI programs</th></tr></thead>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">No.</th><th scope="col">Bank</th><th scope="col">MIDI programs</th></tr></thead>
 <tbody>
-<tr><td data-label="Key" class="wrapok">f1</td><td data-label="Bank" class="wrapok">Essentials</td><td data-label="MIDI programs" class="wrapok">1 to 16</td></tr>
-<tr><td data-label="Key" class="wrapok">f2</td><td data-label="Bank" class="wrapok">Basses</td><td data-label="MIDI programs" class="wrapok">17 to 32</td></tr>
-<tr><td data-label="Key" class="wrapok">f3</td><td data-label="Bank" class="wrapok">Leads</td><td data-label="MIDI programs" class="wrapok">33 to 48</td></tr>
-<tr><td data-label="Key" class="wrapok">f4</td><td data-label="Bank" class="wrapok">Pads</td><td data-label="MIDI programs" class="wrapok">49 to 64</td></tr>
-<tr><td data-label="Key" class="wrapok">f5</td><td data-label="Bank" class="wrapok">Keys</td><td data-label="MIDI programs" class="wrapok">65 to 80</td></tr>
-<tr><td data-label="Key" class="wrapok">f6</td><td data-label="Bank" class="wrapok">Voices, FX</td><td data-label="MIDI programs" class="wrapok">81 to 96</td></tr>
-<tr><td data-label="Key" class="wrapok">f7</td><td data-label="Bank" class="wrapok">Chords</td><td data-label="MIDI programs" class="wrapok">97 to 112</td></tr>
-<tr><td data-label="Key" class="wrapok">f8</td><td data-label="Bank" class="wrapok">User</td><td data-label="MIDI programs" class="wrapok">113 to 128</td></tr>
+<tr><td data-label="No." class="wrapok">1</td><td data-label="Bank" class="wrapok">Essentials</td><td data-label="MIDI programs" class="wrapok">1 to 16</td></tr>
+<tr><td data-label="No." class="wrapok">2</td><td data-label="Bank" class="wrapok">Basses</td><td data-label="MIDI programs" class="wrapok">17 to 32</td></tr>
+<tr><td data-label="No." class="wrapok">3</td><td data-label="Bank" class="wrapok">Leads</td><td data-label="MIDI programs" class="wrapok">33 to 48</td></tr>
+<tr><td data-label="No." class="wrapok">4</td><td data-label="Bank" class="wrapok">Pads</td><td data-label="MIDI programs" class="wrapok">49 to 64</td></tr>
+<tr><td data-label="No." class="wrapok">5</td><td data-label="Bank" class="wrapok">Keys</td><td data-label="MIDI programs" class="wrapok">65 to 80</td></tr>
+<tr><td data-label="No." class="wrapok">6</td><td data-label="Bank" class="wrapok">Voices, FX</td><td data-label="MIDI programs" class="wrapok">81 to 96</td></tr>
+<tr><td data-label="No." class="wrapok">7</td><td data-label="Bank" class="wrapok">Chords</td><td data-label="MIDI programs" class="wrapok">97 to 112</td></tr>
+<tr><td data-label="No." class="wrapok">8</td><td data-label="Bank" class="wrapok">User</td><td data-label="MIDI programs" class="wrapok">113 to 128</td></tr>
 </tbody></table></div>
 <ul>
-<li><strong>On the CPC:</strong> f1 to f8 (the numeric keypad) select the bank, TAB goes to the next one, ↑ and ↓ select the sound.</li>
+<li><strong>On the CPC:</strong> ↑ and ↓ select the sound, ← and → the bank.</li>
 <li><strong>On the MIDI keyboard:</strong> programs 1 to 128.</li>
 </ul>
 <p>The full list, with what the wheel does on each sound: <a href="index.html#sounds">the 112 sounds</a>.</p>
@@ -133,42 +133,47 @@
 <ul>
 <li><strong>Bottom row of the keyboard:</strong> the white notes, starting from a C. The row just above plays the black ones.</li>
 <li><strong>Row under the digits:</strong> the next octave. The digits play the black notes.</li>
-<li><strong>← and →:</strong> one octave down, one octave up.</li>
+<li><strong>SHIFT + ↑ or ↓:</strong> one octave up, one octave down.</li>
 <li><strong>SPACE:</strong> silences the sound.</li>
-<li><strong>ESC:</strong> quits. The synth asks first: ESC again restarts the CPC, SPACE stays.</li>
+<li><strong>ESC:</strong> quits. The synth asks first: ESC again restarts the CPC, any other key stays.</li>
 </ul>
 <h2 id="9-editing-a-sound">9. Editing a sound</h2>
-<figure class="crt-fig"><div class="crt"><img src="img/reglages-en.png" width="1032" height="672" alt="The editor, filter page" loading="lazy" decoding="async"></div></figure>
-<p><strong>RETURN</strong> opens the editor on the current sound. You can keep playing: every change is heard at once.</p>
+<figure class="crt-fig"><div class="crt"><img src="img/reglages-en.png" width="1032" height="672" alt="The filter page" loading="lazy" decoding="async"></div></figure>
+<p><strong>f2 to f5</strong> open the settings of the current sound: its waves, its filter, its volume, its LFO. These keys are on the numeric keypad. You can keep playing: every change is heard and seen at once.</p>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Key</th><th scope="col">Effect</th></tr></thead>
 <tbody>
 <tr><td data-label="Key" class="wrapok">↑ ↓</td><td data-label="Effect" class="wrapok">select a setting</td></tr>
 <tr><td data-label="Key" class="wrapok">← →</td><td data-label="Effect" class="wrapok">change its value; faster if you hold the key</td></tr>
-<tr><td data-label="Key" class="wrapok">f1 to f7, or TAB</td><td data-label="Effect" class="wrapok">change page (f1 to f5 for a chord sound)</td></tr>
-<tr><td data-label="Key" class="wrapok">ESC</td><td data-label="Effect" class="wrapok">close the editor</td></tr>
+<tr><td data-label="Key" class="wrapok">SHIFT + ← →</td><td data-label="Effect" class="wrapok">go in steps of ten</td></tr>
+<tr><td data-label="Key" class="wrapok">f1 to f6, or TAB</td><td data-label="Effect" class="wrapok">change page</td></tr>
+<tr><td data-label="Key" class="wrapok">DEL</td><td data-label="Effect" class="wrapok">go back to the original sound</td></tr>
+<tr><td data-label="Key" class="wrapok">ESC</td><td data-label="Effect" class="wrapok">go back to playing</td></tr>
 </tbody></table></div>
+<p>For a chord sound, f2 and f3 are called ARP and NOISE.</p>
 <p>A star after the name is a reminder that the sound has changed. It stays that way until you select another one.</p>
-<p>Every setting is explained in <a href="settings.html">the editor’s settings</a>.</p>
-<h2 id="10-saving-a-sound">10. Saving a sound</h2>
-<figure class="crt-fig"><div class="crt"><img src="img/enregistrer-en.png" width="1032" height="672" alt="The “Sound” page" loading="lazy" decoding="async"></div></figure>
+<p>Every setting is explained in <a href="settings.html">the settings of a sound</a>.</p>
+<h2 id="10-saving-a-sound"><span id="save"></span>10. Saving a sound</h2>
+<figure class="crt-fig"><div class="crt"><img src="img/enregistrer-en.png" width="1032" height="672" alt="The disk page" loading="lazy" decoding="async"></div></figure>
 <ol class="steps">
 <li>Keep the synth’s disk in drive A. It must not be write-protected.</li>
-<li>In the editor, go to the last page (<strong>f7</strong>, or <strong>f5</strong> for a chord sound).</li>
-<li>To change the name, press RETURN on the first line, type, then RETURN. Ten letters at most.</li>
-<li>Choose a <strong>slot</strong>, from 1 to 16. The line below shows what is already there, and will be replaced.</li>
-<li>Go to <strong>Save</strong> and press RETURN.</li>
+<li>Press <strong>f6</strong>. The DISK page shows the sixteen slots of bank 8.</li>
+<li>Choose a slot with ↑ and ↓. If a sound is already there, it will be replaced.</li>
+<li>To change the name, press <strong>COPY</strong>, type ten letters at most, then press ENTER.</li>
+<li>Press <strong>ENTER</strong> (or RETURN) to save.</li>
 </ol>
-<p>The sound stops for three to six seconds while the disk is written. The message “Saved!” confirms it. The sound is now in bank 8, and will be there next time you start.</p>
-<p>The original sounds never change. <strong>Undo edits</strong> cancels your changes.</p>
+<p>The sound stops for three to six seconds while the disk is written. The message “SAVED!” confirms it. The sound is now in bank 8, and will be there next time you start.</p>
+<p>The original sounds never change. <strong>DEL</strong> cancels your changes.</p>
 <p>To take your sounds to a new version of the synth, copy the file <code>USER.BNK</code> from one disk to the other.</p>
 <h2 id="11-the-screen">11. The screen</h2>
 <ul>
-<li><strong>Osc A, Osc B:</strong> the frame read by each oscillator. It changes as the sound moves through its waves.</li>
-<li><strong>Filter:</strong> what goes through, from low on the left to high on the right. The bump is the resonance.</li>
-<li><strong>Vol, Env, LFO:</strong> the volume, the second envelope and the LFO, one over the other.</li>
-<li><strong>Output:</strong> the wave sent to the chip.</li>
-<li><strong>Voice 1, 2, 3:</strong> for a chord sound, the square wave of each voice; their volumes are in the fourth frame.</li>
+<li><strong>At the top:</strong> the six pages, then the selected sound, the MIDI link and the note being played.</li>
+<li><strong>WAVE A, WAVE B:</strong> the frame read by each oscillator. It changes as the sound moves through its waves.</li>
+<li><strong>FILTER:</strong> what goes through, from low on the left to high on the right. The bump is the resonance.</li>
+<li><strong>ENVELOPE:</strong> the volume during the life of a note. In yellow, what happens once the key is released.</li>
+<li><strong>OUTPUT:</strong> the wave sent to the chip.</li>
+<li><strong>VOICE 1, 2, 3:</strong> for a chord sound, the note and the square wave of each voice.</li>
+<li><strong>VOLUME and LFO</strong>, on pages f4 and f5: their live movement.</li>
 <li><strong>Piano:</strong> the notes being played.</li>
 </ul>
 <h2 id="12-if-it-does-not-work">12. If it does not work</h2>
@@ -176,13 +181,13 @@
 <thead><tr><th scope="col">What you see</th><th scope="col">What to check</th></tr></thead>
 <tbody>
 <tr><td data-label="What you see" class="wrapok">“This file cannot be read or is damaged.”</td><td data-label="What to check" class="wrapok">On an HxC Gotek, select the image again (<a href="#gotek">part 3</a>).</td></tr>
-<tr><td data-label="What you see" class="wrapok">The MIDI light stays empty</td><td data-label="What to check" class="wrapok">Is the Pro Micro powered? Does it have version 3.0? Is the STROBE wire connected?</td></tr>
-<tr><td data-label="What you see" class="wrapok">The light is on, but there are no notes</td><td data-label="What to check" class="wrapok">Does the RX light of the Pro Micro blink when you play? If not, look at the MIDI module or its cable.</td></tr>
+<tr><td data-label="What you see" class="wrapok">MIDI:OFF stays on the screen</td><td data-label="What to check" class="wrapok">Is the Pro Micro powered? Does it have version 3.0? Is the STROBE wire connected?</td></tr>
+<tr><td data-label="What you see" class="wrapok">MIDI:ON, but there are no notes</td><td data-label="What to check" class="wrapok">Does the RX light of the Pro Micro blink when you play? If not, look at the MIDI module or its cable.</td></tr>
 <tr><td data-label="What you see" class="wrapok">A chord sound plays only one note</td><td data-label="What to check" class="wrapok">The Pro Micro still has version 2.0 (<a href="#2-updating-the-pro-micro">part 2</a>).</td></tr>
-<tr><td data-label="What you see" class="wrapok">“Protected” when saving</td><td data-label="What to check" class="wrapok">Remove the write protection of the disk, or of the image on the USB stick.</td></tr>
-<tr><td data-label="What you see" class="wrapok">“No disk”</td><td data-label="What to check" class="wrapok">Drive A is empty, or no image is selected on the Gotek.</td></tr>
-<tr><td data-label="What you see" class="wrapok">“No USER.BNK”</td><td data-label="What to check" class="wrapok">This is not the synth’s disk.</td></tr>
-<tr><td data-label="What you see" class="wrapok">“Disk error”</td><td data-label="What to check" class="wrapok">Writing failed. Try again, or use a copy of the disk.</td></tr>
+<tr><td data-label="What you see" class="wrapok">“DISK PROTECTED”</td><td data-label="What to check" class="wrapok">Remove the write protection of the disk, or of the image on the USB stick.</td></tr>
+<tr><td data-label="What you see" class="wrapok">“NO DISK”</td><td data-label="What to check" class="wrapok">Drive A is empty, or no image is selected on the Gotek.</td></tr>
+<tr><td data-label="What you see" class="wrapok">“NO USER.BNK”</td><td data-label="What to check" class="wrapok">This is not the synth’s disk.</td></tr>
+<tr><td data-label="What you see" class="wrapok">“DISK ERROR”</td><td data-label="What to check" class="wrapok">Writing failed. Try again, or use a copy of the disk.</td></tr>
 <tr><td data-label="What you see" class="wrapok">“This program needs a 128K CPC (6128).”</td><td data-label="What to check" class="wrapok">The program does not run on a 464 or a 664.</td></tr>
 </tbody></table></div>
 <p>To make sure of the STROBE wire: while the synth is running, type <code>c</code> several times in the serial monitor. The number of pulses (<code>impulsions</code>) must go up.</p>

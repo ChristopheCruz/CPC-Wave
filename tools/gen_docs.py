@@ -1,7 +1,7 @@
 """gen_docs.py : écrit les pages de référence, dans les trois langues.
 
     docs/sounds.md, sounds.fr.md, sounds.es.md          la liste des sons
-    docs/settings.md, settings.fr.md, settings.es.md    les réglages de l'éditeur (tools/doc_reglages.py)
+    docs/settings.md, settings.fr.md, settings.es.md    les réglages d'un son (tools/doc_reglages.py)
 
     python tools/gen_docs.py            écrit les six fichiers
     python tools/gen_docs.py --voir     vérifie qu'ils sont à jour (0 : oui)
@@ -55,11 +55,11 @@ def liees(s):
 
 def page_sons():
     L = [t("# Les 112 sons", "# The 112 sounds", "# Los 112 sonidos"), "", liens(FICHIERS["sounds"]), "",
-         t("Huit banques de seize sons, sur les touches f1 à f8. Les sons des banques 1 à 6 ne jouent qu'une note, mais riche : tables d'ondes et filtre. "
+         t("Huit banques de seize sons : ← et → passent de l'une à l'autre. Les sons des banques 1 à 6 ne jouent qu'une note, mais riche : tables d'ondes et filtre. "
            "Ceux de la banque 7 jouent trois notes à la fois. La banque 8 est vide : c'est la place de tes propres sons.",
-           "Eight banks of sixteen sounds, on keys f1 to f8. The sounds of banks 1 to 6 play a single note, but a rich one: wavetables and a filter. "
+           "Eight banks of sixteen sounds: ← and → go from one to the next. The sounds of banks 1 to 6 play a single note, but a rich one: wavetables and a filter. "
            "Those of bank 7 play three notes at once. Bank 8 is empty: it is the place for your own sounds.",
-           "Ocho bancos de dieciséis sonidos, en las teclas f1 a f8. Los sonidos de los bancos 1 a 6 tocan una sola nota, pero rica: tablas de ondas y filtro. "
+           "Ocho bancos de dieciséis sonidos: ← y → pasan de uno a otro. Los sonidos de los bancos 1 a 6 tocan una sola nota, pero rica: tablas de ondas y filtro. "
            "Los del banco 7 tocan tres notas a la vez. El banco 8 está vacío: es el lugar de tus propios sonidos."), "",
          t("- **Prog. :** le programme à choisir sur le clavier MIDI, de 1 à 128. Certains claviers comptent à partir de 0 : enlève alors 1.",
            "- **Prog.:** the program to select on the MIDI keyboard, from 1 to 128. Some keyboards count from 0: subtract 1 on those.",

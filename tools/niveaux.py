@@ -30,7 +30,7 @@ import sons as S  # noqa: E402
 import test_accords  # noqa: E402
 
 MS = 1000
-CIBLE = -12.2                 # dB : là où sont les sons d'origine, en moyenne
+CIBLE = -13.4                 # dB : là où sont les sons d'origine, en moyenne
 CIBLE_ACCORDS = CIBLE + 3
 
 
@@ -103,11 +103,10 @@ def regler(liste, nom, vol):
         s = f.read()
     a = s.index('    son("%s"' % nom, s.index("\n%s = [" % liste))
     z = min(x for x in (s.find("\n    son(", a), s.find("\n]", a)) if x > 0)
-    bloc = re.sub(r", vol=[\d.]+", "", s[a:z])
+    bloc = re.sub(r"\bvol=[\d.]+, *", "", re.sub(r", vol=[\d.]+", "", s[a:z]))      # (il peut commencer une ligne)
     if vol:
-        i = bloc.find(", amp=(")
-        i = i if i > 0 else bloc.rindex(")")
-        bloc = bloc[:i] + ", vol=%g" % vol + bloc[i:]
+        i = bloc.find("amp=(")
+        bloc = bloc[:i] + "vol=%g, " % vol + bloc[i:] if i > 0 else re.sub(r"\)([^)]*)$", r", vol=%g)\1" % vol, bloc)
     with open(chemin, "w", encoding="utf-8", newline="\n") as f:
         f.write(s[:a] + bloc + s[z:])
 

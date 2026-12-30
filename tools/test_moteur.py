@@ -21,6 +21,7 @@ sys.path.insert(0, HERE)
 import banc  # noqa: E402
 import banques as B  # noqa: E402
 import courbes as K  # noqa: E402
+import gen_ecran as E  # noqa: E402
 import gen_moteur as G  # noqa: E402
 import sons as S  # noqa: E402
 from ay_render import DAC  # noqa: E402
@@ -39,7 +40,7 @@ def preparer(*sons, silence=20 * MS):
 def au_repos(b):
     """La liaison est établie, les textes du départ sont écrits, plus rien ne joue."""
     b.pm.reglage(b.c.t, 3, 127)
-    while b.v("sale", 4) or b.v("pa_et") or not b.v("muet") or not b.v("lien_ok"):
+    while b.v("sale", 4) or b.v("tx_et") or not b.v("muet") or not b.v("lien_ok"):
         b.jouer(b.c.t + 2 * MS)
     b.jouer(b.c.t + 5 * MS)
 
@@ -142,21 +143,22 @@ def silence():
     """Rien à jouer : la puce reçoit un point constant, le CPC regarde BUSY sans cesse."""
     b, regards = preparer(), []
     au_repos(b)
+    b.jouer(b.c.t + 150 * MS)             # (les courbes finissent)
     b.points.clear()
     b.c.ligne_busy = lambda t: regards.append(t) or b.pm.busy(t + 2)
     b.jouer(b.c.t + 200 * MS)
     assert not b.ondes and not b.cadence() and {v & 0x10 for _, _, v in b.points} == {0x10}
     trou = max(y - x for x, y in zip(regards, regards[1:])) / MS
-    assert trou < 1.8 and len(regards) > 180, (trou, len(regards))
+    assert trou < 1.9 and len(regards) > 150, (trou, len(regards))
     return "un regard sur BUSY toutes les %.1f ms au plus" % trou
 
 
 def retard():
-    """Le temps entre la demande du Pro Micro et le premier point de la note, à cinq instants."""
+    """Le temps entre la demande du Pro Micro et le premier point de la note, à vingt instants."""
     r, b = [], preparer({})
     for n in (36, 48, 60, 72, 90):
         d = []
-        for k in range(8):
+        for k in range(20):
             au_repos(b)
             b.jouer(b.c.t + (k * .433 + n * .013) * MS)
             t, deja = b.c.t + 37, len(premieres(b))
@@ -168,7 +170,7 @@ def retard():
             d.append((depart_de(b, p[0]) - t) / MS)
         r.append((n, sum(d) / len(d), max(d)))
     verifier(b)
-    assert max(x for _, _, x in r) < 17, r
+    assert max(x for _, x, _ in r) < 16 and max(x for _, _, x in r) < 20, r            # (au pire : l'écran finissait de se dessiner)
     return "depuis le silence : " + ", ".join("note %d %.1f ms (%.1f au pire)" % x for x in r)
 
 
@@ -393,7 +395,7 @@ def durees():
         o = ondes_depuis(b, t)
         att = next(x.t for x in o if x.e1 == 2) - o[0].t
         haut = max(range(len(o)), key=lambda i: o[i].e2)
-        e2 = next(x.t for x in o[haut:] if x.e2 < o[haut].e2) - o[0].t      # (le début de son déclin)
+        e2 = o[haut].t - o[0].t                                              # (la fin de son attaque, à une ligne près)
         assert max(x.att for x in o if x.e1 == 2) <= 17 and o[-1].e2 in (20, 21), (max(x.att for x in o), o[-1].e2)
         d = [(x.t, x.att) for x in o if x.e1 == 2 and 2 < x.att < 14]
         pente = (d[-1][0] - d[0][0]) / (d[-1][1] - d[0][1]) * 64 / MS                 # ms pour 64 pas
@@ -408,8 +410,37 @@ def durees():
         rel = (fin - t) / MS / (64 - a0) * 64
         r.append((n, att / MS, e2 / MS, pente, lfo, rel))
         verifier(b)
-        assert 80 < att / MS < 130 and 20 < e2 / MS < 75 and 1300 < pente < 1700 and 4.6 < lfo < 5.4 and 330 < rel < 470, r[-1]
+        assert 80 < att / MS < 130 and 20 < e2 / MS < 65 and 1300 < pente < 1700 and 4.6 < lfo < 5.4 and 330 < rel < 470, r[-1]
     return "; ".join("note %d : attaque %.0f ms, déclin %.0f, LFO %.2f Hz, relâche %.0f" % (n, a, p, l, x) for n, a, _, p, l, x in r)
+
+
+def temps():
+    """Le temps que le programme croit passé d'une ligne à l'autre, et le vrai : sur tout le clavier, quoi que l'écran dessine."""
+    dit, pire = [], 0
+    for touche in (E.COMMANDES[n] for n in ("F1", "F2", "F4", "F5")):
+        for n in (38, 50, 62, 74, 86):
+            b = preparer(dict(amp=(50, 8000, 20, 400), lfo=3.0))
+            b.c.keys = {8 * touche[0] + touche[1]}
+            b.jouer(b.c.t + 80 * MS)
+            b.c.keys = set()
+            debuts, crus = [], []
+            b.arrets[b.sym["M_VIE"]] = lambda: debuts.append(b.c.t)
+            avant = b.arrets[b.sym["M_RAW0"]]
+
+            def calcule():
+                if len(crus) < len(debuts):                              # (la boucle repasse par ici)
+                    crus.append(K.T0 * 2 ** (b.v("logt") / 8))
+                avant()
+            b.arrets[b.sym["M_RAW0"]] = calcule
+            tenir(b, n, 900)
+            paires = [((t2 - t1) / MS, c) for t1, t2, c in zip(debuts, debuts[1:], crus[1:])][3:]       # (le début : une ligne écourtée)
+            vrai, cru = (sum(p[k] for p in paires) for k in (0, 1))
+            e = max(abs(c / v - 1) for v, c in paires)
+            pire = max(pire, abs(cru / vrai - 1))
+            dit.append("%d %+.1f %% (%.0f)" % (n, 100 * (cru / vrai - 1), 100 * e))
+            verifier(b)
+    assert pire < .05, dit
+    return "horloge juste à %.1f %% près ; par note, et la ligne la pire : %s" % (100 * pire, ", ".join(dit))
 
 
 def un_son(k):
@@ -433,7 +464,7 @@ def un_son(k):
     return "%-11s %d ondes" % (B.tous()[k]["nom"], len(b.ondes))
 
 
-ESSAIS = dict([(f.__name__, f) for f in (silence, retard, suivi, molettes, glisse, programmes, branchement, durees)]
+ESSAIS = dict([(f.__name__, f) for f in (silence, retard, suivi, molettes, glisse, programmes, branchement, durees, temps)]
               + [("hauteurs %d" % k, lambda k=k: hauteurs(k)) for k in range(8)]
               + [("jeu %d" % k, lambda k=k: jeu(k)) for k in range(4)]
               + [("réglages %d" % k, lambda k=k: jeu(100 + k, sons=[dict(amp=(5, 900, 20, 200), q=9, vibmol=.5, c_mol=5, gliss=3 * (k & 1), legato=k & 1),

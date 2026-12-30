@@ -1,7 +1,7 @@
 """reglages.py : les réglages que l'éditeur montre et modifie.
 
 Un réglage = sa place dans le son (tools/sons.py), ses limites, et la façon de
-l'écrire en 5 lettres :
+l'écrire en 7 lettres :
 
     N   un nombre de 0 à 99                S   un nombre signé : -63 à +63
     B   une baisse de volume : pas de 0,75 dB, écrite en dB
@@ -9,17 +9,17 @@ l'écrire en 5 lettres :
     T   une durée                          H   une fréquence
     E   un mot parmi plusieurs
     F   la famille d'images d'un oscillateur            I   l'image, dans cette famille
-    M   le nom     L   la place dans la banque de l'utilisateur     O   ce qui s'y trouve
-    K   une action
 Les durées et les fréquences sont des vitesses (tools/courbes.py) : 8 par octave.
 L'éditeur avance de 2 en 2 ; 0 veut dire « rien » quand c'est permis.
+
+Une page = 18 rangées : des titres (« § »), des réglages, des rangées vides.
 
     python tools/reglages.py       montre les pages et les valeurs d'un son
 """
 import sons as S
 import textes as X
 
-FORMATS = "NSBPTHEFIMLOK"
+FORMATS = "NSBPTHEFI"
 SANS = 128                                    # « rien » est permis (T et H)
 T_MIN, T_MAX = 32, 144                        # de 16 s à 1 ms
 H_MAX = 104                                   # 31 Hz
@@ -64,14 +64,10 @@ REGLAGES = dict(
     bruit=dict(f="N", mini=0, maxi=15), brp=dict(f="N", mini=0, maxi=31), brd=dict(f="T", arg=SANS),
     # les accords : d'autres réglages, aux mêmes places
     motif=mots("motif", "abase"), motifv=dict(f="H", champ="amax", mini=32, maxi=H_MAX, arg=0), saut=dict(f="S", champ="bbase", mini=-24, maxi=24),
-    sautv=dict(f="T", champ="bmax"), desac=dict(f="N", champ="phase", mini=0, maxi=15), souffle=mots("souffle", "bruit"),
-    # la page du son
-    nom=dict(f="M"), place=dict(f="L", mini=0, maxi=15), contenu=dict(f="O"), enregistrer=dict(f="K", arg=0), retablir=dict(f="K", arg=1))
+    sautv=dict(f="T", champ="bmax"), desac=dict(f="N", champ="phase", mini=0, maxi=15), souffle=mots("souffle", "bruit"))
 for _k, _r in REGLAGES.items():
-    if _r["f"] in "MLOK":
-        _r["champ"] = "banque"
-    elif not _r.get("champ"):
-        _r["champ"] = _k
+    _r.setdefault("champ", None)
+    _r["champ"] = _r["champ"] or _k
     if _r["f"] == "T":
         _r.setdefault("mini", T_MIN), _r.setdefault("maxi", T_MAX)
     _r.setdefault("mini", 0), _r.setdefault("maxi", 0)
@@ -80,19 +76,33 @@ for _k, _r in REGLAGES.items():
     _r.setdefault("arg", 0)
 NOMS = list(REGLAGES)
 
-SON = ["nom", "place", "contenu", "enregistrer", "retablir"]
-PAGES_RICHE = [["onde_a", "image_a", "onde_b", "image_b", "bsuit", "boct", "derive", "phase", "phlfo", "forme"], ["plfo", "penv", "pmol", "psuivi"],
-               ["type", "coupe", "q", "cenv", "clfo", "cmol", "cvel", "csuivi"], ["att", "dec", "sus", "rel", "att2", "dec2", "sus2", "rel2"],
-               ["lfov", "lfof", "lforet", "fondu", "vib", "vibmol", "trem", "transp", "gliss", "legato"],
-               ["vol", "vamp", "gain", "sub", "suboct", "bruit", "brp", "brd"], SON]
-PAGES_ACCORDS = [["motif", "motifv", "saut", "sautv", "desac", "transp"], ["att", "dec", "sus", "rel"],
-                 ["lfov", "lfof", "lforet", "fondu", "vib", "vibmol", "trem"], ["vol", "vamp", "souffle", "brp", "brd"], SON]
-assert len(PAGES_RICHE) == len(X.PAGES_RICHE) and len(PAGES_ACCORDS) == len(X.PAGES_ACCORDS)
+# Les pages : « § » un titre (textes.SECTIONS), None une rangée vide
+RANGEES = 18                                  # de la rangée 3 à la rangée 20
+PAGES_RICHE = [
+    ["§onde_a", "onde_a", "image_a", "§onde_b", "onde_b", "image_b", "bsuit", "boct", "derive", "phase", "phlfo",
+     "§mouvement", "plfo", "penv", "pmol", "psuivi", None, "forme"],
+    ["§filtre", "type", "coupe", "q", "cenv", "clfo", "cmol", "cvel", "csuivi", None, "§env2", "att2", "dec2", "sus2", "rel2"],
+    ["§env", "att", "dec", "sus", "rel", "§niveau", "vol", "vamp", "gain", "§sub", "sub", "suboct", "§bruit", "bruit", "brp", "brd"],
+    ["§lfo", "lfov", "lfof", "lforet", "fondu", None, "§vibrato", "vib", "vibmol", None, "§tremolo", "trem", None, "§note", "transp", "gliss", "legato"]]
+PAGES_ACCORDS = [
+    ["§motif", "motif", "motifv", None, "§saut", "saut", "sautv", None, "§note", "desac", "transp"],
+    ["§bruit", "souffle", "brp", "brd"],
+    ["§env", "att", "dec", "sus", "rel", None, "§niveau", "vol", "vamp"],
+    ["§lfo", "lfov", "lfof", "lforet", "fondu", None, "§vibrato", "vib", "vibmol", None, "§tremolo", "trem"]]
 PAGES = PAGES_RICHE + PAGES_ACCORDS
-assert len(NOMS) <= 64 and all(len(p) <= 13 for p in PAGES)
+SECTIONS = list(X.SECTIONS)
+assert len(NOMS) < 128 and all(len(p) <= RANGEES and p[0][0] == "§" for p in PAGES)
+assert sorted(set(NOMS)) == sorted({n for p in PAGES for n in p if n and n[0] != "§"})
 
 TEMPS = [X.duree(262144 / 2 ** ((T_MAX - 2 * i) / 8)) for i in range((T_MAX - T_MIN) // 2 + 1)]
 HERTZ = [X.hertz(2 ** ((T_MIN + 2 * i) / 8) / 262.144) for i in range((H_MAX - T_MIN) // 2 + 1)]
+SECONDES = [u for _, u in TEMPS].index("S")   # à partir de cette ligne de la table : des secondes
+assert all(u == ("S" if i >= SECONDES else "MS") for i, (_, u) in enumerate(TEMPS))
+
+
+def reglages(page):
+    """Les réglages d'une page, sans les titres : (rangée, nom)."""
+    return [(i, n) for i, n in enumerate(page) if n and n[0] != "§"]
 
 
 def signe(b):
@@ -104,37 +114,36 @@ def famille(banque, page):
     return max(i for i, (b, a, _, _) in enumerate(FAMILLES) if b == banque & 7 and a <= page - 0x40)
 
 
-def ecrire(nom, bloc, autre=None):
-    """Les 5 lettres d'un réglage, d'après les octets du son."""
+def ecrire(nom, bloc):
+    """La valeur d'un réglage, d'après les octets du son : 7 lettres, calées à droite."""
     r, s = REGLAGES[nom], dict(zip(S.CHAMPS, bloc))
     v, f = s[r["champ"]], r["f"]
     if f == "N":
-        return "%5d" % v
-    if f == "S":
-        return "%5s" % ("%+d" % signe(v) if v else "0")
-    if f == "B":
-        return X.NON.ljust(5) if v == 63 else "%5d" % -((3 * v + 2) >> 2)
-    if f == "P":
-        return "%5d" % (v >> 2)
-    if f in "TH" and not v:
-        return "%5s" % X.RIEN
-    if f == "T":
-        return TEMPS[(T_MAX - v - (r["arg"] & 127)) >> 1].ljust(5)
-    if f == "H":
-        return HERTZ[(v - T_MIN) >> 1].ljust(5)
-    if f == "E":
-        return (X.MOTIFS if nom == "motif" else [m for l in MOTS.values() for m in l][r["arg"]:])[v].ljust(5)
-    o = "a" if nom.endswith("_a") else "b"
-    k = famille(s["banque"], s[o + "page"])
-    if f == "F":
-        return X.FAMILLES[k].ljust(5)
-    if f == "I":
-        return "%5d" % (s[o + "page"] - 0x40 - FAMILLES[k][1] + (s[o + "base"] >> 1))
-    raise ValueError(f)
+        x = "%d" % v
+    elif f == "S":
+        x = "%+d" % signe(v) if v else "0"
+    elif f == "B":
+        x = X.NON if v == 63 else "%d DB" % -((3 * v + 2) >> 2)
+    elif f == "P":
+        x = "%d" % (v >> 2)
+    elif f in "TH" and not v:
+        x = X.RIEN
+    elif f == "T":
+        x = "%s %s" % TEMPS[(T_MAX - v - (r["arg"] & 127)) >> 1]
+    elif f == "H":
+        x = HERTZ[(v - T_MIN) >> 1] + " HZ"
+    elif f == "E":
+        x = (X.MOTIFS if nom == "motif" else [m for l in MOTS.values() for m in l][r["arg"]:])[v]
+    else:
+        o = "a" if nom.endswith("_a") else "b"
+        k = famille(s["banque"], s[o + "page"])
+        x = X.FAMILLES[k] if f == "F" else "%d" % (s[o + "page"] - 0x40 - FAMILLES[k][1] + (s[o + "base"] >> 1))
+    assert len(x) <= X.LARGE_VALEUR
+    return x.rjust(X.LARGE_VALEUR)
 
 
 def modifier(nom, bloc, pas):
-    """Les octets du son après une touche : pas = -1 ou 1, ou quatre fois plus si elle reste enfoncée."""
+    """Les octets du son après une touche : pas = -1 ou 1, quatre fois plus si elle reste enfoncée, dix fois plus avec SHIFT."""
     r, s = REGLAGES[nom], dict(zip(S.CHAMPS, bloc))
     c, f, sens = r["champ"], r["f"], 1 if pas > 0 else -1
     v, borne = s[c], lambda x: max(r["mini"], min(r["maxi"], x))                 # noqa: E731
@@ -172,33 +181,62 @@ def modifier(nom, bloc, pas):
 
 
 # --- les tables lues par le programme (tools/gen_fenetre.py) ----------------------------------------
-def table_reglages():
-    """12 octets chacun : nom (7 lettres), place dans le son, limites (+ 128, sauf T et H), format, argument."""
-    r = b""
+def mots_pour_noms():
+    """Les noms de réglages et les titres, sans doublon."""
+    return list(dict.fromkeys([X.REGLAGES[n] for n in NOMS] + [X.SECTIONS[n] for n in SECTIONS]))
+
+
+def table_noms():
+    """Chaque nom : sa longueur, ses lettres.  -> (octets, {nom : sa place})"""
+    d, ou = b"", {}
+    for m in mots_pour_noms():
+        ou[m] = len(d)
+        d += bytes([len(m)]) + X.coder(m)
+    return d + bytes(X.LARGE_NOM - 1), ou     # (le programme en copie toujours 14 : ce qui suit doit exister)
+
+
+def table_reglages(adresse):
+    """7 octets chacun : où est son nom, sa place dans le son, limites (+ 128, sauf T et H), format, argument."""
+    ou, r = table_noms()[1], b""
     for n in NOMS:
         d = REGLAGES[n]
         plus = 0 if d["f"] in "TH" else 128
         assert -plus <= d["mini"] <= d["maxi"] < 256 - plus
-        r += X.coder(X.REGLAGES.get(n, ""), 7) + bytes([S.CHAMPS.index(d["champ"]), d["mini"] + plus, d["maxi"] + plus,
-                                                        FORMATS.index(d["f"]), d["arg"]])
+        r += (adresse + ou[X.REGLAGES[n]]).to_bytes(2, "little") + bytes([S.CHAMPS.index(d["champ"]), d["mini"] + plus, d["maxi"] + plus,
+                                                                          FORMATS.index(d["f"]), d["arg"]])
     return r
 
 
+def table_sections(adresse):
+    ou = table_noms()[1]
+    return b"".join((adresse + ou[X.SECTIONS[n]]).to_bytes(2, "little") for n in SECTIONS)
+
+
 def table_pages():
-    """16 octets par page : combien de réglages, lesquels."""
-    return b"".join(bytes([len(p)] + [NOMS.index(n) for n in p]).ljust(16, b"\0") for p in PAGES)
+    """18 octets par page : 0 rien, 1 + un réglage, 128 + un titre."""
+    code = lambda n: 0 if not n else 128 + SECTIONS.index(n[1:]) if n[0] == "§" else 1 + NOMS.index(n)       # noqa: E731
+    return b"".join(bytes(code(n) for n in p).ljust(RANGEES, b"\0") for p in PAGES)
 
 
 def table_mots():
-    return b"".join(X.coder(m, 5) for l in MOTS.values() for m in l)
+    return b"".join(X.coder(m.rjust(X.LARGE_VALEUR)) for l in MOTS.values() for m in l)
+
+
+def quatre(texte):
+    """Quatre lettres en deux octets : 0 à 9, 10 pour la virgule, 15 pour un espace."""
+    n = [15 if c == " " else 10 if c in ",." else int(c) for c in texte.rjust(4)]
+    return bytes([n[0] << 4 | n[1], n[2] << 4 | n[3]])
+
+
+CHIFFRES = bytes([X.CODE[c] for c in "0123456789"] + [X.CODE[X.decimal(".")]] + [0] * 5)       # ce que dessine chacun de ces nombres
 
 
 def table_temps():
-    return b"".join(X.coder(x, 5) for x in TEMPS)
+    return b"".join(quatre(x) for x, _ in TEMPS)
 
 
 def table_hertz():
-    return b"".join(X.coder(x, 5) for x in HERTZ)
+    return b"".join(quatre(x) for x in HERTZ)
 
 
 def table_familles():
@@ -207,10 +245,9 @@ def table_familles():
 
 
 if __name__ == "__main__":
-    for titre, pages in (("riche", PAGES_RICHE), ("accords", PAGES_ACCORDS)):
-        for i, p in enumerate(pages):
-            print("%-8s f%d  %s" % (titre, i + 1, "  ".join(p)))
     b = S.bloc(S.SONS[0])
-    for p in PAGES_RICHE[:-1]:
-        for n in p:
-            print("  %-7s %s" % (X.REGLAGES[n], ecrire(n, b)))
+    for titre, pages in ((X.ONGLETS[0], PAGES_RICHE), (X.ONGLETS[1], PAGES_ACCORDS)):
+        for i, p in enumerate(pages):
+            print("f%d %s" % (i + 2, titre[i + 1]))
+            for n in p:
+                print("    " + ("" if not n else X.SECTIONS[n[1:]] if n[0] == "§" else "%-15s%s" % (X.REGLAGES[n], ecrire(n, b) if pages is PAGES_RICHE else "")))

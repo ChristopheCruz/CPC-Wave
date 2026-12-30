@@ -71,12 +71,12 @@ class Modele:
         rang = []
         for k, v in enumerate(self.voix):
             v["age"] = min(63, v["age"] + 1)
-            rang.append((255 if v["note"] == note else v["age"] | 128 * (v["et"] == 0) | 64 * (v["et"] == 3), k))
+            rang.append((255 if v["note"] == note else v["age"] | 128 * (v["et"] == 0) | 64 * (v["et"] == 3), -k))
         if not any(v["et"] for v in self.voix):
             self.f_ph = 0
         if s["lforet"]:
             self.l_ph = 0
-        v = self.voix[max(rang)[1]]
+        v = self.voix[-max(rang)[1]]
         piano = REPLI[note]
         v.update(note=note, et=1, max=64, ph=INVERSE[v["att"]] << 8, age=0, mo=0, sa=0, br=0, piano=piano + 12 * (piano < 36),
                  base=REPLI[note + s["transp"] & 255], vit=duree_reglee(s["att"], s["ctl"][6]), force=(fois(31 - (code & 31), s["vamp"]) + s["vol"]) & 255)

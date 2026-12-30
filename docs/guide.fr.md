@@ -19,15 +19,15 @@ Sans ce montage, le synthé marche quand même : les touches du CPC jouent les n
 **Les accords au clavier MIDI demandent la version 3.0.** Avec la 2.0, tout le reste marche, mais un son à accords ne joue qu'une note à la fois. MIDITEST marche avec les deux.
 
 1. Relie le Pro Micro au PC en USB.
-2. Ouvre [promicro/promicro.ino](../promicro/promicro.ino) dans l'IDE Arduino.
+2. Décompresse [promicro-v3.0.zip](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/promicro-v3.0.zip) et ouvre `promicro.ino` dans l'IDE Arduino.
 3. Dans **Outils**, choisis la carte **Arduino Leonardo** et son port.
 4. Clique sur **Téléverser**.
 5. Ouvre le moniteur série et tape `c`. La réponse doit commencer par `CPC-MIDI v3.0`.
 
-Avec `arduino-cli`, remplace COM10 par ton port :
+Avec `arduino-cli`, prends plutôt [promicro-v3.0.hex](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/promicro-v3.0.hex), et remplace COM10 par ton port :
 
 ```
-arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro/promicro-v3.0.hex
+arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v3.0.hex
 ```
 
 Si l'IDE ne voit pas la carte, relie RST à GND deux fois de suite : elle attend un programme pendant 8 secondes.
@@ -36,7 +36,7 @@ Si l'IDE ne voit pas la carte, relie RST à GND deux fois de suite : elle attend
 
 ## 3. Mettre la disquette sur un Gotek
 
-La disquette existe en trois langues : `cpc-wave-fr.dsk`, `cpc-wave-en.dsk` et `cpc-wave-es.dsk`.
+La disquette existe en [français](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-fr.dsk), en [anglais](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-en.dsk) et en [espagnol](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-es.dsk).
 
 Avec le firmware HxC, le Gotek retient **l'endroit** où se trouve chaque image sur la clé USB, pas son nom. Si tu remplaces une image par une autre du même nom, la lecture devient imprévisible : un programme peut marcher et un autre non ([explication, en anglais](https://github.com/keirf/flashfloppy/wiki/Image-Navigation-Modes)).
 
@@ -52,7 +52,7 @@ Si tu as quand même remplacé une image, refais les étapes 2 à 5 avant de t'e
 
 1. Alimente le Pro Micro.
 2. Tape `RUN"WAVE`. L'image ci-dessous apparaît, puis le synthé, au bout d'une vingtaine de secondes. Le numéro de la version est en haut à droite, et une barre avance sous l'image.
-3. Regarde le voyant **MIDI**, en haut à droite. Il se remplit dès que le Pro Micro répond.
+3. Regarde la deuxième ligne de l'écran : **MIDI:NON** devient **MIDI:OUI** dès que le Pro Micro répond.
 
 ![L'image de chargement](img/chargement-fr.png)
 
@@ -64,18 +64,18 @@ Tant que le Pro Micro n'a rien reçu du clavier MIDI, il joue do mi sol toutes l
 
 Le synthé a **112 sons prêts à l'emploi**, dans sept banques de seize. La huitième est pour les tiens.
 
-| Touche | Banque | Programmes MIDI |
+| N° | Banque | Programmes MIDI |
 |---|---|---|
-| f1 | Essentiels | 1 à 16 |
-| f2 | Basses | 17 à 32 |
-| f3 | Solos | 33 à 48 |
-| f4 | Nappes | 49 à 64 |
-| f5 | Claviers | 65 à 80 |
-| f6 | Voix et FX | 81 à 96 |
-| f7 | Accords | 97 à 112 |
-| f8 | Perso | 113 à 128 |
+| 1 | Essentiels | 1 à 16 |
+| 2 | Basses | 17 à 32 |
+| 3 | Solos | 33 à 48 |
+| 4 | Nappes | 49 à 64 |
+| 5 | Claviers | 65 à 80 |
+| 6 | Voix et FX | 81 à 96 |
+| 7 | Accords | 97 à 112 |
+| 8 | Perso | 113 à 128 |
 
-- **Sur le CPC :** f1 à f8 (le pavé numérique) choisissent la banque, TAB passe à la suivante, ↑ et ↓ choisissent le son.
+- **Sur le CPC :** ↑ et ↓ choisissent le son, ← et → la banque.
 - **Sur le clavier MIDI :** les programmes 1 à 128.
 
 La liste complète, avec l'effet de la molette sur chaque son : [les 112 sons](sounds.fr.md).
@@ -106,50 +106,58 @@ Ces sons sont plus simples que les autres : des carrés, sans tables d'ondes ni 
 
 - **Rangée du bas du clavier :** les notes blanches, à partir d'un do. La rangée juste au-dessus fait les noires.
 - **Rangée sous les chiffres :** l'octave suivante. Les chiffres font les noires.
-- **← et → :** une octave plus bas, une octave plus haut.
+- **SHIFT + ↑ ou ↓ :** une octave plus haut, une octave plus bas.
 - **ESPACE :** coupe le son.
-- **ESC :** quitte. Le synthé demande confirmation : ESC encore une fois pour redémarrer le CPC, ESPACE pour rester.
+- **ESC :** quitte. Le synthé demande confirmation : ESC encore une fois pour redémarrer le CPC, une autre touche pour rester.
 
 ## 9. Régler un son
 
-![L'éditeur, page du filtre](img/reglages-fr.png)
+![La page du filtre](img/reglages-fr.png)
 
-**RETURN** ouvre l'éditeur sur le son qui joue. Tu peux continuer à jouer : chaque changement s'entend tout de suite.
+**f2 à f5** ouvrent les réglages du son qui joue : ses ondes, son filtre, son volume, son LFO. Ces touches sont sur le pavé numérique. Tu peux continuer à jouer : chaque changement s'entend et se voit tout de suite.
 
 | Touche | Effet |
 |---|---|
 | ↑ ↓ | choisir un réglage |
 | ← → | changer sa valeur ; plus vite si tu gardes la touche enfoncée |
-| f1 à f7, ou TAB | changer de page (f1 à f5 pour un son à accords) |
-| ESC | fermer l'éditeur |
+| SHIFT + ← → | aller de dix en dix |
+| f1 à f6, ou TAB | changer de page |
+| DEL | revenir au son d'origine |
+| ESC | revenir au jeu |
+
+Pour un son à accords, f2 et f3 s'appellent MOTIF et BRUIT.
 
 Une étoile après le nom rappelle que le son a changé. Il reste ainsi tant que tu n'en choisis pas un autre.
 
-Chaque réglage est expliqué dans [les réglages de l'éditeur](settings.fr.md).
+Chaque réglage est expliqué dans [les réglages d'un son](settings.fr.md).
+
+<a id="save"></a>
 
 ## 10. Enregistrer un son
 
-![La page « Son »](img/enregistrer-fr.png)
+![La page du disque](img/enregistrer-fr.png)
 
 1. Laisse la disquette du synthé dans le lecteur A. Elle ne doit pas être protégée en écriture.
-2. Dans l'éditeur, va à la dernière page (**f7**, ou **f5** pour un son à accords).
-3. Pour changer le nom, appuie sur RETURN sur la première ligne, écris, puis RETURN. Dix lettres au plus.
-4. Choisis une **place**, de 1 à 16. La ligne du dessous montre ce qui s'y trouve déjà, et qui sera remplacé.
-5. Va sur **Enregistrer** et appuie sur RETURN.
+2. Appuie sur **f6**. La page DISQ montre les seize places de la banque 8.
+3. Choisis une place avec ↑ et ↓. Si un son s'y trouve déjà, il sera remplacé.
+4. Pour changer le nom, appuie sur **COPY**, écris dix lettres au plus, puis appuie sur ENTER.
+5. Appuie sur **ENTER** (ou RETURN) pour enregistrer.
 
-Le son se coupe pendant trois à six secondes, le temps d'écrire. Le message « Enregistré ! » confirme. Le son est maintenant dans la banque 8, et il sera là au prochain démarrage.
+Le son se coupe pendant trois à six secondes, le temps d'écrire. Le message « ENREGISTRE ! » confirme. Le son est maintenant dans la banque 8, et il sera là au prochain démarrage.
 
-Les sons d'origine ne changent jamais. **Rétablir** annule tes réglages.
+Les sons d'origine ne changent jamais. **DEL** annule tes réglages.
 
 Pour emporter tes sons sur une nouvelle version du synthé, copie le fichier `USER.BNK` d'une disquette à l'autre.
 
 ## 11. L'écran
 
-- **Osc A, Osc B :** l'image lue par chaque oscillateur. Elle change quand le son parcourt ses ondes.
-- **Filtre :** ce qui passe, du grave à gauche à l'aigu à droite. La bosse est la résonance.
-- **Vol, Env, LFO :** le volume, la deuxième enveloppe et le LFO, l'un sur l'autre.
-- **Sortie :** l'onde envoyée à la puce.
-- **Voix 1, 2, 3 :** pour un son à accords, le carré de chaque voix ; leurs volumes sont dans le quatrième cadre.
+- **En haut :** les six pages, puis le son choisi, la liaison MIDI et la note qui joue.
+- **ONDE A, ONDE B :** l'image lue par chaque oscillateur. Elle change quand le son parcourt ses ondes.
+- **FILTRE :** ce qui passe, du grave à gauche à l'aigu à droite. La bosse est la résonance.
+- **ENVELOPPE :** le volume pendant la vie d'une note. En jaune, ce qui se passe une fois la touche relâchée.
+- **SORTIE :** l'onde envoyée à la puce.
+- **VOIX 1, 2, 3 :** pour un son à accords, la note et le carré de chaque voix.
+- **VOLUME et LFO**, sur les pages f4 et f5 : leur mouvement en direct.
 - **Piano :** les notes qui jouent.
 
 ## 12. Si ça ne marche pas
@@ -157,13 +165,13 @@ Pour emporter tes sons sur une nouvelle version du synthé, copie le fichier `US
 | Ce que tu vois | À vérifier |
 |---|---|
 | « Fichier illisible ou abime » | Sur un Gotek HxC, choisis l'image à nouveau ([partie 3](#gotek)). |
-| Le voyant MIDI reste vide | Le Pro Micro est-il alimenté ? A-t-il la version 3.0 ? Le fil STROBE est-il bien relié ? |
-| Le voyant est plein, mais aucune note | Le voyant RX du Pro Micro clignote-t-il quand tu joues ? Sinon, c'est le module MIDI ou son câble. |
+| MIDI:NON reste affiché | Le Pro Micro est-il alimenté ? A-t-il la version 3.0 ? Le fil STROBE est-il bien relié ? |
+| MIDI:OUI, mais aucune note | Le voyant RX du Pro Micro clignote-t-il quand tu joues ? Sinon, c'est le module MIDI ou son câble. |
 | Un son à accords ne joue qu'une note | Le Pro Micro a encore la version 2.0 ([partie 2](#2-mettre-à-jour-le-pro-micro)). |
-| « Protégé » à l'enregistrement | Enlève la protection de la disquette, ou de l'image sur la clé USB. |
-| « Pas de disque » | Le lecteur A est vide, ou aucune image n'est choisie sur le Gotek. |
-| « Sans USER.BNK » | Ce n'est pas la disquette du synthé. |
-| « Erreur disque » | L'écriture a échoué. Essaie encore, ou avec une copie de la disquette. |
+| « DISQUE PROTEGE » | Enlève la protection de la disquette, ou de l'image sur la clé USB. |
+| « PAS DE DISQUE » | Le lecteur A est vide, ou aucune image n'est choisie sur le Gotek. |
+| « SANS USER.BNK » | Ce n'est pas la disquette du synthé. |
+| « ERREUR DISQUE » | L'écriture a échoué. Essaie encore, ou avec une copie de la disquette. |
 | « Il faut un CPC de 128 Ko (6128). » | Le programme ne tourne pas sur un 464 ou un 664. |
 
 Pour être sûr du fil STROBE : pendant que le synthé tourne, tape `c` plusieurs fois dans le moniteur série. Le nombre d'impulsions doit augmenter.

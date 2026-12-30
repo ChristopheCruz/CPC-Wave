@@ -6,15 +6,17 @@
     python tools/gen_site.py --voisins <dossier>  aussi les images des projets voisins (dossier où CPC-SEQ-16 et CPC-MIDI sont clonés)
 
 **Après un changement de l'écran du synthé** : build.sh, puis --captures.  Toutes les
-captures viennent de docs/img/ : jeu, accords, reglages et enregistrer sont prises par
-tools/vues.py dans le CPC simulé, chargement par build.sh.
+captures viennent de docs/img/ : celles des pages du synthé sont prises par tools/vues.py
+dans le CPC simulé (ROM_CPC = une ROM de CPC 6128, pour ses vraies lettres), chargement
+par build.sh.
 **Après un changement du son** : RASM=... python tools/gen_audio.py refait les 112 extraits.
 
 Trois pages par langue.  L'accueil est écrit ici, dans les trois langues au même endroit,
 par tr(français, anglais, espagnol).  Le mode d'emploi et les réglages sont docs/guide*.md
 et docs/settings*.md, mis en page : on ne corrige que les .md.  Les noms des sons et
 l'effet de la molette viennent de docs/sounds*.md (tools/gen_docs.py), les airs de
-tools/gen_audio.py, les schémas de tools/site/, la version du firmware de promicro/.
+tools/gen_audio.py, les schémas de tools/site/, les noms et les adresses des fichiers à
+télécharger de tools/gen_release.py.
 tools/test_site.py vérifie que les pages sont à jour.
 
 GitHub Pages sert le dossier docs/ de la branche main : le site est en ligne quelques
@@ -35,15 +37,15 @@ ROOT = os.path.dirname(HERE)
 DOCS = os.path.join(ROOT, "docs")
 sys.path.insert(0, HERE)
 import gen_audio  # noqa: E402
+import gen_release as R  # noqa: E402
 
 BASE = "https://christophecruz.github.io/CPC-Wave/"          # l'adresse du site
-GH = "https://github.com/ChristopheCruz/CPC-Wave"
-FICHIER = GH + "/blob/main/"                                 # voir un fichier
-BRUT = GH + "/raw/main/"                                     # le télécharger
+GH = R.GH
+FICHIER = GH + "/blob/main/"                                 # voir un fichier (les télécharger : R.lien)
 MIDI = {"en": "https://cpc-midi.slr-ai.com/tutorial.html", "fr": "https://cpc-midi.slr-ai.com/fr/tutoriel.html", "es": "https://cpc-midi.slr-ai.com/es/tutorial.html"}
 
 # Ce qui changera avec le moteur (mesuré par tools/test_ensemble.py et tools/test_accords.py, en simulation)
-RETARD_RICHE, RETARD_ACCORDS = (11, 14), (3, 5)              # ms, valeurs médianes, de la touche au son
+RETARD_RICHE, RETARD_ACCORDS = (11, 14), (4, 6)              # ms, valeurs médianes, de la touche au son
 POINTS = 15625                                               # par seconde
 
 PAGES = {   # langue : accueil, mode d'emploi, réglages
@@ -102,19 +104,6 @@ def source(nom, langue=None):
     """docs/guide.md, docs/guide.fr.md..."""
     langue = langue or L
     return nom + (".md" if langue == "en" else ".%s.md" % langue)
-
-
-def firmware():
-    return re.search(r"CPC-MIDI v(\d\.\d)", lire("promicro", "promicro.ino"))[1]
-
-
-def disquette(langue=None):
-    return "cpc-wave-%s.dsk" % (langue or L)
-
-
-def version():
-    """Le numéro en haut à droite de l'image de chargement."""
-    return re.search(r'^VERSION = "(V\d+)"', lire("tools", "gen_screen.py"), re.M)[1]
 
 
 def taille(image):
@@ -373,21 +362,32 @@ def accueil(p):
     # les écrans
     c += section("screens", tr("Ce qu'il sait faire", "What it can do", "Lo que sabe hacer"),
         '<div class="gallery">\n' +
-        ecran(p, "jeu", tr("Le synthé en plein jeu : la liste des sons, les deux ondes, le filtre, les enveloppes, la sortie et un piano",
-                           "The synth while playing: the list of sounds, both waves, the filter, the envelopes, the output and a piano",
-                           "El sintetizador en pleno juego: la lista de sonidos, las dos ondas, el filtro, las envolventes, la salida y un piano"),
+        ecran(p, "jeu", tr("Le synthé en plein jeu : la liste des sons à gauche ; les deux ondes, le filtre, l'enveloppe et la sortie à droite ; un piano en bas",
+                           "The synth while playing: the list of sounds on the left; both waves, the filter, the envelope and the output on the right; a piano at the bottom",
+                           "El sintetizador en pleno juego: la lista de sonidos a la izquierda; las dos ondas, el filtro, la envolvente y la salida a la derecha; un piano abajo"),
               tr("Des sons riches, une note à la fois", "Rich sounds, one note at a time", "Sonidos ricos, una nota a la vez"),
-              tr("L'écran montre les ondes, le filtre et les enveloppes pendant leur calcul.", "The screen shows the waves, the filter and the envelopes while they are computed.",
-                 "La pantalla muestra las ondas, el filtro y las envolventes mientras se calculan.")) +
+              tr("Les ondes, le filtre et la sortie bougent à l'écran avec la note que tu joues.", "The waves, the filter and the output move on screen with the note you play.",
+                 "Las ondas, el filtro y la salida se mueven en la pantalla con la nota que tocas.")) +
         ecran(p, "accords", tr("Un son à accords : trois voix, trois touches du piano allumées", "A chord sound: three voices, three lit piano keys",
                                "Un sonido de acordes: tres voces, tres teclas del piano encendidas"),
               tr("Des accords de trois notes", "Three-note chords", "Acordes de tres notas"),
               tr("Avec les carrés de la puce, un motif et un vibrato. Sans tables d'ondes ni filtre.", "With the chip's square waves, a pattern and a vibrato. No wavetables or filter here.",
                  "Con las ondas cuadradas del chip, un patrón y un vibrato. Sin tablas de ondas ni filtro.")) +
-        ecran(p, "reglages", tr("L'éditeur, page du filtre", "The editor, filter page", "El editor, página del filtro"),
-              tr("Un éditeur à l'écran", "An on-screen editor", "Un editor en pantalla"),
-              tr("<kbd>RETURN</kbd> l'ouvre. Chaque changement s'entend pendant que tu joues. %s.", "<kbd>RETURN</kbd> opens it. You hear every change while you play. %s.",
-                 "<kbd>RETURN</kbd> lo abre. Cada cambio se oye mientras tocas. %s.") % lien(reglages, tr("Tous les réglages", "All the settings", "Todos los ajustes"))) +
+        ecran(p, "ondes", tr("La page des ondes : les deux oscillateurs, leurs courbes et leurs réglages", "The waves page: both oscillators, their curves and their settings",
+                             "La página de las ondas: los dos osciladores, sus curvas y sus ajustes"),
+              tr("Des ondes qui se transforment", "Waves that change shape", "Ondas que se transforman"),
+              tr("Chaque oscillateur glisse d'une image à l'autre de sa table, pendant la note.", "Each oscillator slides from one picture of its table to the next, during the note.",
+                 "Cada oscilador se desliza de una imagen de su tabla a otra, durante la nota.")) +
+        ecran(p, "reglages", tr("La page du filtre : sa courbe et ses réglages", "The filter page: its curve and its settings", "La página del filtro: su curva y sus ajustes"),
+              tr("Tous les réglages à l'écran", "Every setting on screen", "Todos los ajustes en la pantalla"),
+              tr("<kbd class=\"fn\">f2</kbd> à <kbd class=\"fn\">f6</kbd> les ouvrent. Chaque changement s'entend et se voit pendant que tu joues. %s.",
+                 "<kbd class=\"fn\">f2</kbd> to <kbd class=\"fn\">f6</kbd> open them. You hear and see every change while you play. %s.",
+                 "<kbd class=\"fn\">f2</kbd> a <kbd class=\"fn\">f6</kbd> los abren. Cada cambio se oye y se ve mientras tocas. %s.") % lien(reglages, tr("La liste complète", "The full list", "La lista completa"))) +
+        ecran(p, "lfo", tr("La page du LFO : la seconde enveloppe et la forme du mouvement", "The LFO page: the second envelope and the shape of the movement",
+                           "La página del LFO: la segunda envolvente y la forma del movimiento"),
+              tr("Du mouvement", "Movement", "Movimiento"),
+              tr("Une seconde enveloppe et un LFO font bouger les ondes, le filtre ou la hauteur.", "A second envelope and an LFO move the waves, the filter or the pitch.",
+                 "Una segunda envolvente y un LFO mueven las ondas, el filtro o el tono.")) +
         ecran(p, "enregistrer", tr("La page qui enregistre un son", "The page that saves a sound", "La página que guarda un sonido"),
               tr("Tes sons sur la disquette", "Your sounds on the disk", "Tus sonidos en el disco"),
               tr("Seize places, dans une banque à toi.", "Sixteen slots, in a bank of your own.", "Dieciséis lugares, en un banco tuyo.")) + "</div>\n" +
@@ -425,26 +425,27 @@ def accueil(p):
     c += section("start", tr("Commencer", "Get started", "Empezar"),
         "<h3>%s</h3>\n" % tr("Sans rien brancher", "With nothing to wire", "Sin conectar nada") +
         etapes(tr("Copie %s sur ton Gotek ou sur une vraie disquette. Il faut un <strong>CPC 6128</strong>.", "Copy %s to your Gotek or to a real disk. You need a <strong>CPC 6128</strong>.",
-                  "Copia %s en tu Gotek o en un disco real. Hace falta un <strong>CPC 6128</strong>.") % lien(BRUT + "build/" + disquette(), disquette()),
+                  "Copia %s en tu Gotek o en un disco real. Hace falta un <strong>CPC 6128</strong>.") % lien(R.lien(R.disquette(L)), R.disquette(L)),
                tr("Tape <code>RUN\"WAVE</code>. Le synthé arrive après une vingtaine de secondes.", "Type <code>RUN\"WAVE</code>. The synth appears after about twenty seconds.",
                   "Escribe <code>RUN\"WAVE</code>. El sintetizador aparece al cabo de unos veinte segundos."),
-               tr("Joue avec la rangée du bas du clavier : les notes blanches, à partir d'un do. <kbd class=\"fn\">f1</kbd> à <kbd class=\"fn\">f8</kbd> choisissent la banque, <kbd>↑</kbd> <kbd>↓</kbd> le son.",
-                  "Play on the bottom row of the keyboard: the white notes, starting from a C. <kbd class=\"fn\">f1</kbd> to <kbd class=\"fn\">f8</kbd> select the bank, <kbd>↑</kbd> <kbd>↓</kbd> the sound.",
-                  "Toca con la fila inferior del teclado: las notas blancas, a partir de un do. <kbd class=\"fn\">f1</kbd> a <kbd class=\"fn\">f8</kbd> eligen el banco, <kbd>↑</kbd> <kbd>↓</kbd> el sonido.")) +
+               tr("Joue avec la rangée du bas du clavier : les notes blanches, à partir d'un do. <kbd>↑</kbd> <kbd>↓</kbd> choisissent un son, <kbd>←</kbd> <kbd>→</kbd> une banque.",
+                  "Play on the bottom row of the keyboard: the white notes, starting from a C. <kbd>↑</kbd> <kbd>↓</kbd> choose a sound, <kbd>←</kbd> <kbd>→</kbd> a bank.",
+                  "Toca con la fila inferior del teclado: las notas blancas, a partir de un do. <kbd>↑</kbd> <kbd>↓</kbd> eligen un sonido, <kbd>←</kbd> <kbd>→</kbd> un banco.")) +
         "<h3>%s</h3>\n" % tr("Avec un clavier MIDI", "With a MIDI keyboard", "Con un teclado MIDI") +
         etapes(tr("Fais %s : un module MIDI, un Pro Micro et quelques fils sur la prise imprimante.", "Build %s: a MIDI module, a Pro Micro and a few wires on the printer port.",
                   "Haz %s: un módulo MIDI, un Pro Micro y unos cables en el puerto de impresora.") % lien("#wiring", tr("le câblage", "the wiring", "el cableado")),
-               tr("Mets la version %s du firmware dans le Pro Micro : ouvre %s dans l'IDE Arduino, carte « Arduino Leonardo ».", "Put version %s of the firmware in the Pro Micro: open %s in the Arduino IDE, “Arduino Leonardo” board.",
-                  "Pon la versión %s del firmware en el Pro Micro: abre %s en el IDE de Arduino, placa «Arduino Leonardo».") % (firmware(), lien(BRUT + "promicro/promicro.ino", "promicro.ino")),
-               tr("Alimente le Pro Micro, puis tape <code>RUN\"WAVE</code>. Le voyant MIDI, en haut à droite, se remplit.", "Power the Pro Micro, then type <code>RUN\"WAVE</code>. The MIDI light, at the top right, fills in.",
-                  "Alimenta el Pro Micro y escribe <code>RUN\"WAVE</code>. El indicador MIDI, arriba a la derecha, se llena.")) +
+               tr("Mets la version %s du firmware dans le Pro Micro : décompresse %s, ouvre <code>promicro.ino</code> dans l'IDE Arduino, carte « Arduino Leonardo », et téléverse.",
+                  "Put version %s of the firmware in the Pro Micro: unzip %s, open <code>promicro.ino</code> in the Arduino IDE, “Arduino Leonardo” board, and upload.",
+                  "Pon la versión %s del firmware en el Pro Micro: descomprime %s, abre <code>promicro.ino</code> en el IDE de Arduino, placa «Arduino Leonardo», y súbelo.") % (R.FIRMWARE, lien(R.lien(R.ZIP), R.ZIP)),
+               tr("Alimente le Pro Micro, puis tape <code>RUN\"WAVE</code>. <code>MIDI:OUI</code> s'affiche en haut de l'écran.", "Power the Pro Micro, then type <code>RUN\"WAVE</code>. <code>MIDI:ON</code> appears at the top of the screen.",
+                  "Alimenta el Pro Micro y escribe <code>RUN\"WAVE</code>. <code>MIDI:SI</code> aparece arriba en la pantalla.")) +
         '<div class="callout"><p>%s</p></div>\n' % tr(
             "<strong>Sur un Gotek avec le firmware HxC, donne toujours un nouveau nom à une nouvelle disquette.</strong> Sinon, le chargement peut échouer : %s.",
             "<strong>On a Gotek with the HxC firmware, always give a new disk image a new name.</strong> Otherwise loading may fail: %s.",
             "<strong>En un Gotek con el firmware HxC, da siempre un nombre nuevo a cada disco nuevo.</strong> Si no, la carga puede fallar: %s.")
         % lien(guide + "#gotek", tr("voici pourquoi", "here is why", "este es el motivo")) +
         '<div class="actions"><a class="btn" href="%s">%s<small>%s</small></a></div>\n' % (
-            guide, tr("Mode d'emploi", "User guide", "Guía de uso"), tr("jeu, éditeur, enregistrement, pannes", "playing, editor, saving, fixes", "tocar, editor, guardar, averías")))
+            guide, tr("Mode d'emploi", "User guide", "Guía de uso"), tr("jeu, réglages, enregistrement, pannes", "playing, settings, saving, fixes", "tocar, ajustes, guardar, averías")))
 
     # le câblage
     c += section("wiring", tr("Le câblage", "The wiring", "El cableado"),
@@ -467,43 +468,45 @@ def accueil(p):
         % lien(MIDI[L], tr("Le tutoriel de CPC-MIDI", "The CPC-MIDI tutorial", "El tutorial de CPC-MIDI")))
 
     # télécharger
-    autres = tuple(lien(BRUT + "build/" + disquette(x), tr(*nom)) for x, nom in (
+    autres = tuple(lien(R.lien(R.disquette(x)), tr(*nom)) for x, nom in (
         ("en", ("anglais", "English", "inglés")), ("fr", ("français", "French", "francés")), ("es", ("espagnol", "Spanish", "español"))) if x != L)
-    fw = "promicro-v%s.hex" % firmware()
     c += section("download", tr("Télécharger", "Download", "Descargar"),
         table((tr("Fichier", "File", "Archivo"), tr("À quoi il sert", "What it is for", "Para qué sirve")),
-              [("<strong>%s</strong>" % lien(BRUT + "build/" + disquette(), disquette()),
+              [("<strong>%s</strong>" % lien(R.lien(R.disquette(L)), R.disquette(L)),
                 tr("La disquette du synthé en français, pour un Gotek, une vraie disquette ou un émulateur. Elle existe aussi en %s et en %s.",
                    "The synth disk in English, for a Gotek, a real disk or an emulator. It also comes in %s and %s.",
                    "El disco del sintetizador en español, para un Gotek, un disco real o un emulador. También existe en %s y en %s.") % autres),
-               ("<strong>%s</strong>" % lien(BRUT + "promicro/promicro.ino", "promicro.ino"),
+               ("<strong>%s</strong>" % lien(R.lien(R.ZIP), R.ZIP),
                 tr("Le firmware %s du Pro Micro, à ouvrir dans l'IDE Arduino. Il marche aussi avec MIDITEST, le programme de CPC-MIDI.",
                    "The Pro Micro firmware %s, to open in the Arduino IDE. It also works with MIDITEST, the CPC-MIDI program.",
-                   "El firmware %s del Pro Micro, para abrirlo en el IDE de Arduino. También funciona con MIDITEST, el programa de CPC-MIDI.") % firmware()),
-               ("<strong>%s</strong>" % lien(BRUT + "promicro/" + fw, fw), tr("Le même, déjà compilé, pour arduino-cli.", "The same, already compiled, for arduino-cli.", "El mismo, ya compilado, para arduino-cli."))],
+                   "El firmware %s del Pro Micro, para abrirlo en el IDE de Arduino. También funciona con MIDITEST, el programa de CPC-MIDI.") % R.FIRMWARE),
+               ("<strong>%s</strong>" % lien(R.lien(R.HEX), R.HEX), tr("Le même, déjà compilé, pour arduino-cli.", "The same, already compiled, for arduino-cli.", "El mismo, ya compilado, para arduino-cli."))],
               "fichiers") +
-        "<p>%s</p>\n" % tr("Ces fichiers sont les plus récents du dépôt (la disquette affiche « %s » au chargement). Il n'y a pas encore de version numérotée.",
-                           "These are the latest files in the repository (the disk shows “%s” while loading). There is no numbered release yet.",
-                           "Estos archivos son los más recientes del repositorio (el disco muestra «%s» al cargar). Todavía no hay una versión numerada.") % version())
+        "<p>%s</p>\n" % tr("C'est la version %s : son numéro s'affiche en haut à droite de l'image de chargement. %s.",
+                           "This is version %s: its number shows at the top right of the loading picture. %s.",
+                           "Es la versión %s: su número aparece arriba a la derecha de la imagen de carga. %s.") % (R.VERSION, lien(R.PAGE, tr("Ce qui a changé", "What has changed", "Lo que ha cambiado"))))
 
     # où en est-on
-    def verdict(texte):
-        return '<span class="verdict oui">%s</span>' % texte
+    def verdict(texte, genre="oui"):
+        return '<span class="verdict %s">%s</span>' % (genre, texte)
     c += section("status", tr("Où en est le projet", "Where the project stands", "Cómo va el proyecto"),
-        '<p class="vu">%s</p>\n' % tr("<strong>Il marche sur un vrai CPC 6128</strong> : les banques, l'éditeur et les accords aussi, depuis le 30 décembre 2026.",
-                                      "<strong>It works on a real CPC 6128</strong>, sound banks, editor and chords included, since 30 December 2026.",
-                                      "<strong>Funciona en un CPC 6128 real</strong>, con los bancos, el editor y los acordes, desde el 30 de diciembre de 2026.") +
+        '<p class="vu">%s</p>\n' % tr("<strong>Il marche sur un vrai CPC 6128</strong> : les 112 sons, l'enregistrement, les accords et le nouvel écran, depuis le 30 décembre 2026.",
+                                      "<strong>It works on a real CPC 6128</strong>, with the 112 sounds, saving, chords and the new screen, since 30 December 2026.",
+                                      "<strong>Funciona en un CPC 6128 real</strong>, con los 112 sonidos, el guardado, los acordes y la nueva pantalla, desde el 30 de diciembre de 2026.") +
         '<div class="callout"><p>%s</p></div>\n' % tr(
-            "<strong>Des sons grésillent encore.</strong> C'est la prochaine amélioration du moteur. Les disquettes et les extraits de cette page suivront.",
-            "<strong>Some sounds still crackle.</strong> This is the next improvement to the engine. The disks and the clips on this page will follow.",
-            "<strong>Algunos sonidos todavía chisporrotean.</strong> Es la próxima mejora del motor. Los discos y los extractos de esta página se actualizarán después.") +
+            "<strong>Des sons grésillent encore.</strong> La V5 a retiré une partie de ce bruit, la suite est en préparation.",
+            "<strong>Some sounds still crackle.</strong> V5 removed part of this noise, and the next step is being prepared.",
+            "<strong>Algunos sonidos todavía chisporrotean.</strong> La V5 quitó una parte de ese ruido, y el siguiente paso está en preparación.") +
         table((tr("Date", "Date", "Fecha"), tr("Essai sur le vrai CPC", "Test on the real CPC", "Prueba en el CPC real"), tr("Résultat", "Result", "Resultado")), [
             ("<strong>%s</strong>" % tr("24 déc. 2026", "24 Dec. 2026", "24 dic. 2026"), tr("Le moteur, avec six démos calculées d'avance", "The engine, with six demos computed beforehand", "El motor, con seis demos calculadas de antemano"),
              verdict(tr("Même son", "Same sound", "Mismo sonido")) + " " + tr("que la simulation", "as the simulation", "que la simulación")),
             ("<strong>%s</strong>" % tr("29 déc. 2026", "29 Dec. 2026", "29 dic. 2026"), tr("Le synthé joué au clavier MIDI, seize sons", "The synth played from a MIDI keyboard, sixteen sounds", "El sintetizador tocado con un teclado MIDI, dieciséis sonidos"),
              verdict(tr("Ça marche", "It works", "Funciona"))),
             ("<strong>%s</strong>" % tr("30 déc. 2026", "30 Dec. 2026", "30 dic. 2026"), tr("Les 112 sons, l'éditeur, les accords", "The 112 sounds, the editor, the chords", "Los 112 sonidos, el editor, los acordes"),
-             verdict(tr("Ça marche", "It works", "Funciona")) + " " + tr("mais des sons grésillent", "but some sounds crackle", "pero algunos sonidos chisporrotean"))]))
+             verdict(tr("Ça marche", "It works", "Funciona")) + " " + tr("mais des sons grésillent", "but some sounds crackle", "pero algunos sonidos chisporrotean")),
+            ("<strong>%s</strong>" % tr("30 déc. 2026", "30 Dec. 2026", "30 dic. 2026"), tr("Les mêmes sons, avec moins de grésillement (V5)", "The same sounds, with less crackle (V5)", "Los mismos sonidos, con menos chisporroteo (V5)"),
+             verdict(tr("C'est mieux", "Better", "Mejor")) + " " + tr("mais des sons grésillent encore", "but some sounds still crackle", "pero algunos sonidos todavía chisporrotean")),
+            ("<strong>%s</strong>" % tr("30 déc. 2026", "30 Dec. 2026", "30 dic. 2026"), tr("Le nouvel écran (V6)", "The new screen (V6)", "La nueva pantalla (V6)"), verdict(tr("Ça marche", "It works", "Funciona")))]))
 
     # les projets voisins
     c += section("projects", tr("Les autres projets CPC", "More CPC projects", "Otros proyectos CPC"),
@@ -523,7 +526,7 @@ def accueil(p):
         % lien(FICHIER + {"en": "README.md", "fr": "README.fr.md", "es": "README.es.md"}[L] + "#dev", tr("le README", "the README", "el README")) +
         '<div class="thanks">\n<div><h3>%s</h3>\n%s</div>\n<div><h3>%s</h3>\n%s</div>\n</div>\n' % (
             tr("Documents", "Documents", "Documentos"), liste(
-                lien(guide, tr("Mode d'emploi", "User guide", "Guía de uso")), lien(reglages, tr("Les réglages de l'éditeur", "The editor's settings", "Los ajustes del editor")),
+                lien(guide, tr("Mode d'emploi", "User guide", "Guía de uso")), lien(reglages, tr("Les réglages d'un son", "The settings of a sound", "Los ajustes de un sonido")),
                 lien(FICHIER + "docs/moteur.md", tr("Le moteur sonore", "The sound engine (in French)", "El motor de sonido (en francés)")),
                 lien(FICHIER + "docs/liaison.md", tr("La liaison avec le Pro Micro", "The link with the Pro Micro (in French)", "La conexión con el Pro Micro (en francés)")),
                 lien(FICHIER + "docs/essai.md", tr("Les essais sur le vrai CPC", "The tests on the real CPC (in French)", "Las pruebas en el CPC real (en francés)"))),
@@ -582,7 +585,7 @@ def cellules(l):
 def document(nom, p):
     """docs/<nom>.md dans la langue en cours -> (titre, premier paragraphe, [(ancre, titre)], corps)."""
     lignes, out, sommaire = lire("docs", source(nom)).split("\n"), [], []
-    titre, premier, i, id_main = lignes[0][2:], None, 1, None
+    titre, premier, i, id_main, vus = lignes[0][2:], None, 1, None, {}
     while i < len(lignes):
         l = lignes[i]
         i += 1
@@ -595,6 +598,8 @@ def document(nom, p):
         m = re.match(r"(#+) (.+)", l)
         if m:
             a = ancre(m[2])
+            vus[a] = vus.get(a, 0) + 1
+            a += "-%d" % (vus[a] - 1) if vus[a] > 1 else ""              # (comme GitHub, pour un titre qui revient)
             n, t = len(m[1]), enligne(m[2], p)
             if n == 2:
                 sommaire.append((a, t))
@@ -608,7 +613,7 @@ def document(nom, p):
             j = i
             while j < len(lignes) and lignes[j].startswith("|"):
                 j += 1
-            out.append(table([enligne(x, p) for x in cellules(l)], [[enligne(x, p) for x in cellules(y)] for y in lignes[i + 1:j]], "reglages" if len(cellules(l)) == 3 else ""))
+            out.append(table([enligne(x, p) for x in cellules(l)], [[enligne(x, p) for x in cellules(y)] for y in lignes[i + 1:j]], "reglages" if len(cellules(l)) == 4 else ""))
             i = j
         elif re.match(r"- |\d+\. ", l):
             ordre, points = l[0] != "-", [l]
@@ -641,16 +646,16 @@ def page_md(nom, p, etiquette, desc):
 
 def mode_d_emploi(p):
     return page_md("guide", p, tr("CPC-WAVE, PAS À PAS", "CPC-WAVE, STEP BY STEP", "CPC-WAVE, PASO A PASO"),
-                   tr("Le mode d'emploi de CPC-Wave : le matériel, la disquette sur un Gotek, le jeu au clavier MIDI ou au clavier du CPC, les accords, l'éditeur, l'enregistrement des sons et les pannes.",
-                      "The CPC-Wave user guide: the hardware, the disk on a Gotek, playing from a MIDI keyboard or from the CPC's keys, chords, the editor, saving sounds and fixing problems.",
-                      "La guía de uso de CPC-Wave: el material, el disco en un Gotek, tocar con un teclado MIDI o con las teclas del CPC, los acordes, el editor, guardar sonidos y resolver problemas."))
+                   tr("Le mode d'emploi de CPC-Wave : le matériel, la disquette sur un Gotek, le jeu au clavier MIDI ou au clavier du CPC, les accords, les réglages, l'enregistrement des sons et les pannes.",
+                      "The CPC-Wave user guide: the hardware, the disk on a Gotek, playing from a MIDI keyboard or from the CPC's keys, chords, the settings, saving sounds and fixing problems.",
+                      "La guía de uso de CPC-Wave: el material, el disco en un Gotek, tocar con un teclado MIDI o con las teclas del CPC, los acordes, los ajustes, guardar sonidos y resolver problemas."))
 
 
 def les_reglages(p):
-    return page_md("settings", p, tr("L'ÉDITEUR DE CPC-WAVE", "THE CPC-WAVE EDITOR", "EL EDITOR DE CPC-WAVE"),
-                   tr("Tous les réglages de l'éditeur de CPC-Wave, page par page : ondes, mouvement, filtre, enveloppes, LFO, niveaux et accords.",
-                      "Every setting of the CPC-Wave editor, page by page: waves, motion, filter, envelopes, LFO, levels and chords.",
-                      "Todos los ajustes del editor de CPC-Wave, página por página: ondas, movimiento, filtro, envolventes, LFO, niveles y acordes."))
+    return page_md("settings", p, tr("DE F2 À F6", "FROM F2 TO F6", "DE F2 A F6"),
+                   tr("Tous les réglages de CPC-Wave, page par page : ondes, filtre, volume, LFO, et ceux des sons à accords.",
+                      "Every CPC-Wave setting, page by page: waves, filter, volume, LFO, and those of the chord sounds.",
+                      "Todos los ajustes de CPC-Wave, página por página: ondas, filtro, volumen, LFO, y los de los sonidos de acordes."))
 
 
 # --- la page -----------------------------------------------------------------------------------------------------
@@ -782,7 +787,7 @@ def pages():
 
 # --- les images -----------------------------------------------------------------------------------------------------
 def captures():
-    """Les quatre écrans, dans les trois langues, par le vrai programme (tools/vues.py)."""
+    """Les écrans du synthé, dans les trois langues, par le vrai programme (tools/vues.py)."""
     if not os.path.exists(os.path.join(ROOT, "build", "loader.sym")):
         raise SystemExit("gen_site : lancer d'abord ./build.sh (les captures sont prises sur les disquettes)")
     for l in PAGES:

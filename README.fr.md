@@ -7,9 +7,9 @@
 Il se joue au clavier MIDI, ou avec les touches du CPC.
 Il offre 112 sons prêts à jouer, des accords de trois notes et un éditeur pour créer les tiens.
 
-<img src="docs/img/chargement-fr.png" width="50%" alt="L'image de chargement : une mer d'ondes sous un soleil couchant"> <img src="docs/img/jeu-fr.png" width="48%" alt="Le synthé en plein jeu : les deux ondes, le filtre, les enveloppes, la sortie et un piano">
+<img src="docs/img/chargement-fr.png" width="50%" alt="L'image de chargement : une mer d'ondes sous un soleil couchant"> <img src="docs/img/jeu-fr.png" width="48%" alt="Le synthé en plein jeu : les sons, les deux ondes, le filtre, l'enveloppe, la sortie et un piano">
 
-🎧 **[Écouter les 112 sons](https://christophecruz.github.io/CPC-Wave/fr/#sounds)** · 💾 **[Télécharger la disquette](https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-fr.dsk)** · 📖 **[Lire le mode d'emploi](docs/guide.fr.md)**
+🎧 **[Écouter les 112 sons](https://christophecruz.github.io/CPC-Wave/fr/#sounds)** · 💾 **[Télécharger la disquette](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-fr.dsk)** · 📖 **[Lire le mode d'emploi](docs/guide.fr.md)**
 
 🇫🇷 Français · [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md)
 
@@ -23,46 +23,46 @@ Il offre 112 sons prêts à jouer, des accords de trois notes et un éditeur pou
 | **en jouer avec les touches du CPC** | un CPC 6128, avec un Gotek ou son lecteur de disquettes |
 | **en jouer au clavier MIDI** | la même chose, plus un module MIDI 6N138, un Pro Micro 5 V, deux résistances de 470 Ω et une fiche pour la prise imprimante |
 
-> **Il marche sur un vrai CPC 6128**, avec les banques, l'éditeur et les accords ([les essais](#essais)). **Des sons grésillent encore :** c'est en cours d'amélioration.
+> **Il marche sur un vrai CPC 6128**, nouvel écran compris ([les essais](#essais)). Des sons grésillent encore : c'est en cours d'amélioration.
 
 ## 💾 Commencer
 
-1. **Disquette.** Copie [`cpc-wave-fr.dsk`](https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-fr.dsk) sur ton Gotek ou sur une vraie disquette. Elle existe aussi en [anglais](https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-en.dsk) et en [espagnol](https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-es.dsk).
+1. **Disquette.** Copie [`cpc-wave-v6-fr.dsk`](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-fr.dsk) sur ton Gotek ou sur une vraie disquette. Elle existe aussi en [anglais](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-en.dsk) et en [espagnol](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-es.dsk).
 2. **Lancement.** Tape `RUN"WAVE`. Le synthé arrive après une vingtaine de secondes.
-3. **Jeu.** La rangée du bas du clavier joue les notes blanches. `f1` à `f8` choisissent une banque, `↑` `↓` un son, `RETURN` ouvre l'éditeur.
+3. **Jeu.** La rangée du bas du clavier joue les notes blanches. `↑` `↓` choisissent un son, `←` `→` une banque. `f2` à `f5` ouvrent ses réglages, `f6` l'enregistre.
 
 **Pour jouer au clavier MIDI**, fais d'abord ceci :
 
 1. **Câblage.** Relie le module et le Pro Micro à la prise imprimante, comme [plus bas](#wiring). Le CPC n'est ni ouvert, ni modifié.
-2. **Firmware.** Ouvre [`promicro.ino`](promicro/promicro.ino) dans l'IDE Arduino, choisis la carte « Arduino Leonardo » et téléverse. Les accords demandent la version 3.0.
-3. **Alimentation.** Allume le Pro Micro, puis tape `RUN"WAVE`. Le voyant MIDI, en haut à droite de l'écran, se remplit.
+2. **Firmware.** Décompresse [`promicro-v3.0.zip`](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/promicro-v3.0.zip), ouvre `promicro.ino` dans l'IDE Arduino, choisis la carte « Arduino Leonardo » et téléverse. Les accords demandent cette version 3.0.
+3. **Alimentation.** Allume le Pro Micro, puis tape `RUN"WAVE`. `MIDI:OUI` s'affiche en haut de l'écran.
 
 Sur un Gotek avec le firmware HxC, [donne toujours un nouveau nom à une nouvelle disquette](docs/guide.fr.md#gotek) : sinon, le chargement peut échouer.
 
 ## 🎹 Ce qu'il sait faire
 
-| ![Un son à accords : trois voix, trois notes](docs/img/accords-fr.png) | ![L'éditeur, page du filtre](docs/img/reglages-fr.png) | ![La page qui enregistre un son](docs/img/enregistrer-fr.png) |
+| ![Un son à accords : trois voix, trois notes](docs/img/accords-fr.png) | ![La page du filtre](docs/img/reglages-fr.png) | ![La page qui enregistre un son](docs/img/enregistrer-fr.png) |
 |---|---|---|
-| **Des accords de trois notes**, avec les carrés de la puce. | **Un éditeur.** Chaque changement s'entend pendant que tu joues. | **Tes propres sons**, enregistrés sur la disquette : seize places. |
+| **Des accords de trois notes**, avec les carrés de la puce. | **Tous les réglages à l'écran.** Chaque changement s'entend et se voit pendant que tu joues. | **Tes propres sons**, enregistrés sur la disquette : seize places. |
 
 - **Des sons riches, une note à la fois :** deux oscillateurs à tables d'ondes, une saturation, un filtre résonant, deux enveloppes et un LFO.
 - **Il suit ton clavier :** force de frappe, molettes de hauteur et de modulation, pédale, programmes 1 à 128.
-- **Il répond vite :** 11 à 14 ms entre la touche et le son, 3 à 5 ms pour les accords (valeurs médianes, en simulation).
+- **Il répond vite :** 11 à 14 ms entre la touche et le son, 4 à 6 ms pour les accords (valeurs médianes, en simulation).
 
 ## 🎵 Les banques de sons
 
-| Touche | Banque | Pour |
+| N° | Banque | Pour |
 |---|---|---|
-| `f1` | Essentiels | commencer : un son de chaque sorte |
-| `f2` | Basses | acide, FM, wobble, sous-basse… |
-| `f3` | Solos | jouer une mélodie |
-| `f4` | Nappes | tenir de longues notes qui bougent |
-| `f5` | Claviers | pianos, orgues, cloches |
-| `f6` | Voix et FX | voyelles, vent, sirènes, lasers |
-| `f7` | Accords | trois notes à la fois |
-| `f8` | Perso | tes propres sons |
+| 1 | Essentiels | commencer : un son de chaque sorte |
+| 2 | Basses | acide, FM, wobble, sous-basse… |
+| 3 | Solos | jouer une mélodie |
+| 4 | Nappes | tenir de longues notes qui bougent |
+| 5 | Claviers | pianos, orgues, cloches |
+| 6 | Voix et FX | voyelles, vent, sirènes, lasers |
+| 7 | Accords | trois notes à la fois |
+| 8 | Perso | tes propres sons |
 
-Deux pages de référence : [les 112 sons](docs/sounds.fr.md), avec l'effet de la molette sur chacun, et [les réglages de l'éditeur](docs/settings.fr.md).
+Deux pages de référence : [les 112 sons](docs/sounds.fr.md), avec l'effet de la molette sur chacun, et [les réglages d'un son](docs/settings.fr.md).
 
 <a id="wiring"></a>
 
@@ -99,6 +99,8 @@ Pour aller plus loin : [le moteur sonore](docs/moteur.md) et [la liaison avec le
 | 1 | [Le moteur](docs/essai-1/README.md), avec six démos calculées d'avance | 🟢 le même son que la simulation (24 décembre 2026) |
 | 2 | Le synthé au clavier MIDI, seize sons | 🟢 ça marche (29 décembre 2026) |
 | 3 | [Les banques, l'éditeur, les accords](docs/essai.md) | 🟢 ça marche, mais des sons grésillent (30 décembre 2026) |
+| 4 | Les mêmes sons avec moins de grésillement (V5) | 🟢 ils grésillent moins, mais encore (30 décembre 2026) |
+| 5 | Le nouvel écran, dans le style de SEQ-16 (V6) | 🟢 ça marche (30 décembre 2026) |
 
 Les tests automatiques comparent le Z80 simulé à un modèle écrit à part, point par point. La vraie disquette tourne aussi dans l'émulateur Caprice32, avec les ROM d'origine.
 
@@ -115,7 +117,7 @@ python tools/test_moteur.py       # les sons riches, comparés au modèle
 python tools/test_accords.py      # les accords
 python tools/test_filtre.py       # le filtre ne déborde jamais
 python tools/test_tranches.py     # un point toutes les 64 µs, sur tous les chemins
-python tools/test_ecran.py        # l'écran point par point, l'éditeur, les touches
+python tools/test_ecran.py        # l'écran point par point, les réglages, les touches
 python tools/test_disque.py       # la disquette, du RUN"WAVE à l'enregistrement d'un son
 python tools/test_liaison.py      # le firmware, dans un Pro Micro simulé
 python tools/test_ensemble.py     # toute la chaîne : octets MIDI, Pro Micro, disquette, CPC

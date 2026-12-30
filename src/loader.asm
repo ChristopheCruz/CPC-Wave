@@ -13,8 +13,8 @@
 ;      AMSDOS ne se rend compte de rien : ses variables, son tampon et ce
 ;      chargeur sont ailleurs ;
 ;   5. SOUNDS.BIN de même, dans la mémoire normale derrière la fenêtre : le
-;      programme de l'écran, les 128 sons.  SCREEN.BIN, l'écran du synthé, reste
-;      compressé jusqu'au bout : l'image est encore affichée ;
+;      programme de l'écran, les 128 sons.  SCREEN.BIN, ce qui trace les courbes,
+;      reste compressé jusqu'au bout : AMSDOS et ce chargeur sont encore à sa place ;
 ;   6. USER.BNK, s'il est là : les 16 sons de l'utilisateur prennent la place de
 ;      ceux d'origine.  S'il est là mais illisible, tout s'arrête, comme pour les
 ;      autres : sinon, le prochain enregistrement effacerait ses sons ;
@@ -157,7 +157,7 @@ ld_sb:  ld bc,#7FC0
         ld c,#C0
         jr ld_ba
 
-ld_us:  ld de,ECRAN_LZ          ; l'écran du synthé
+ld_us:  ld de,ECRAN_LZ          ; le tracé des courbes
         call charge
         push hl                 ; les sons de l'utilisateur
         ld hl,nom_user

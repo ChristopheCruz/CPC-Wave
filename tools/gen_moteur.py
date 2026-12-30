@@ -221,7 +221,9 @@ assert (RESON | 1) & (RESON_G - RESON) == 0
 
 # De temps en temps, deux échanges de suite vont au bout quoi que réponde BUSY :
 # le Pro Micro reconnaît ainsi le synthé, au démarrage ou s'il a été débranché.
+# Et le temps que l'écran a pris à la ligne d'avant, en paires de tranches : IYL a compté à rebours depuis « budget ».
 VEILLE = """
+        ld a,(budget) : sub iyl : ld (passe),a
         ld hl,veille : dec (hl) : ld a,(hl) : cp 2
         ld a,#40
         .court c
@@ -242,6 +244,7 @@ def son_nouveau():
           %s
           xor a : ld (modif),a : ld (edite),a : ld h,a : ld l,a : inc a : ld (maj),a
           ld (m_sx),hl : ld (m_sy),hl   ; (le filtre repart de zéro : celui d'avant pouvait être bien plus fermé)
+          ld a,#40 : ld (m_masque+1),a : ld hl,veille : set 2,(hl)      ; pas de lecture à l'aveugle tout de suite : le Pro Micro doit savoir si ce son est à accords
           %s
         .fin
         ld a,(maj) : or a
@@ -289,7 +292,7 @@ def note_neuve():
     return """
         ld a,(neuve) : or a
         .si nz
-          xor a : ld (neuve),a : ld (muet),a : ld (mod_x),a : inc a : ld (etape),a
+          xor a : ld (neuve),a : ld (muet),a : ld (gr_k),a : ld (passe),a : inc a : ld (etape),a
           ld a,8 : ld (premiere),a : ld a,10 : ld (dcad),a
           ld a,(note) : ld (v_note),a
           ld hl,s_transp : add a,(hl) : ld l,a : ld h,#%02X : ld a,(hl) : ld (nf),a
@@ -390,8 +393,9 @@ def enveloppes():
           sub 8
         .fin
         ld (veille),a
-        ld a,(logt) : ld c,a
-    """ + pas("e1_vit") + """
+        """ + K.TEMPS_PASSE + """
+        srl a : add a,#%02X : ld l,a : ld h,#%02X : ld a,(hl) : add a,8 : ld (logt),a : ld c,a       ; (la table compte par 256 µs : une octave de plus)
+    """ % (A.DUREES & 255, A.DUREES >> 8) + pas("e1_vit") + """
         ld hl,(e1_ph) : add hl,de
         .si c                           ; fin d'un segment
           ld a,(e1_et) : dec a
@@ -482,7 +486,7 @@ def hauteur():
         ld e,(hl) : inc l : ld d,(hl) : inc l : ld (m_sa+1),de
         ld c,(hl) : inc l : ld b,(hl) : inc l : ld (m_pa+1),bc
         ld a,(hl) : inc l : ld (per),a : ld a,(hl) : inc l : ld (per+1),a
-        ld a,(hl) : ld (logt),a
+        ld a,(hl) : ld (base),a
         ld a,(s_boct) : rra
         .court c                        ; oscillateur B une octave plus haut
           sla e : rl d : sla c : rl b
@@ -573,6 +577,10 @@ def reglage_boucles():
         .fin
         ld (m_al1),a : ld c,a
         xor a : ld (rate),a
+        ld a,(m_flq+1) : and 15 : sub 15 : ld d,a : ld a,(etape) : dec a : or d
+        .court z                        ; une note commence, le filtre grand ouvert : ce qui restait dedans pourrait déborder
+          ld h,a : ld l,a : ld (m_sx),hl : ld (m_sy),hl
+        .fin
         ld hl,m_flt
         ld a,(etape) : dec a
         .court z                        ; première onde : elle part au premier point,
@@ -648,7 +656,7 @@ class Moteur(T.Tranches):
     def filtre(self):
         """Un point en deux tranches.  IX = passe-bande, IY = passe-bas (8 bits après la virgule) :
              bas += f x bande ; haut = entrée - bas - q x bande ; bande += f x haut
-        puis le niveau de la puce ; l'erreur d'arrondi (A') passe au point suivant."""
+        puis le niveau de la puce ; une part de l'erreur d'arrondi (A') passe au point suivant (ondes.table_sortie)."""
         self.etiquette("m_flt")
         self.tranche(["ld a,ixh", "ld l,a", "&m_fl1 ld h,0", "ld c,(hl)", "inc h", "ld b,(hl)", "add iy,bc",
                       "&m_flq ld h,0", "ld a,(de)", "sub iyh", "add a,(hl)",
@@ -662,10 +670,11 @@ class Moteur(T.Tranches):
     def alarmes(self):
         """Une note attend : on abandonne l'onde en cours de calcul."""
         self.entree("m_alarme1", T.TRANCHE)
-        self.tranche(["ld sp,#%04X" % PILE], ["jp m_echange"])
+        self.tranche(["ld sp,#%04X" % PILE, "ld a,(budget)", "ld iyl,a"], ["jp m_echange"])
         self.entree("m_alarme2", self.phases["m_alarme2"])
-        self.nops(T.PAIRE - 3 - self.phase)
-        self.dire(["jp m_echange"])
+        self.nops(T.PAIRE - self.phase)
+        self.tranche(["ld a,(budget)", "ld iyl,a"])       # (IY servait au filtre)
+        self.tranche([], ["jp m_echange"])
 
     def depart(self):
         """Le premier point d'une note est prêt : elle joue tout de suite, à mi-cadence."""
@@ -760,7 +769,10 @@ class Moteur(T.Tranches):
         self.dire(["jp m_vie"])
         self.l = self.bas
         self.entree("m_vie", self.phase)      # (la même phase : aucune attente)
-        for bloc in (enveloppes(), hauteur(), filtre_reglages(), volumes(), reglage_boucles()):
+        self.serrer(True)
+        self.controle(enveloppes())           # (quatre cents octets de moins, et pas plus long)
+        self.serrer(False)
+        for bloc in (hauteur(), filtre_reglages(), volumes(), reglage_boucles()):
             self.controle(bloc)
         self.vers_debut(impair=True)
         self.tranche(["&m_bk ld bc,#7FC4", "out (c),c", "ld ixh,#%02X" % RAW, "&m_bx ld ixl,0", "&m_pa ld hl,0", "&m_sa ld de,0",
@@ -810,7 +822,10 @@ haut:     dw 60*512
 p_table:  dw 0
 entree:   dw 0
 per:      dw 0
-logt:     db 20
+logt:     db 20                 ; la durée de la ligne d'avant, à l'échelle des vitesses (tools/courbes.py) :
+base:     db 60                 ;   sans l'écran, en pas de 256 µs ;
+budget:   db 0                  ;   de quoi l'écran disposait,
+passe:    db 0                  ;   et ce qu'il a pris, en paires de tranches
 att_note: db 0                  ; atténuation : force de frappe, volume du clavier
 att_vol:  db 0
 coupe_n:  db 0                  ; coupure : la note, le bouton du clavier

@@ -2,7 +2,7 @@
 
 [English](sounds.md) · [Français](sounds.fr.md) · **Español**
 
-Ocho bancos de dieciséis sonidos, en las teclas f1 a f8. Los sonidos de los bancos 1 a 6 tocan una sola nota, pero rica: tablas de ondas y filtro. Los del banco 7 tocan tres notas a la vez. El banco 8 está vacío: es el lugar de tus propios sonidos.
+Ocho bancos de dieciséis sonidos: ← y → pasan de uno a otro. Los sonidos de los bancos 1 a 6 tocan una sola nota, pero rica: tablas de ondas y filtro. Los del banco 7 tocan tres notas a la vez. El banco 8 está vacío: es el lugar de tus propios sonidos.
 
 - **Prog.:** el programa que hay que elegir en el teclado MIDI, de 1 a 128. Algunos teclados cuentan desde 0: en ese caso, resta 1.
 - **Rueda:** lo que hace la rueda de modulación.
@@ -113,7 +113,7 @@ Ocho bancos de dieciséis sonidos, en las teclas f1 a f8. Los sonidos de los ban
 | 15 | Digital | 79 | abre el filtro | se reinician |
 | 16 | Xilófono | 80 | cambia la onda | se reinician |
 
-## 6. Voces y FX
+## 6. Voces FX
 
 | N.º | Sonido | Prog. | Rueda | Notas ligadas |
 |---|---|---|---|---|

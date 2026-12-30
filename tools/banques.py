@@ -38,7 +38,7 @@ def son(fr, en, es, *bases, **reglages):
 
 BASSES = [
     son("303 dure", "Hard 303", "303 dura", a=fixe(CARRE), b=fixe(CARRE), q=14, gain=MOYEN, forme=SATURE, coupure=6, c_env=17, c_vel=4, c_mol=8,
-        suivi=.3, vol=2.25, amp=(1, 1200, 48, 40), env2=(1, 210, 0, 100), sub=6, gliss=12, vamp=16),
+        suivi=.3, vol=3.75, amp=(1, 1200, 48, 40), env2=(1, 210, 0, 100), sub=6, gliss=12, vamp=16),
     son("Reese", "Reese", "Reese", a=fixe(SCIE), b=fixe(SCIE), derive=1.7, forme=DOUCE, q=4, coupure=12, c_lfo=2, c_mol=8, suivi=.4, lfo=.25,
         amp=(4, 9000, 2, 120), sub=9, gliss=4),
     son("Grognement", "Growl", "Gruñido", a=(FM + 4, FM + 16, FM + 31), b=(FM, FM + 9, FM + 24), bsuit=1, derive=.4, p_lfo=12, q=9, gain=MOYEN,
@@ -60,7 +60,7 @@ BASSES = [
     son("Fuzz", "Fuzz", "Fuzz", a=fixe(SCIE), b=(0, 8, 23), phlfo=.12, forme=REPLIE, q=6, gain=MOYEN, coupure=17, c_env=5, c_mol=6, c_lfo=2, suivi=.4,
         lfo=.7, amp=(1, 4000, 5, 60), env2=(1, 350, 16, 100), sub=9),
     son("Parlante", "Talking", "Parlante", VOIX, a=(0, 1, 31), b=(0, 1, 31), p_env=27, p_mol=8, q=5, coupure=19, c_vel=3, suivi=.4,
-        vol=2.25, amp=(1, 1800, 16, 70), env2=(1, 380, 4, 120), sub=10, vamp=18),
+        vol=3.75, amp=(1, 1800, 16, 70), env2=(1, 380, 4, 120), sub=10, vamp=18),
     son("PWM", "PWM Bass", "Bajo PWM", IMPULSION, phase=.5, phlfo=.24, derive=0, q=4, coupure=14, c_env=5, c_mol=6, suivi=.4, lfo=.8,
         amp=(1, 4000, 6, 80), env2=(1, 380, 14, 100), sub=9),
     son("Acoustique", "Upright", "Acústico", a=(2, 5, 16), b=(0, 1, 8), bsuit=1, p_env=5, derive=.2, q=2, coupure=9, c_env=9, c_vel=4, suivi=.6,
@@ -73,7 +73,7 @@ BASSES = [
 
 SOLOS = [
     son("Laser", "Laser", "Láser", IMPULSION, phase=.22, derive=0, forme=SATURE, q=11, gain=MOYEN, coupure=16, c_env=9, c_vel=3, c_mol=4, suivi=.7,
-        vibmol=.6, lfo=5.8, amp=(1, 4000, 5, 110), env2=(1, 650, 10, 150), gliss=7, legato=1),
+        vibmol=.6, lfo=5.8, vol=1.5, amp=(1, 4000, 5, 110), env2=(1, 650, 10, 150), gliss=7, legato=1),
     son("Hurleur", "Screamer", "Aullador", SCIES_2, derive=.5, forme=SATURE, q=14, gain=MOYEN, coupure=14, c_env=5, c_mol=8, c_lfo=1, suivi=.8, vib=.2,
         vibmol=.5, lfo=5.4, fondu=600, vol=3, amp=(3, 6000, 3, 130), env2=(60, 900, 24, 200), gliss=5, legato=1),
     son("Synchro", "Hard Sync", "Sincro", a=(FM, FM + 5, FM + 31), b=fixe(SCIE), p_env=25, p_mol=6, p_suivi=-1, q=2, gain=FORT, coupure=23, c_vel=3,
@@ -93,7 +93,7 @@ SOLOS = [
     son("Siffleur", "Whistle", "Silbido", a=(0, 0, 6), b=(0, 0, 6), derive=.15, q=0, coupure=27, suivi=1, vib=.2, vibmol=.4, trem=1.5, lfo=5.6, fondu=350,
         vol=1.5, amp=(55, 10000, 1, 110), bruit=6, brp=1, gliss=18, legato=1),
     son("Clarinette", "Clarinet", "Clarinete", IMPULSION, phase=.5, q=1, coupure=16, c_env=3, c_vel=4, c_mol=4, suivi=.7, vibmol=.35, lfo=5.0,
-        amp=(35, 9000, 1, 80), env2=(60, 500, 36, 100), bruit=4, brp=2, brd=60, legato=1),
+        vol=1.5, amp=(35, 9000, 1, 80), env2=(60, 500, 36, 100), bruit=4, brp=2, brd=60, legato=1),
     son("Superscie", "Supersaw", "Supersaw", SCIES_2, derive=4.3, phlfo=.2, q=2, coupure=23, c_env=4, c_vel=3, c_mol=3, suivi=.6, lfo=.9,
         amp=(3, 8000, 1.5, 260), env2=(1, 600, 24, 250)),
     son("Vocodeur", "Vocoder", "Vocoder", VOIX, a=(0, 16, 31), b=(0, 12, 31), derive=.5, p_lfo=15, forme=SATURE, q=3, coupure=24, suivi=.3, lfo=.45,
@@ -166,7 +166,7 @@ CLAVIERS = [
     son("Kalimba", "Kalimba", "Kalimba", banque=BANQUE_6, a=(CLOCHE, CLOCHE, CLOCHE + 6), b=(CLOCHE, CLOCHE, CLOCHE + 4), bsuit=1, transp=-12, derive=.2,
         p_env=6, p_suivi=-.3, q=1, coupure=24, c_vel=4, suivi=.4, vibmol=.3, amp=(1, 1300, 48, 260), env2=(1, 55, 0, 50), bruit=7, brp=9, brd=10, vamp=26),
     son("Accordéon", "Accordion", "Acordeón", IMPULSION, phase=.3, derive=0, phlfo=.16, q=2, coupure=22, c_mol=4, suivi=.5, trem=1.5, lfo=5.8,
-        amp=(32, 14000, 0, 75), bruit=4, brp=2, brd=40, vamp=14),
+        vol=1.5, amp=(32, 14000, 0, 75), bruit=4, brp=2, brd=40, vamp=14),
     son("Harpe", "Harp", "Arpa", a=(2, 9, 16), b=(0, 4, 12), bsuit=1, p_env=5, p_suivi=-.5, derive=.15, q=2, coupure=13, c_env=9, c_vel=5, suivi=.8,
         c_mol=10, amp=(1, 2600, 48, 800), env2=(1, 240, 2, 200), bruit=4, brp=3, brd=8, vamp=26),
     son("Jouet", "Toy Piano", "Juguete", banque=BANQUE_6, a=(CLOCHE, CLOCHE + 2, CLOCHE + 7), b=(CLOCHE, CLOCHE + 1, CLOCHE + 5), bsuit=1, derive=.6,
@@ -179,22 +179,22 @@ CLAVIERS = [
 
 VOIX_FX = [
     son("Aah", "Aah", "Aah", VOIX, a=(0, 1, 8), b=(0, 2, 8), derive=.9, p_lfo=1, suivi=.2, vib=.12, vibmol=.3, lfo=5.1, fondu=700,
-        vol=2.25, amp=(130, 12000, 1, 380), bruit=3, brp=2),
+        vol=3.75, amp=(130, 12000, 1, 380), bruit=3, brp=2),
     son("Ouh", "Ooh", "Uuh", VOIX, a=(20, 29, 31), b=(20, 28, 31), derive=.7, coupure=22, suivi=.3, vib=.12, vibmol=.3, lfo=4.9, fondu=800,
         vol=1.5, amp=(160, 12000, 1, 420), bruit=3, brp=3),
     son("Wah-wah", "Wah-Wah", "Wah-Wah", VOIX, a=(0, 15, 31), b=(0, 15, 31), derive=.4, p_lfo=15, q=4, coupure=23, suivi=.3, lfo=2.4, lforet=1,
         vol=3, p_mol=10, amp=(3, 9000, 2, 160), sub=5),
     son("Alien", "Alien", "Alien", VOIX, a=(0, 14, 31), b=(0, 6, 31), derive=1.6, p_lfo=9, p_env=12, vib=.8, lfo=7.5, q=6, coupure=20, c_lfo=4,
-        vol=2.25, p_mol=12, amp=(20, 9000, 2, 400), env2=(900, 1800, 10, 500), gliss=30, legato=1),
+        p_mol=12, vol=3.75, amp=(20, 9000, 2, 400), env2=(900, 1800, 10, 500), gliss=30, legato=1),
     son("Automate", "Robot Vox", "Autómata", VOIX, a=(0, 15, 31), b=(0, 15, 31), phase=.5, phlfo=.2, p_lfo=16, forme=SATURE, q=8, coupure=22, lfo=.55,
         lfo_forme="hasard", lforet=1, vol=3.75, p_mol=10, amp=(1, 9000, 2, 60), bruit=5, brp=8),
     son("Sirène", "Siren", "Sirena", IMPULSION, phase=.5, q=6, coupure=19, c_lfo=5, suivi=.4, vib=1.0, lfo=.55, lfo_forme="triangle",
         vol=1.5, c_mol=8, amp=(60, 14000, 0, 300), gliss=40, legato=1),
-    son("Vent", "Wind", "Viento", a=fixe(0), b=fixe(0), phase=.47, phlfo=.06, q=0, coupure=20, vib=1.0, trem=6, lfo=.15, vol=3.75,
-        amp=(1200, 14000, 0, 1800), bruit=14, brp=17),
-    son("Mer", "Sea", "Mar", a=fixe(0), b=fixe(0), phase=.5, q=0, trem=9, lfo=.14, vol=6.75, amp=(1500, 14000, 0, 2200), bruit=15, brp=7),
+    son("Vent", "Wind", "Viento", a=fixe(0), b=fixe(0), phase=.47, phlfo=.06, q=0, coupure=20, vib=1.0, trem=6, lfo=.15,
+        vol=6.75, amp=(1200, 14000, 0, 1800), bruit=14, brp=17),
+    son("Mer", "Sea", "Mar", a=fixe(0), b=fixe(0), phase=.5, q=0, trem=9, lfo=.14, vol=10.5, amp=(1500, 14000, 0, 2200), bruit=15, brp=7),
     son("Hélico", "Chopper", "Hélice", a=fixe(FINE), b=fixe(FINE), transp=-24, q=4, gain=MOYEN, coupure=9, trem=20, lfo=10.5, lfo_forme="descend",
-        vol=1.5, c_mol=9, amp=(250, 14000, 0, 700), bruit=14, brp=27, sub=8),
+        c_mol=9, vol=3.75, amp=(250, 14000, 0, 700), bruit=14, brp=27, sub=8),
     son("Pluie", "Rain", "Lluvia", a=fixe(0), b=fixe(0), phase=.5, q=0, trem=6, lfo=1.3, lfo_forme="hasard",
         vol=2.25, amp=(700, 14000, 0, 1200), bruit=13, brp=1),
     son("Soucoupe", "UFO", "OVNI", a=(FM, FM + 5, FM + 24), b=(FM, FM + 2, FM + 24), bsuit=1, derive=2.2, p_lfo=8, p_suivi=-.8, vib=1.0, lfo=6.5, q=8,
@@ -207,7 +207,7 @@ VOIX_FX = [
         phase=.3, forme=SATURE, trem=20, lfo=16.0, lfo_forme="carre", lforet=1, q=1, coupure=27, suivi=.3, vol=1.5, vibmol=1, amp=(1, 9000, 2, 250),
         bruit=6, brp=1, vamp=10),
     son("Impact", "Hit", "Impacto", a=(FM, FM + 1, FM + 31), b=(FM, FM + 1, FM + 31), bsuit=1, transp=-24, p_env=30, forme=SATURE, q=3, coupure=12, c_env=14,
-        vol=6, p_mol=14, amp=(1, 1400, 48, 400), env2=(1, 170, 0, 150), bruit=15, brp=13, brd=420, sub=13, vamp=30),
+        p_mol=14, vol=8.25, amp=(1, 1400, 48, 400), env2=(1, 170, 0, 150), bruit=15, brp=13, brd=420, sub=13, vamp=30),
     son("Machine", "Machine", "Máquina", a=(FM, FM + 12, FM + 31), b=fixe(CARRE), p_lfo=11, q=11, gain=MOYEN, coupure=13, c_lfo=9, trem=5, suivi=.3, lfo=4.2,
         lfo_forme="descend", lforet=1, vol=2.25, c_mol=8, amp=(1, 9000, 1, 60), sub=9, bruit=8, brp=5, brd=40),
 ]
@@ -215,25 +215,25 @@ VOIX_FX = [
 # Trois notes à la fois : des carrés, que l'enveloppe, le bruit et le motif transforment
 ACCORDS = [
     son("Trio", "Trio", "Trío", accords=1, vol=10.5),
-    son("Harmonium", "Harmonium", "Armonio", accords=1, desac=2, vol=11.25, amp=(1, 12000, 0, 30), trem=2, lfo=6.3, vib=.05, vamp=8),
+    son("Harmonium", "Harmonium", "Armonio", accords=1, desac=2, vol=12.75, amp=(1, 12000, 0, 30), trem=2, lfo=6.3, vib=.05, vamp=8),
     son("Piano puce", "Chip Piano", "Piano chip", accords=1, vol=9, amp=(1, 1300, 40, 130), souffle=1, brp=1, brd=6, vamp=28),
-    son("Virginale", "Virginal", "Virginal", accords=1, motif=1, motif_hz=25, vol=11.25, amp=(1, 900, 45, 80), vamp=10),
+    son("Virginale", "Virginal", "Virginal", accords=1, motif=1, motif_hz=25, vol=12.75, amp=(1, 900, 45, 80), vamp=10),
     son("Quatuor", "Quartet", "Cuarteto", accords=1, desac=2, vol=10.5, amp=(180, 10000, 3, 500), vib=.09, lfo=5.2, fondu=300),
-    son("Velours", "Velvet", "Terciopelo", accords=1, desac=2, vol=9, amp=(700, 12000, 2, 1400), trem=5, lfo=.6, lfo_forme="triangle"),
+    son("Velours", "Velvet", "Terciopelo", accords=1, desac=2, vol=10.5, amp=(700, 12000, 2, 1400), trem=5, lfo=.6, lfo_forme="triangle"),
     son("Fanfare", "Fanfare", "Fanfarria", accords=1, saut=-2, saut_ms=90, vol=9, amp=(35, 1200, 7, 110), vib=.05, fondu=600, vamp=26),
-    son("Bandonéon", "Bandoneon", "Bandoneón", accords=1, desac=4, vol=9, amp=(30, 9000, 1, 80), trem=2.5, lfo=7.0),
-    son("Lyre", "Lyre", "Lira", accords=1, vol=7.5, amp=(1, 1500, 48, 700), vamp=30),
-    son("Manège", "Carousel", "Carrusel", accords=1, transp=24, vol=10.5, amp=(1, 1100, 48, 900), souffle=1, brp=0, brd=4, vamp=24),
-    son("Galop", "Gallop", "Galope", accords=1, motif=1, motif_hz=6.0, vol=9.75, amp=(1, 1500, 9, 120)),
+    son("Bandonéon", "Bandoneon", "Bandoneón", accords=1, desac=4, vol=11.25, amp=(30, 9000, 1, 80), trem=2.5, lfo=7.0),
+    son("Lyre", "Lyre", "Lira", accords=1, vol=9.75, amp=(1, 1500, 48, 700), vamp=30),
+    son("Manège", "Carousel", "Carrusel", accords=1, transp=24, vol=12, amp=(1, 1100, 48, 900), souffle=1, brp=0, brd=4, vamp=24),
+    son("Galop", "Gallop", "Galope", accords=1, motif=1, motif_hz=6.0, vol=11.25, amp=(1, 1500, 9, 120)),
     son("Médiéval", "Medieval", "Medieval", accords=1, motif=3, motif_hz=12.5, vol=11.25, amp=(1, 2500, 9, 150)),
     son("Arp mineur", "Minor Arp", "Arp menor", accords=1, motif=4, motif_hz=12.5, vol=11.25, amp=(1, 3000, 8, 150)),
     son("Arp majeur", "Major Arp", "Arp mayor", accords=1, motif=5, motif_hz=12.5, vol=11.25, amp=(1, 3000, 8, 150)),
-    son("Rave", "Rave Stab", "Rave", accords=1, desac=3, saut=12, saut_ms=45, souffle=1, brp=4, brd=25, vol=11.25, amp=(1, 330, 30, 160), vamp=14),
-    son("Tambours", "Tom-toms", "Tambores", accords=1, transp=-12, saut=20, saut_ms=160, souffle=2, brp=12, brd=18, vol=9, amp=(1, 320, 48, 200), vamp=30),
+    son("Rave", "Rave Stab", "Rave", accords=1, desac=3, saut=12, saut_ms=45, souffle=1, brp=4, brd=25, vol=13.5, amp=(1, 330, 30, 160), vamp=14),
+    son("Tambours", "Tom-toms", "Tambores", accords=1, transp=-12, saut=20, saut_ms=160, souffle=2, brp=12, brd=18, vol=10.5, amp=(1, 320, 48, 200), vamp=30),
 ]
 
 # Une place libre : un son simple, bon point de départ pour l'éditeur
-LIBRE = son("Libre", "Empty", "Libre", SCIES_2, derive=.6, q=4, coupure=18, c_env=6, c_vel=3, c_mol=4, suivi=.5, vibmol=.4, lfo=5.0, amp=(3, 4000, 8, 150),
+LIBRE = son("-- Libre", "-- Empty", "-- Libre", SCIES_2, derive=.6, q=4, coupure=18, c_env=6, c_vel=3, c_mol=4, suivi=.5, vibmol=.4, lfo=5.0, amp=(3, 4000, 8, 150),
             env2=(1, 400, 14, 150))
 
 RICHES = [SONS, BASSES, SOLOS, NAPPES, CLAVIERS, VOIX_FX]                    # les banques à tables d'ondes

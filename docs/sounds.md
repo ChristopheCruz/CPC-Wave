@@ -2,7 +2,7 @@
 
 **English** · [Français](sounds.fr.md) · [Español](sounds.es.md)
 
-Eight banks of sixteen sounds, on keys f1 to f8. The sounds of banks 1 to 6 play a single note, but a rich one: wavetables and a filter. Those of bank 7 play three notes at once. Bank 8 is empty: it is the place for your own sounds.
+Eight banks of sixteen sounds: ← and → go from one to the next. The sounds of banks 1 to 6 play a single note, but a rich one: wavetables and a filter. Those of bank 7 play three notes at once. Bank 8 is empty: it is the place for your own sounds.
 
 - **Prog.:** the program to select on the MIDI keyboard, from 1 to 128. Some keyboards count from 0: subtract 1 on those.
 - **Wheel:** what the modulation wheel does.
@@ -113,7 +113,7 @@ Eight banks of sixteen sounds, on keys f1 to f8. The sounds of banks 1 to 6 play
 | 15 | Digital | 79 | opens the filter | restart |
 | 16 | Xylophone | 80 | changes the wave | restart |
 
-## 6. Voices, FX
+## 6. Voices FX
 
 | No. | Sound | Prog. | Wheel | Tied notes |
 |---|---|---|---|---|

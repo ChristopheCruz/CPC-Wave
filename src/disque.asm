@@ -10,7 +10,7 @@
 ; Placé dans la partie haute du moteur par tools/gen_moteur.py, qui définit :
 ;   DQ_PERSO  la banque en mémoire       DQ_LG      octets d'un son, nom compris
 ;   DQ_TAMPON 512 octets (l'onde et son brouillon : le moteur les refera)
-;   DQ_GRAINE début de la somme          DQ_TITRE   la ligne du titre, dans sale
+;   DQ_GRAINE début de la somme
 ;
 ; Format DATA : 9 secteurs de 512 octets par piste, de #C1 à #C9 ; un bloc = deux
 ; secteurs ; le catalogue occupe les quatre premiers secteurs.
@@ -144,16 +144,12 @@ dq_8:   ld a,(de)
 dq_fin: ld (message),a
         ld bc,#FA7E
         out (c),0               ; le moteur s'arrête
-        ld hl,sale              ; lignes à refaire : 1 à 5 et 15, le titre
-        ld a,(hl)
-        or #3E
-        ld (hl),a
-        inc hl
-        set 7,(hl)
-        inc hl
-        ld a,(hl)
-        or DQ_TITRE
-        ld (hl),a
+        ld hl,sale              ; à refaire : le nom du son, la liste, le message (tools/gen_fenetre.py)
+        set 2,(hl)
+        ld hl,#FFFF
+        ld (sale+1),hl
+        ld a,7
+        ld (sale+3),a
         ld a,(place)            ; le son en cours est maintenant celui de la banque
         add a,112
         ld (son),a

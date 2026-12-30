@@ -115,8 +115,10 @@ def assembler():
             f.write("        org #0008\n        include '%s'\n" % G.SORTIE)
         r = subprocess.run([T.RASM, "a.asm", "-o", "a", "-s", "-sq"], cwd=d, capture_output=True, text=True)
         assert r.returncode == 0, r.stdout[-3000:]
+        sym = cpcsim.read_symbols(os.path.join(d, "a.sym"))
+        F.accorder(sym)
         with open(os.path.join(d, "a.bin"), "rb") as f:
-            return f.read(), cpcsim.read_symbols(os.path.join(d, "a.sym"))
+            return f.read(), sym
 
 
 class Banc:
@@ -126,6 +128,8 @@ class Banc:
         self.c = c = cpc or cpcsim.CPC(self.code, self.sym, load=0x8)
         self.zones = D.zones(sons)
         if cpc is None:
+            fin = [(self.sym["MOTEUR"], self.sym["S_NOM"] + 10), (F.FENETRE, self.sym["M_FIN_FEN"]), (G.HAUT, self.sym["M_FIN_HAUT"]), (G.COURBES, self.sym["M_FIN_COURBES"])]
+            assert not [(hex(a), hex(d)) for (b, a), data in self.zones.items() if not b for d, e in fin if a < e and d < a + len(data)], "deux choses au même endroit"
             for (b, a), data in self.zones.items():
                 c.bank_poke(b, a, data) if b else c.poke(a, data)
             for r, v in PUCE:

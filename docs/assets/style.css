@@ -263,6 +263,7 @@ html:not(.js) .banque{margin-bottom:1.5rem}
   .reglages tbody td{padding:0}
   .reglages tbody td::before{display:none}
   .reglages td:nth-child(1){color:var(--yellow);font-weight:700}
-  .reglages td:nth-child(2){order:1;flex:0 0 100%}
-  .reglages td:nth-child(3){color:var(--cyan)}
+  .reglages td:nth-child(2){flex:1}
+  .reglages td:nth-child(3){order:1;flex:0 0 100%}
+  .reglages td:nth-child(4){color:var(--cyan)}
 }

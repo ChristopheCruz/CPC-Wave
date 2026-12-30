@@ -29,6 +29,8 @@ Le code de contrôle est du texte :
                               tours, dont la durée est donc connue d'avance
     .min b   .max b         A = le plus petit (le plus grand) de A et B, 4 NOP
     .appel nom              sous-programme : phases fixées par sa définition
+    .serre   .large         à partir d'ici, des noyaux appelés (peu d'octets, mais il faut une pile) ;
+                              ou en ligne (moins de temps, et SP peut servir à autre chose)
     .saut nom               saut à un point dont la phase est connue (.saut_si z nom ; si ce
                               point n'existe pas encore, sa phase sera celle d'ici)
     .vers 40                attend la phase 40 ; .etiquette nom
@@ -515,6 +517,8 @@ class Tranches:
                 self._place(int(args[0]))
             elif mot == ".vers":
                 self.vers(int(args[0]))
+            elif mot in (".serre", ".large"):
+                self.serrer(mot == ".serre")
             elif mot == ".etiquette":
                 self.etiquette(args[0])
             elif mot == ".compte":
