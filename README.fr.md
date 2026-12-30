@@ -9,7 +9,7 @@ Il offre 112 sons prêts à jouer, des accords de trois notes et un éditeur pou
 
 <img src="docs/img/chargement-fr.png" width="50%" alt="L'image de chargement : une mer d'ondes sous un soleil couchant"> <img src="docs/img/jeu-fr.png" width="48%" alt="Le synthé en plein jeu : les sons, les deux ondes, le filtre, l'enveloppe, la sortie et un piano">
 
-🎧 **[Écouter les 112 sons](https://christophecruz.github.io/CPC-Wave/fr/#sounds)** · 💾 **[Télécharger la disquette](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-fr.dsk)** · 📖 **[Lire le mode d'emploi](docs/guide.fr.md)**
+🎧 **[Écouter les 112 sons](https://cpc-wave.slr-ai.com/fr/#sounds)** · 💾 **[Télécharger la disquette](https://github.com/ChristopheCruz/CPC-Wave/releases/download/v6/cpc-wave-v6-fr.dsk)** · 📖 **[Lire le mode d'emploi](docs/guide.fr.md)**
 
 🇫🇷 Français · [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md)
 
@@ -19,7 +19,7 @@ Il offre 112 sons prêts à jouer, des accords de trois notes et un éditeur pou
 
 | Pour… | Il faut |
 |---|---|
-| **l'écouter** | rien : tous les sons jouent sur [le site](https://christophecruz.github.io/CPC-Wave/fr/) |
+| **l'écouter** | rien : tous les sons jouent sur [le site](https://cpc-wave.slr-ai.com/fr/) |
 | **en jouer avec les touches du CPC** | un CPC 6128, avec un Gotek ou son lecteur de disquettes |
 | **en jouer au clavier MIDI** | la même chose, plus un module MIDI 6N138, un Pro Micro 5 V, deux résistances de 470 Ω et une fiche pour la prise imprimante |
 
@@ -141,7 +141,7 @@ Le site est fabriqué avec ce dépôt : `tools/gen_audio.py` enregistre les 112 
 
 - **[SEQ-16](https://seq16.slr-ai.com/fr/) :** un séquenceur chiptune à quatre voix, pour composer tes morceaux sur le CPC ([code](https://github.com/ChristopheCruz/CPC-SEQ-16)).
 - **[CPC-MIDI](https://cpc-midi.slr-ai.com/fr/) :** pour jouer de la puce sonore du CPC au clavier MIDI. CPC-Wave reprend son câblage, avec le fil STROBE en plus ([code](https://github.com/ChristopheCruz/CPC-MIDI)).
-- **[CPC DISK](https://github.com/ChristopheCruz/CPC-DISK) :** un éditeur de disquettes pour PC. Il ouvre et modifie les images `.dsk`, et prépare la clé USB d'un Gotek ([présentation](https://seq16.slr-ai.com/fr/#pc)).
+- **[CPC DISK](https://cpc-disk.slr-ai.com/fr/) :** un éditeur de disquettes pour PC. Il ouvre et modifie les images `.dsk`, et prépare la clé USB d'un Gotek ([code](https://github.com/ChristopheCruz/CPC-DISK)).
 
 ## 📜 Licence
 
