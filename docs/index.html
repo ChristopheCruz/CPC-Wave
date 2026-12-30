@@ -38,7 +38,7 @@
 <a class="logo" href="index.html" aria-label="CPC-Wave, home page">CPC<span>-</span>Wave</a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
 <nav aria-label="Main" class="nav-wrap">
-<ul class="nav" id="nav"><li><a href="#sounds">Listen</a></li><li><a href="#screens">Screens</a></li><li><a href="#how">How it works</a></li><li><a href="#start">Get started</a></li><li><a href="#wiring">Wiring</a></li><li><a href="#download">Download</a></li><li><a href="guide.html">User guide</a></li><li><a href="#dev">Developers</a></li></ul>
+<ul class="nav" id="nav"><li><a href="#sounds">Listen</a></li><li><a href="#screens">Screens</a></li><li><a href="#how">How it works</a></li><li><a href="#start">Get started</a></li><li><a href="#wiring">Wiring</a></li><li><a href="#download">Download</a></li><li><a href="guide.html">User guide</a></li><li><a href="#projects">More projects</a></li></ul>
 </nav>
 <ul class="langs" aria-label="Language"><li><span aria-current="true" title="English">EN</span></li><li><a href="fr/index.html" hreflang="fr" lang="fr" title="Français" aria-label="Français">FR</a></li><li><a href="es/index.html" hreflang="es" lang="es" title="Español" aria-label="Español">ES</a></li></ul>
 </div>
@@ -584,6 +584,27 @@
 </div>
 </section>
 
+<section id="projects" aria-labelledby="projects-h">
+<div class="wrap">
+<h2 id="projects-h">More CPC projects</h2>
+<p>CPC-Wave belongs to a small family of free projects for the CPC.</p>
+<ul class="grid projets">
+<li class="card"><img src="assets/img/voisins/seq16-en.png" width="672" height="432" alt="The SEQ-16 screen: a sixteen-step pattern, on four voices" loading="lazy" decoding="async">
+<h3><a href="https://seq16.slr-ai.com/">SEQ-16</a></h3>
+<p>A 4-voice chiptune sequencer: compose your own songs on the CPC, with ready-made instruments and drums.</p>
+<p class="liens"><span class="aller" aria-hidden="true">Visit the site</span> <a href="https://github.com/ChristopheCruz/CPC-SEQ-16">The code</a></p></li>
+<li class="card"><img src="assets/img/voisins/cpc-midi.png" width="672" height="432" alt="The CPC-MIDI picture: a sun shaped like a MIDI socket, above a piano keyboard" loading="lazy" decoding="async">
+<h3><a href="https://cpc-midi.slr-ai.com/">CPC-MIDI</a></h3>
+<p>Play the CPC’s sound chip from a MIDI keyboard, with 24 chiptune sounds. CPC-Wave uses the same wiring, plus the STROBE wire.</p>
+<p class="liens"><span class="aller" aria-hidden="true">Visit the site</span> <a href="https://github.com/ChristopheCruz/CPC-MIDI">The code</a></p></li>
+<li class="card"><img src="assets/img/voisins/cpc-disk-en.png" width="672" height="432" alt="The CPC DISK screen: the files of a disk and their contents" loading="lazy" decoding="async">
+<h3><a href="https://github.com/ChristopheCruz/CPC-DISK">CPC DISK</a></h3>
+<p>A disk editor for your PC: it opens and edits .dsk images, and prepares the USB stick of a Gotek.</p>
+<p class="liens"><span class="aller" aria-hidden="true">See the project</span> <a href="https://seq16.slr-ai.com/#pc">Overview</a></p></li>
+</ul>
+</div>
+</section>
+
 <section id="dev" aria-labelledby="dev-h">
 <div class="wrap">
 <h2 id="dev-h">For developers</h2>
@@ -618,7 +639,8 @@ python tools/test_ensemble.py</pre>
 </main>
 <footer class="site-footer">
 <div class="wrap">
-<p>Made with <span class="heart" aria-label="love">♥</span> for the CPC · <a href="https://github.com/ChristopheCruz/CPC-Wave">CPC-Wave on GitHub</a> · see also <a href="https://cpc-midi.slr-ai.com/">CPC-MIDI</a>, the MIDI interface, <a href="https://seq16.slr-ai.com/">SEQ-16</a>, the chiptune sequencer, and <a href="https://github.com/ChristopheCruz/CPC-DISK">CPC DISK</a>, the disk editor.</p>
+<p>Made with <span class="heart" aria-label="love">♥</span> for the CPC · <a href="https://github.com/ChristopheCruz/CPC-Wave">CPC-Wave on GitHub</a></p>
+<p><strong>More CPC projects:</strong> <a href="https://seq16.slr-ai.com/">SEQ-16</a>, the chiptune sequencer · <a href="https://cpc-midi.slr-ai.com/">CPC-MIDI</a>, the MIDI interface · <a href="https://github.com/ChristopheCruz/CPC-DISK">CPC DISK</a>, the disk editor</p>
 <p>CPC-Wave is released under the <a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/LICENSE">MIT license</a>. The idea comes from wavetable synths such as Serum, a product of Xfer Records; this project is not connected with them and contains nothing from their software. Amstrad, Schneider, CPC and Arduino are trademarks of their respective owners.</p>
 </div>
 </footer>

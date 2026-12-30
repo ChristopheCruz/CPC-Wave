@@ -135,11 +135,11 @@ The website is made from this repository: `tools/gen_audio.py` records the 112 s
 | `tools/` | the sounds, what builds the disk and the website, the simulated CPC and the tests |
 | `docs/` | the user guide, the references, the technical notes and the website |
 
-## 🔗 See also
+## 🔗 More CPC projects
 
-- [CPC-MIDI](https://cpc-midi.slr-ai.com/): the MIDI interface used here.
-- [SEQ-16](https://seq16.slr-ai.com/): the chiptune sequencer.
-- [CPC-DISK](https://github.com/ChristopheCruz/CPC-DISK): the disk editor.
+- **[SEQ-16](https://seq16.slr-ai.com/):** a 4-voice chiptune sequencer, to compose your own songs on the CPC ([code](https://github.com/ChristopheCruz/CPC-SEQ-16)).
+- **[CPC-MIDI](https://cpc-midi.slr-ai.com/):** play the CPC's sound chip from a MIDI keyboard. CPC-Wave uses the same wiring, plus the STROBE wire ([code](https://github.com/ChristopheCruz/CPC-MIDI)).
+- **[CPC DISK](https://github.com/ChristopheCruz/CPC-DISK):** a disk editor for your PC. It opens and edits `.dsk` images, and prepares the USB stick of a Gotek ([overview](https://seq16.slr-ai.com/#pc)).
 
 ## 📜 Licence
 

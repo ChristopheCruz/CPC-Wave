@@ -115,7 +115,8 @@ def correct():
         for ref in re.findall(r"url\(#([\w-]+)\)", lire("docs", S.PAGES[cle[0]][cle[1]])):
             assert ref in p.ids, (cle, ref)
     p = Page(lire("docs", "404.html"))                 # GitHub la sert à toutes les adresses inconnues : pas de lien relatif
-    assert not p.erreurs and p.liens == [S.adresse(S.PAGES[x][0]) for x in ("en", "fr", "es")], p.liens
+    assert not p.erreurs and p.liens[:3] == [S.adresse(S.PAGES[x][0]) for x in ("en", "fr", "es")], p.liens
+    assert all(x.startswith("https://") for x in p.liens), p.liens
     return "balises, identifiants, page 404"
 
 
@@ -161,10 +162,29 @@ def images():
             f = os.path.relpath(os.path.join(base, img["src"]), DOCS)
             assert img.get("alt"), img
             assert S.taille(f) == (int(img["width"]), int(img["height"])), (f, "taille")
-            assert f.endswith("-%s.png" % l), (l, f, "image d'une autre langue")
+            assert re.search(r"-(en|fr|es)\.png$", f) is None or f.endswith("-%s.png" % l), (l, f, "image d'une autre langue")
             vues.add(f)
+    seules = {"assets/img/voisins/" + f for f in os.listdir(os.path.join(DOCS, "assets", "img", "voisins"))} - {f.replace(os.sep, "/") for f in vues}
+    assert not seules, ("images dont personne ne se sert", seules)
     assert S.taille("assets/img/og-cpc-wave.png") == (1200, 630)
-    return "%d captures, l'image de partage" % len(vues)
+    return "%d images, celle de partage" % len(vues)
+
+
+def voisins():
+    """SEQ-16, CPC-MIDI et CPC DISK : une partie de l'accueil, le menu et le pied de chaque page, la page 404, les README."""
+    for l in S.PAGES:
+        S.L = l
+        adresses = [(url, autre) for _, _, url, autre, *_ in S.projets()]
+        accueil = lire("docs", S.PAGES[l][0])
+        partie = accueil[accueil.index('<section id="projects"'):].partition("</section>")[0]
+        for url, autre in adresses:
+            assert '<a href="%s">' % url in partie and '<a href="%s">' % autre in partie, (l, url)
+            assert "](%s)" % url in lire(READMES[l]) and "](%s)" % autre in lire(READMES[l]), (READMES[l], url)
+        for k in range(3):
+            menu, pied = (re.search(r"<%s\b.*?</%s>" % (x, x), lire("docs", S.PAGES[l][k]), re.S)[0] for x in ("header", "footer"))
+            assert '#projects">' in menu and all('<a href="%s">' % url in pied for url, _ in adresses), S.PAGES[l][k]
+        assert l != "en" or all('<a href="%s">' % url in lire("docs", "404.html") for url, _ in adresses), "404"
+    return "%d projets, dans les trois langues" % len(adresses)
 
 
 def langues():
@@ -217,7 +237,7 @@ def en_ligne():
 
 
 if __name__ == "__main__":
-    essais = {"à jour": a_jour, "correct": correct, "liens": liens, "images": images, "langues": langues, "sons": sons, "en ligne": en_ligne}
+    essais = {"à jour": a_jour, "correct": correct, "liens": liens, "images": images, "voisins": voisins, "langues": langues, "sons": sons, "en ligne": en_ligne}
     fautes = 0
     for nom, essai in essais.items():
         try:

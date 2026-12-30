@@ -135,11 +135,11 @@ Le site est fabriqué avec ce dépôt : `tools/gen_audio.py` enregistre les 112 
 | `tools/` | les sons, ce qui fabrique la disquette et le site, le CPC simulé et les tests |
 | `docs/` | le mode d'emploi, les références, les notes techniques et le site |
 
-## 🔗 Voir aussi
+## 🔗 Les autres projets CPC
 
-- [CPC-MIDI](https://cpc-midi.slr-ai.com/fr/) : l'interface MIDI utilisée ici.
-- [SEQ-16](https://seq16.slr-ai.com/fr/) : le séquenceur chiptune.
-- [CPC-DISK](https://github.com/ChristopheCruz/CPC-DISK) : l'éditeur de disquettes.
+- **[SEQ-16](https://seq16.slr-ai.com/fr/) :** un séquenceur chiptune à quatre voix, pour composer tes morceaux sur le CPC ([code](https://github.com/ChristopheCruz/CPC-SEQ-16)).
+- **[CPC-MIDI](https://cpc-midi.slr-ai.com/fr/) :** pour jouer de la puce sonore du CPC au clavier MIDI. CPC-Wave reprend son câblage, avec le fil STROBE en plus ([code](https://github.com/ChristopheCruz/CPC-MIDI)).
+- **[CPC DISK](https://github.com/ChristopheCruz/CPC-DISK) :** un éditeur de disquettes pour PC. Il ouvre et modifie les images `.dsk`, et prépare la clé USB d'un Gotek ([présentation](https://seq16.slr-ai.com/fr/#pc)).
 
 ## 📜 Licence
 

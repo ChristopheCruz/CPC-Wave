@@ -3,6 +3,7 @@
     python tools/gen_site.py                      les pages (rien à installer)
     RASM=... python tools/gen_site.py --captures  refait d'abord les captures d'écran, puis tout le reste
     python tools/gen_site.py --images             aussi l'image de partage, les icônes et les schémas en PNG
+    python tools/gen_site.py --voisins <dossier>  aussi les images des projets voisins (dossier où CPC-SEQ-16 et CPC-MIDI sont clonés)
 
 **Après un changement de l'écran du synthé** : build.sh, puis --captures.  Toutes les
 captures viennent de docs/img/ : jeu, accords, reglages et enregistrer sont prises par
@@ -278,13 +279,53 @@ def lecteur(p):
                tr("Choisis un son.", "Pick a sound.", "Elige un sonido."), tr("L'onde", "The wave", "La onda")))
 
 
+# --- les projets voisins ----------------------------------------------------------------------------------
+def projets():
+    """[(nom, image, adresse, dépôt, rôle en trois mots, une phrase, texte de l'image)]"""
+    ailleurs = {"en": "", "fr": "fr/", "es": "es/"}[L]
+    return [
+        ("SEQ-16", "seq16-" + L, "https://seq16.slr-ai.com/" + ailleurs, "https://github.com/ChristopheCruz/CPC-SEQ-16",
+         tr("le séquenceur chiptune", "the chiptune sequencer", "el secuenciador chiptune"),
+         tr("Un séquenceur chiptune à quatre voix : compose tes morceaux sur le CPC, avec des instruments et des batteries prêts à l'emploi.",
+            "A 4-voice chiptune sequencer: compose your own songs on the CPC, with ready-made instruments and drums.",
+            "Un secuenciador chiptune de cuatro voces: compón tus canciones en el CPC, con instrumentos y baterías listos para usar."),
+         tr("L'écran de SEQ-16 : un motif de seize pas, sur quatre voix", "The SEQ-16 screen: a sixteen-step pattern, on four voices", "La pantalla de SEQ-16: un patrón de dieciséis pasos, en cuatro voces")),
+        ("CPC-MIDI", "cpc-midi", "https://cpc-midi.slr-ai.com/" + ailleurs, "https://github.com/ChristopheCruz/CPC-MIDI",
+         tr("l'interface MIDI", "the MIDI interface", "la interfaz MIDI"),
+         tr("Joue de la puce sonore du CPC au clavier MIDI, avec 24 sons chiptune. CPC-Wave reprend son câblage, avec le fil STROBE en plus.",
+            "Play the CPC's sound chip from a MIDI keyboard, with 24 chiptune sounds. CPC-Wave uses the same wiring, plus the STROBE wire.",
+            "Toca el chip de sonido del CPC con un teclado MIDI y 24 sonidos chiptune. CPC-Wave usa el mismo cableado, más el cable STROBE."),
+         tr("L'image de CPC-MIDI : un soleil en forme de prise MIDI, au-dessus d'un clavier de piano", "The CPC-MIDI picture: a sun shaped like a MIDI socket, above a piano keyboard",
+            "La imagen de CPC-MIDI: un sol con forma de conector MIDI, sobre un teclado de piano")),
+        ("CPC DISK", "cpc-disk-" + L, "https://github.com/ChristopheCruz/CPC-DISK", "https://seq16.slr-ai.com/" + ailleurs + "#pc",
+         tr("l'éditeur de disquettes", "the disk editor", "el editor de discos"),
+         tr("Un éditeur de disquettes pour PC : il ouvre et modifie les images .dsk, et prépare la clé USB d'un Gotek.",
+            "A disk editor for your PC: it opens and edits .dsk images, and prepares the USB stick of a Gotek.",
+            "Un editor de discos para el PC: abre y modifica las imágenes .dsk, y prepara la memoria USB de un Gotek."),
+         tr("L'écran de CPC DISK : les fichiers d'une disquette et leur contenu", "The CPC DISK screen: the files of a disk and their contents", "La pantalla de CPC DISK: los archivos de un disco y su contenido")),
+    ]
+
+
+def cartes_projets(p):
+    """Une carte par projet : toute la carte mène au projet, avec un second lien dessous."""
+    c = ""
+    for nom, image, url, autre, _, phrase, alt in projets():
+        f = "assets/img/voisins/%s.png" % image
+        site, second = ((tr("Voir le projet", "See the project", "Ver el proyecto"), tr("Présentation", "Overview", "Presentación")) if "github.com" in url
+                        else (tr("Voir le site", "Visit the site", "Ver la web"), tr("Le code", "The code", "El código")))
+        c += ('<li class="card"><img src="%s%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async">\n<h3><a href="%s">%s</a></h3>\n<p>%s</p>\n'
+              '<p class="liens"><span class="aller" aria-hidden="true">%s</span> %s</p></li>\n'
+              % ((p, f) + taille(f) + (E(alt), url, nom, phrase, site, lien(autre, second))))
+    return '<ul class="grid projets">\n' + c + "</ul>\n"
+
+
 # --- l'accueil ------------------------------------------------------------------------------------------
 def accueil(p):
     """-> (titre, description, menu, contenu)."""
     guide, reglages = p + PAGES[L][1], p + PAGES[L][2]
     menu = [("#sounds", tr("Écouter", "Listen", "Escuchar")), ("#screens", tr("Écrans", "Screens", "Pantallas")), ("#how", tr("Principe", "How it works", "Cómo funciona")),
             ("#start", tr("Commencer", "Get started", "Empezar")), ("#wiring", tr("Câblage", "Wiring", "Cableado")), ("#download", tr("Télécharger", "Download", "Descargar")),
-            (guide, tr("Mode d'emploi", "User guide", "Guía de uso")), ("#dev", tr("Développeurs", "Developers", "Desarrollo"))]
+            (guide, tr("Mode d'emploi", "User guide", "Guía de uso")), ("#projects", tr("Autres projets", "More projects", "Otros proyectos"))]
     titre = tr("CPC-Wave · un synthé à tables d'ondes pour Amstrad CPC 6128", "CPC-Wave · a wavetable synthesizer for the Amstrad CPC 6128",
                "CPC-Wave · un sintetizador de tablas de ondas para el Amstrad CPC 6128")
     desc = tr("Un synthé à tables d'ondes pour Amstrad CPC 6128, joué au clavier MIDI : 112 sons à écouter, un éditeur à l'écran, des accords de trois notes. Disquettes, firmware et mode d'emploi libres.",
@@ -464,6 +505,11 @@ def accueil(p):
             ("<strong>%s</strong>" % tr("30 déc. 2026", "30 Dec. 2026", "30 dic. 2026"), tr("Les 112 sons, l'éditeur, les accords", "The 112 sounds, the editor, the chords", "Los 112 sonidos, el editor, los acordes"),
              verdict(tr("Ça marche", "It works", "Funciona")) + " " + tr("mais des sons grésillent", "but some sounds crackle", "pero algunos sonidos chisporrotean"))]))
 
+    # les projets voisins
+    c += section("projects", tr("Les autres projets CPC", "More CPC projects", "Otros proyectos CPC"),
+        "<p>%s</p>\n" % tr("CPC-Wave fait partie d'une petite famille de projets libres pour le CPC.", "CPC-Wave belongs to a small family of free projects for the CPC.",
+                           "CPC-Wave forma parte de una pequeña familia de proyectos libres para el CPC.") + cartes_projets(p))
+
     # développeurs
     c += section("dev", tr("Pour les développeurs", "For developers", "Para desarrolladores"),
         "<p>%s</p>\n" % tr("Le synthé est écrit en assembleur Z80 (%s). Des programmes Python fabriquent les tables d'ondes et rangent le moteur en tranches de 64 µs, pour que chaque point parte à l'heure. Le code est commenté en français.",
@@ -585,7 +631,8 @@ def page_md(nom, p, etiquette, desc):
     titre, premier, sommaire, corps = document(nom, p)
     maison = p + PAGES[L][0]
     menu = [(maison + "#sounds", tr("Écouter", "Listen", "Escuchar")), (maison + "#wiring", tr("Câblage", "Wiring", "Cableado")), (maison + "#download", tr("Télécharger", "Download", "Descargar")),
-            (p + PAGES[L][1], tr("Mode d'emploi", "User guide", "Guía de uso")), (p + PAGES[L][2], tr("Réglages", "Settings", "Ajustes"))]
+            (p + PAGES[L][1], tr("Mode d'emploi", "User guide", "Guía de uso")), (p + PAGES[L][2], tr("Réglages", "Settings", "Ajustes")),
+            (maison + "#projects", tr("Autres projets", "More projects", "Otros proyectos"))]
     toc = '<nav aria-label="%s"><ul class="toc">%s</ul></nav>\n' % (E(tr("Sommaire", "Contents", "Índice")), "".join("<li>%s</li>" % lien("#" + a, t) for a, t in sommaire))
     c = ('<section class="hero court" aria-labelledby="top-title">\n<div class="wrap">\n<p class="tag">%s</p>\n<h1 id="top-title">%s</h1>\n<p class="lead">%s</p>\n%s</div>\n</section>\n\n'
          '<section class="doc" aria-label="%s">\n<div class="wrap">\n%s</div>\n</section>\n\n') % (etiquette, titre, premier, toc, E(titre), corps)
@@ -673,21 +720,19 @@ def page(lang, k):
            accueil=p + PAGES[lang][0], logo=E(tr("CPC-Wave, page d'accueil", "CPC-Wave, home page", "CPC-Wave, página de inicio")),
            menu_btn=tr("Menu", "Menu", "Menú"), principale=E(tr("Principale", "Main", "Principal")),
            menu="".join(entree(a, t) for a, t in menu), langue=E(tr("Langue", "Language", "Idioma")), langues=langues)
-    ailleurs = {"en": "", "fr": "fr/", "es": "es/"}[lang]
     pied = """</main>
 <footer class="site-footer">
 <div class="wrap">
+<p>%s</p>
 <p>%s</p>
 <p>%s</p>
 </div>
 </footer>
 </body>
 </html>
-""" % (tr('Fait avec <span class="heart" aria-label="amour">♥</span> pour le CPC · %s · voir aussi %s, l\'interface MIDI, %s, le séquenceur chiptune, et %s, l\'éditeur de disquettes.',
-          'Made with <span class="heart" aria-label="love">♥</span> for the CPC · %s · see also %s, the MIDI interface, %s, the chiptune sequencer, and %s, the disk editor.',
-          'Hecho con <span class="heart" aria-label="amor">♥</span> para el CPC · %s · mira también %s, la interfaz MIDI, %s, el secuenciador chiptune, y %s, el editor de discos.')
-       % (lien(GH, tr("CPC-Wave sur GitHub", "CPC-Wave on GitHub", "CPC-Wave en GitHub")), lien("https://cpc-midi.slr-ai.com/" + ailleurs, "CPC-MIDI"),
-          lien("https://seq16.slr-ai.com/" + ailleurs, "SEQ-16"), lien("https://github.com/ChristopheCruz/CPC-DISK", "CPC DISK")),
+""" % (tr('Fait avec <span class="heart" aria-label="amour">♥</span> pour le CPC · %s', 'Made with <span class="heart" aria-label="love">♥</span> for the CPC · %s',
+          'Hecho con <span class="heart" aria-label="amor">♥</span> para el CPC · %s') % lien(GH, tr("CPC-Wave sur GitHub", "CPC-Wave on GitHub", "CPC-Wave en GitHub")),
+       "<strong>%s</strong> " % tr("Les autres projets CPC :", "More CPC projects:", "Otros proyectos CPC:") + " · ".join("%s, %s" % (lien(url, nom), role) for nom, _, url, _, role, _, _ in projets()),
        tr("CPC-Wave est publié sous %s. L'idée vient des synthés à tables d'ondes comme Serum, un produit de Xfer Records ; ce projet n'a aucun lien avec eux et ne contient rien de leur logiciel. Amstrad, Schneider, CPC et Arduino sont des marques de leurs propriétaires respectifs.",
           "CPC-Wave is released under the %s. The idea comes from wavetable synths such as Serum, a product of Xfer Records; this project is not connected with them and contains nothing from their software. Amstrad, Schneider, CPC and Arduino are trademarks of their respective owners.",
           "CPC-Wave se publica bajo %s. La idea viene de los sintetizadores de tablas de ondas como Serum, un producto de Xfer Records; este proyecto no tiene relación con ellos ni contiene nada de su programa. Amstrad, Schneider, CPC y Arduino son marcas de sus respectivos propietarios.")
@@ -697,6 +742,9 @@ def page(lang, k):
 
 def page404():
     """GitHub la sert pour toute adresse inconnue : liens absolus."""
+    global L
+    L = "en"
+    autres = "<p>More CPC projects: %s.</p>\n" % " · ".join(lien(url, nom) for nom, _, url, *_ in projets())
     lignes = "".join('<p lang="%s">%s <a href="%s" hreflang="%s">%s</a>.</p>\n' % (x, a, adresse(PAGES[x][0]), x, b) for x, a, b in (
         ("en", "This page doesn’t exist.", "Back to the home page"), ("fr", "Cette page n’existe pas.", "Retour à l’accueil"),
         ("es", "Esta página no existe.", "Volver a la página de inicio")))
@@ -715,13 +763,14 @@ p{margin:.4rem 0}
 code{color:#ffff00;font-family:ui-monospace,Consolas,monospace}
 a{color:#00ffff}
 a:focus-visible{outline:3px solid #ffff00;outline-offset:3px}
+hr{border:0;border-top:2px solid #3a3ad0;margin:1.4rem 0 1rem}
 </style>
 </head>
 <body>
 <main>
 <h1>CPC-Wave · 404</h1>
 <p><code>WAVE.BIN not found</code></p>
-""" + lignes + "</main>\n</body>\n</html>\n"
+""" + lignes + "<hr>\n" + autres + "</main>\n</body>\n</html>\n"
 
 
 def pages():
@@ -780,7 +829,28 @@ def images():
         print("OK :", os.path.relpath(sortie, ROOT))
 
 
+def voisins(dossier):
+    """Les images des projets voisins, à la taille des cartes, prises dans leurs dépôts (clonés dans ce dossier)."""
+    from PIL import Image
+    seq16, midi = (os.path.join(dossier, d, "docs", "assets", "img") for d in ("CPC-SEQ-16", "CPC-MIDI"))
+    sortie = os.path.join(DOCS, "assets", "img", "voisins")
+    os.makedirs(sortie, exist_ok=True)
+
+    def carte(im, nom, couleurs):
+        im.resize((672, 432), Image.LANCZOS).quantize(couleurs, dither=Image.Dither.NONE).save(os.path.join(sortie, nom + ".png"), optimize=True)
+    carte(Image.open(os.path.join(midi, "cpc-midi.png")).convert("RGB").crop((18, 0, 1262, 800)), "cpc-midi", 48)
+    for l in PAGES:
+        carte(Image.open(os.path.join(seq16, l, "pattern-playing.png")).convert("RGB"), "seq16-" + l, 4)
+        im = Image.open(os.path.join(seq16, "cpcdisk-%s.png" % l)).convert("RGB")
+        im.paste(im.crop((749, 278, 1100, 320)), (98, 278))          # le nom de la disquette, sans son dossier
+        im.paste(im.getpixel((50, 300)), (449, 278, 1100, 320))
+        carte(im.crop((0, 0, 1000, 643)), "cpc-disk-" + l, 64)
+    print("OK : docs/assets/img/voisins/")
+
+
 if __name__ == "__main__":
+    if "--voisins" in sys.argv:
+        voisins(sys.argv[sys.argv.index("--voisins") + 1])
     if "--captures" in sys.argv:
         captures()
     if "--captures" in sys.argv or "--images" in sys.argv:
