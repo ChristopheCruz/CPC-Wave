@@ -289,7 +289,7 @@ def note_neuve():
     return """
         ld a,(neuve) : or a
         .si nz
-          xor a : ld (neuve),a : ld (muet),a : ld (mod_x),a : inc a : ld (etape),a
+          xor a : ld (neuve),a : ld (muet),a : ld (gr_k),a : inc a : ld (etape),a
           ld a,8 : ld (premiere),a : ld a,10 : ld (dcad),a
           ld a,(note) : ld (v_note),a
           ld hl,s_transp : add a,(hl) : ld l,a : ld h,#%02X : ld a,(hl) : ld (nf),a

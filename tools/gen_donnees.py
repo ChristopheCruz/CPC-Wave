@@ -10,13 +10,11 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import banques as B  # noqa: E402
 import courbes as K  # noqa: E402
-import dessin as D  # noqa: E402
 import gen_accords as A  # noqa: E402
 import gen_ecran as E  # noqa: E402
 import gen_fenetre as F  # noqa: E402
 import gen_moteur as G  # noqa: E402
 import ondes as O  # noqa: E402
-import panneau as P  # noqa: E402
 import sons as S  # noqa: E402
 import textes as X  # noqa: E402
 
@@ -68,21 +66,13 @@ def toute(liste=None):
     return [liste[i % len(liste)] for i in range(G.NB_SONS)]
 
 
-def ecran(liste=None):
-    """Les 16 Ko de l'écran au départ : les textes y sont déjà."""
-    m = bytearray(D.memoire(D.page()))
-    P.ecrire(m, P.depart(toute(liste)))
-    return bytes(m)
-
-
-def zones(liste=None):
-    """liste : d'autres sons, pour les essais."""
+def zones(liste=None, lettres=True):
+    """liste : d'autres sons, pour les essais.  lettres : celles de l'écran aussi (la disquette ne les a pas : elles viennent de la ROM du CPC)."""
     liste = toute(liste)
     z = {(0, G.SORTIE0 << 8): sorties(), (0, G.FORME0 << 8): formes(), (0, G.CRC << 8): K.table_crc(), (0, G.SONS): sons(liste),
          (0, G.Q0 << 8): b"".join(O.table_q(i) for i in range(O.NQ)),
          (5, 0x4000): b"".join(b"".join(O.table_f(i)) for i in range(O.NF)), (7, 0x4000): banque7()}
-    z.update({(0, a): d for g in (E, F, A) for a, d in g.zones().items()})
-    z[0, F.AFFICHE] = P.affiche(P.depart(liste))
+    z.update({(0, a): d for g in (E.zones(), F.zones(lettres), A.zones()) for a, d in g.items()})
     for b, images in O.banques().items():
         z[b, 0x4000] = b"".join(O.octets(i) for i in images)
     return z
