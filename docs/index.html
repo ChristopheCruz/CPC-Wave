@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPC-Wave · a wavetable synthesizer for the Amstrad CPC 6128</title>
+<meta name="description" content="A wavetable synthesizer for the Amstrad CPC 6128, played from a MIDI keyboard: 112 sounds to hear, an on-screen editor, three-note chords. Free disk images, firmware and user guide.">
+<meta name="theme-color" content="#000080">
+<link rel="canonical" href="https://christophecruz.github.io/CPC-Wave/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://christophecruz.github.io/CPC-Wave/">
+<meta property="og:site_name" content="CPC-Wave">
+<meta property="og:title" content="CPC-Wave · a wavetable synthesizer for the Amstrad CPC 6128">
+<meta property="og:description" content="A wavetable synthesizer for the Amstrad CPC 6128, played from a MIDI keyboard: 112 sounds to hear, an on-screen editor, three-note chords. Free disk images, firmware and user guide.">
+<meta property="og:image" content="https://christophecruz.github.io/CPC-Wave/assets/img/og-cpc-wave.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The CPC-Wave picture: a sea of waves under a setting sun">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://christophecruz.github.io/CPC-Wave/">
+<link rel="alternate" hreflang="fr" href="https://christophecruz.github.io/CPC-Wave/fr/">
+<link rel="alternate" hreflang="es" href="https://christophecruz.github.io/CPC-Wave/es/">
+<link rel="alternate" hreflang="x-default" href="https://christophecruz.github.io/CPC-Wave/">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/PressStart2P-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script>document.documentElement.className+=" js";</script>
+<script src="assets/site.js" defer></script>
+<script src="assets/audio/notes.js" defer></script>
+<script src="assets/sons.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="logo" href="index.html" aria-label="CPC-Wave, home page">CPC<span>-</span>Wave</a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav aria-label="Main" class="nav-wrap">
+<ul class="nav" id="nav"><li><a href="#sounds">Listen</a></li><li><a href="#screens">Screens</a></li><li><a href="#how">How it works</a></li><li><a href="#start">Get started</a></li><li><a href="#wiring">Wiring</a></li><li><a href="#download">Download</a></li><li><a href="guide.html">User guide</a></li><li><a href="#projects">More projects</a></li></ul>
+</nav>
+<ul class="langs" aria-label="Language"><li><span aria-current="true" title="English">EN</span></li><li><a href="fr/index.html" hreflang="fr" lang="fr" title="Français" aria-label="Français">FR</a></li><li><a href="es/index.html" hreflang="es" lang="es" title="Español" aria-label="Español">ES</a></li></ul>
+</div>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="hero" aria-labelledby="top-title">
+<div class="wrap hero-grid">
+<div>
+<p class="tag">FOR THE AMSTRAD CPC 6128</p>
+<h1 id="top-title">CPC-Wave</h1>
+<p class="lead">A wavetable synthesizer, computed live by a 1985 home computer.</p>
+<p>Two oscillators, a resonant filter, two envelopes and an LFO. Play it from a MIDI keyboard, or from the CPC’s own keys. 112 sounds are ready, and an on-screen editor lets you make your own.</p>
+<div class="actions">
+<a class="btn" href="#sounds">Listen<small>the 112 sounds</small></a>
+<a class="btn ghost" href="#download">Download<small>disk and firmware</small></a>
+</div>
+<p class="ready" aria-label='Type RUN"WAVE then RETURN'>Ready<br>RUN"WAVE<br><span class="cursor" aria-hidden="true"></span></p>
+</div>
+<figure class="crt-fig"><div class="crt"><img src="img/chargement-en.png" width="640" height="400" alt="The CPC-Wave loading picture: a sea of waves under a setting sun" fetchpriority="high" decoding="async"></div></figure>
+</div>
+</section>
+
+<section id="sounds" aria-labelledby="sounds-h">
+<div class="wrap">
+<h2 id="sounds-h">Listen to the 112 sounds</h2>
+<p>Pick a bank, then a sound. It is the real synth program playing, in a simulated CPC.</p>
+<div class="crt juke" id="juke" data-tout="Play them all" data-stop="Stop" data-banques="Banks"><div class="juke-ecran">
+<div class="juke-corps">
+<div class="juke-gauche">
+<div class="banque" id="bank-1" data-nom="Essentials">
+<h3>1. Essentials</h3>
+<ol class="juke-liste">
+<li><a class="son" href="assets/audio/001.mp3" data-quoi="Program 1 · wheel: opens the filter · tied notes: glide" data-air="an acid riff"><b>1</b> Acid</a></li>
+<li><a class="son" href="assets/audio/002.mp3" data-quoi="Program 2 · wheel: opens the filter · tied notes: restart" data-air="a funk line"><b>2</b> FM Bass</a></li>
+<li><a class="son" href="assets/audio/003.mp3" data-quoi="Program 3 · wheel: opens the filter · tied notes: restart" data-air="a dubstep bass"><b>3</b> Wobble</a></li>
+<li><a class="son" href="assets/audio/004.mp3" data-quoi="Program 4 · wheel: opens the filter · tied notes: restart" data-air="a reggae bass"><b>4</b> Sub Bass</a></li>
+<li><a class="son" href="assets/audio/005.mp3" data-quoi="Program 5 · wheel: more vibrato · tied notes: glide" data-air="an ’80s lead"><b>5</b> Saw Lead</a></li>
+<li><a class="son" href="assets/audio/006.mp3" data-quoi="Program 6 · wheel: vibrato · tied notes: glide" data-air="Rossini, William Tell"><b>6</b> Square Ld</a></li>
+<li><a class="son" href="assets/audio/007.mp3" data-quoi="Program 7 · wheel: opens the filter · tied notes: glide" data-air="Beethoven, Fifth Symphony"><b>7</b> Fifth</a></li>
+<li><a class="son" href="assets/audio/008.mp3" data-quoi="Program 8 · wheel: opens the filter · tied notes: restart" data-air="Bach, first prelude of The Well-Tempered Clavier"><b>8</b> Pluck</a></li>
+<li><a class="son" href="assets/audio/009.mp3" data-quoi="Program 9 · wheel: changes the vowel, more vibrato · tied notes: glide" data-air="Amazing Grace"><b>9</b> Voice</a></li>
+<li><a class="son" href="assets/audio/010.mp3" data-quoi="Program 10 · wheel: changes the vowel · tied notes: restart" data-air="Beethoven, Ode to Joy"><b>10</b> Choir</a></li>
+<li><a class="son" href="assets/audio/011.mp3" data-quoi="Program 11 · wheel: opens the filter · tied notes: restart" data-air="Pachelbel, Canon in D"><b>11</b> Strings</a></li>
+<li><a class="son" href="assets/audio/012.mp3" data-quoi="Program 12 · wheel: opens the filter · tied notes: restart" data-air="two held notes"><b>12</b> Pad</a></li>
+<li><a class="son" href="assets/audio/013.mp3" data-quoi="Program 13 · wheel: adds drawbars, more vibrato · tied notes: restart" data-air="Bach, Badinerie"><b>13</b> Organ</a></li>
+<li><a class="son" href="assets/audio/014.mp3" data-quoi="Program 14 · wheel: vibrato · tied notes: restart" data-air="the Westminster chimes"><b>14</b> Bell</a></li>
+<li><a class="son" href="assets/audio/015.mp3" data-quoi="Program 15 · wheel: opens the filter · tied notes: restart" data-air="a house riff"><b>15</b> Chord</a></li>
+<li><a class="son" href="assets/audio/016.mp3" data-quoi="Program 16 · wheel: more vibrato · tied notes: restart" data-air="Grieg, Morning Mood"><b>16</b> Flute</a></li>
+</ol>
+</div>
+<div class="banque" id="bank-2" data-nom="Basses">
+<h3>2. Basses</h3>
+<ol class="juke-liste">
+<li><a class="son" href="assets/audio/017.mp3" data-quoi="Program 17 · wheel: opens the filter · tied notes: glide" data-air="an acid riff"><b>1</b> Hard 303</a></li>
+<li><a class="son" href="assets/audio/018.mp3" data-quoi="Program 18 · wheel: opens the filter · tied notes: glide" data-air="a drum and bass line"><b>2</b> Reese</a></li>
+<li><a class="son" href="assets/audio/019.mp3" data-quoi="Program 19 · wheel: opens the filter · tied notes: restart" data-air="a dubstep bass"><b>3</b> Growl</a></li>
+<li><a class="son" href="assets/audio/020.mp3" data-quoi="Program 20 · wheel: changes the wave · tied notes: restart" data-air="a slap bass line"><b>4</b> FM Slap</a></li>
+<li><a class="son" href="assets/audio/021.mp3" data-quoi="Program 21 · wheel: opens the filter · tied notes: glide" data-air="a funk line"><b>5</b> Rubber</a></li>
+<li><a class="son" href="assets/audio/022.mp3" data-quoi="Program 22 · wheel: opens the filter · tied notes: restart" data-air="a synthwave bass"><b>6</b> Synthwave</a></li>
+<li><a class="son" href="assets/audio/023.mp3" data-quoi="Program 23 · wheel: opens the filter · tied notes: restart" data-air="a rock riff"><b>7</b> Pick Bass</a></li>
+<li><a class="son" href="assets/audio/024.mp3" data-quoi="Program 24 · wheel: changes the wave · tied notes: glide" data-air="a trap bass"><b>8</b> 808</a></li>
+<li><a class="son" href="assets/audio/025.mp3" data-quoi="Program 25 · wheel: opens the filter · tied notes: glide" data-air="a disco bass"><b>9</b> Fat Bass</a></li>
+<li><a class="son" href="assets/audio/026.mp3" data-quoi="Program 26 · wheel: opens the filter · tied notes: restart" data-air="a video game bass"><b>10</b> Square</a></li>
+<li><a class="son" href="assets/audio/027.mp3" data-quoi="Program 27 · wheel: opens the filter · tied notes: restart" data-air="a rock riff"><b>11</b> Fuzz</a></li>
+<li><a class="son" href="assets/audio/028.mp3" data-quoi="Program 28 · wheel: changes the vowel · tied notes: restart" data-air="a funk line"><b>12</b> Talking</a></li>
+<li><a class="son" href="assets/audio/029.mp3" data-quoi="Program 29 · wheel: opens the filter · tied notes: restart" data-air="a new wave bass"><b>13</b> PWM Bass</a></li>
+<li><a class="son" href="assets/audio/030.mp3" data-quoi="Program 30 · wheel: opens the filter · tied notes: glide" data-air="a jazz walking bass"><b>14</b> Upright</a></li>
+<li><a class="son" href="assets/audio/031.mp3" data-quoi="Program 31 · wheel: opens the filter · tied notes: restart" data-air="an electro bass"><b>15</b> Robot</a></li>
+<li><a class="son" href="assets/audio/032.mp3" data-quoi="Program 32 · wheel: opens the filter · tied notes: glide" data-air="three held notes"><b>16</b> Abyss</a></li>
+</ol>
+</div>
+<div class="banque" id="bank-3" data-nom="Leads">
+<h3>3. Leads</h3>
+<ol class="juke-liste">
+<li><a class="son" href="assets/audio/033.mp3" data-quoi="Program 33 · wheel: opens the filter, vibrato · tied notes: glide" data-air="a rave lead"><b>1</b> Laser</a></li>
+<li><a class="son" href="assets/audio/034.mp3" data-quoi="Program 34 · wheel: opens the filter, more vibrato · tied notes: glide" data-air="a rock solo"><b>2</b> Screamer</a></li>
+<li><a class="son" href="assets/audio/035.mp3" data-quoi="Program 35 · wheel: changes the wave, vibrato · tied notes: glide" data-air="a hard sync lead"><b>3</b> Hard Sync</a></li>
+<li><a class="son" href="assets/audio/036.mp3" data-quoi="Program 36 · wheel: closes the filter · tied notes: glide" data-air="an ’80s lead"><b>4</b> PWM Lead</a></li>
+<li><a class="son" href="assets/audio/037.mp3" data-quoi="Program 37 · wheel: more vibrato · tied notes: restart" data-air="Grieg, In the Hall of the Mountain King"><b>5</b> Chiptune</a></li>
+<li><a class="son" href="assets/audio/038.mp3" data-quoi="Program 38 · wheel: closes the filter · tied notes: restart" data-air="Mozart, Turkish March"><b>6</b> Arcade</a></li>
+<li><a class="son" href="assets/audio/039.mp3" data-quoi="Program 39 · wheel: opens the filter, more vibrato · tied notes: glide" data-air="Vivaldi, Spring"><b>7</b> Violin</a></li>
+<li><a class="son" href="assets/audio/040.mp3" data-quoi="Program 40 · wheel: opens the filter, more vibrato · tied notes: legato" data-air="Bizet, Toreador Song"><b>8</b> Trumpet</a></li>
+<li><a class="son" href="assets/audio/041.mp3" data-quoi="Program 41 · wheel: more vibrato · tied notes: glide" data-air="Tchaikovsky, Swan Lake"><b>9</b> Oboe</a></li>
+<li><a class="son" href="assets/audio/042.mp3" data-quoi="Program 42 · wheel: more vibrato · tied notes: glide" data-air="Auld Lang Syne"><b>10</b> Whistle</a></li>
+<li><a class="son" href="assets/audio/043.mp3" data-quoi="Program 43 · wheel: opens the filter, vibrato · tied notes: legato" data-air="When the Saints"><b>11</b> Clarinet</a></li>
+<li><a class="son" href="assets/audio/044.mp3" data-quoi="Program 44 · wheel: opens the filter · tied notes: restart" data-air="a trance arpeggio"><b>12</b> Supersaw</a></li>
+<li><a class="son" href="assets/audio/045.mp3" data-quoi="Program 45 · wheel: changes the vowel · tied notes: glide" data-air="Daisy Bell, the first song sung by a computer"><b>13</b> Vocoder</a></li>
+<li><a class="son" href="assets/audio/046.mp3" data-quoi="Program 46 · wheel: changes the wave, more vibrato · tied notes: glide" data-air="a ghostly tune"><b>14</b> Theremin</a></li>
+<li><a class="son" href="assets/audio/047.mp3" data-quoi="Program 47 · wheel: opens the filter, vibrato · tied notes: glide" data-air="a blues lick"><b>15</b> Guitar</a></li>
+<li><a class="son" href="assets/audio/048.mp3" data-quoi="Program 48 · wheel: opens the filter · tied notes: glide" data-air="a rock riff"><b>16</b> Octaver</a></li>
+</ol>
+</div>
+<div class="banque" id="bank-4" data-nom="Pads">
+<h3>4. Pads</h3>
+<ol class="juke-liste">
+<li><a class="son" href="assets/audio/049.mp3" data-quoi="Program 49 · wheel: changes the wave, opens the filter · tied notes: restart" data-air="two held notes"><b>1</b> Dawn</a></li>
+<li><a class="son" href="assets/audio/050.mp3" data-quoi="Program 50 · wheel: changes the wave · tied notes: restart" data-air="one held note"><b>2</b> Ocean</a></li>
+<li><a class="son" href="assets/audio/051.mp3" data-quoi="Program 51 · wheel: changes the wave · tied notes: restart" data-air="four notes"><b>3</b> Glass</a></li>
+<li><a class="son" href="assets/audio/052.mp3" data-quoi="Program 52 · wheel: adds drawbars · tied notes: restart" data-air="Old Hundredth"><b>4</b> Cathedral</a></li>
+<li><a class="son" href="assets/audio/053.mp3" data-quoi="Program 53 · wheel: opens the filter · tied notes: restart" data-air="R. Strauss, Also sprach Zarathustra"><b>5</b> Brass Pad</a></li>
+<li><a class="son" href="assets/audio/054.mp3" data-quoi="Program 54 · wheel: changes the vowel, opens the filter · tied notes: restart" data-air="two held notes"><b>6</b> Mist</a></li>
+<li><a class="son" href="assets/audio/055.mp3" data-quoi="Program 55 · wheel: changes the vowel · tied notes: restart" data-air="Dies irae"><b>7</b> Monks</a></li>
+<li><a class="son" href="assets/audio/056.mp3" data-quoi="Program 56 · wheel: opens the filter · tied notes: restart" data-air="Dvořák, New World Symphony"><b>8</b> Strings 84</a></li>
+<li><a class="son" href="assets/audio/057.mp3" data-quoi="Program 57 · wheel: opens the filter · tied notes: restart" data-air="one held note"><b>9</b> Tide</a></li>
+<li><a class="son" href="assets/audio/058.mp3" data-quoi="Program 58 · wheel: opens the filter · tied notes: restart" data-air="two held notes"><b>10</b> Comet</a></li>
+<li><a class="son" href="assets/audio/059.mp3" data-quoi="Program 59 · wheel: opens the filter · tied notes: restart" data-air="two held notes"><b>11</b> Soft Metal</a></li>
+<li><a class="son" href="assets/audio/060.mp3" data-quoi="Program 60 · wheel: opens the filter · tied notes: restart" data-air="one held note"><b>12</b> Storm</a></li>
+<li><a class="son" href="assets/audio/061.mp3" data-quoi="Program 61 · wheel: opens the filter · tied notes: restart" data-air="three held notes"><b>13</b> Fifths</a></li>
+<li><a class="son" href="assets/audio/062.mp3" data-quoi="Program 62 · wheel: opens the filter · tied notes: restart" data-air="a chord progression"><b>14</b> Major</a></li>
+<li><a class="son" href="assets/audio/063.mp3" data-quoi="Program 63 · wheel: changes the vowel · tied notes: restart" data-air="one held note"><b>15</b> Breathing</a></li>
+<li><a class="son" href="assets/audio/064.mp3" data-quoi="Program 64 · wheel: opens the filter · tied notes: restart" data-air="one held note"><b>16</b> Glacier</a></li>
+</ol>
+</div>
+<div class="banque" id="bank-5" data-nom="Keys">
+<h3>5. Keys</h3>
+<ol class="juke-liste">
+<li><a class="son" href="assets/audio/065.mp3" data-quoi="Program 65 · wheel: opens the filter · tied notes: restart" data-air="Beethoven, Für Elise"><b>1</b> Piano</a></li>
+<li><a class="son" href="assets/audio/066.mp3" data-quoi="Program 66 · wheel: vibrato · tied notes: restart" data-air="Satie, Gymnopédie No. 1"><b>2</b> E-Piano</a></li>
+<li><a class="son" href="assets/audio/067.mp3" data-quoi="Program 67 · wheel: opens the filter · tied notes: restart" data-air="a funk line"><b>3</b> Clavinet</a></li>
+<li><a class="son" href="assets/audio/068.mp3" data-quoi="Program 68 · wheel: vibrato · tied notes: restart" data-air="Petzold, Minuet in G"><b>4</b> Harpsi</a></li>
+<li><a class="son" href="assets/audio/069.mp3" data-quoi="Program 69 · wheel: adds drawbars, more vibrato · tied notes: restart" data-air="a blues lick"><b>5</b> Jazz Organ</a></li>
+<li><a class="son" href="assets/audio/070.mp3" data-quoi="Program 70 · wheel: vibrato · tied notes: restart" data-air="Bach, Toccata and Fugue in D minor"><b>6</b> Church Org</a></li>
+<li><a class="son" href="assets/audio/071.mp3" data-quoi="Program 71 · wheel: vibrato · tied notes: restart" data-air="a jazz phrase"><b>7</b> Vibraphone</a></li>
+<li><a class="son" href="assets/audio/072.mp3" data-quoi="Program 72 · wheel: changes the wave, opens the filter · tied notes: restart" data-air="a marimba pattern"><b>8</b> Marimba</a></li>
+<li><a class="son" href="assets/audio/073.mp3" data-quoi="Program 73 · wheel: vibrato · tied notes: restart" data-air="Brahms, Lullaby"><b>9</b> Celesta</a></li>
+<li><a class="son" href="assets/audio/074.mp3" data-quoi="Program 74 · wheel: vibrato · tied notes: restart" data-air="Frère Jacques"><b>10</b> Chimes</a></li>
+<li><a class="son" href="assets/audio/075.mp3" data-quoi="Program 75 · wheel: vibrato · tied notes: restart" data-air="a kalimba pattern"><b>11</b> Kalimba</a></li>
+<li><a class="son" href="assets/audio/076.mp3" data-quoi="Program 76 · wheel: opens the filter · tied notes: restart" data-air="Verdi, La donna è mobile"><b>12</b> Accordion</a></li>
+<li><a class="son" href="assets/audio/077.mp3" data-quoi="Program 77 · wheel: opens the filter · tied notes: restart" data-air="Greensleeves"><b>13</b> Harp</a></li>
+<li><a class="son" href="assets/audio/078.mp3" data-quoi="Program 78 · wheel: vibrato · tied notes: restart" data-air="Twinkle, Twinkle, Little Star"><b>14</b> Toy Piano</a></li>
+<li><a class="son" href="assets/audio/079.mp3" data-quoi="Program 79 · wheel: opens the filter · tied notes: restart" data-air="an ’80s arpeggio"><b>15</b> Digital</a></li>
+<li><a class="son" href="assets/audio/080.mp3" data-quoi="Program 80 · wheel: changes the wave · tied notes: restart" data-air="Offenbach, Can-can"><b>16</b> Xylophone</a></li>
+</ol>
+</div>
+<div class="banque" id="bank-6" data-nom="Voices, FX">
+<h3>6. Voices, FX</h3>
+<ol class="juke-liste">
+<li><a class="son" href="assets/audio/081.mp3" data-quoi="Program 81 · wheel: more vibrato · tied notes: restart" data-air="Danny Boy"><b>1</b> Aah</a></li>
+<li><a class="son" href="assets/audio/082.mp3" data-quoi="Program 82 · wheel: more vibrato · tied notes: restart" data-air="Scarborough Fair"><b>2</b> Ooh</a></li>
+<li><a class="son" href="assets/audio/083.mp3" data-quoi="Program 83 · wheel: changes the vowel · tied notes: restart" data-air="a funk line"><b>3</b> Wah-Wah</a></li>
+<li><a class="son" href="assets/audio/084.mp3" data-quoi="Program 84 · wheel: changes the vowel · tied notes: glide" data-air="an alien talking"><b>4</b> Alien</a></li>
+<li><a class="son" href="assets/audio/085.mp3" data-quoi="Program 85 · wheel: changes the vowel · tied notes: restart" data-air="a robot talking"><b>5</b> Robot Vox</a></li>
+<li><a class="son" href="assets/audio/086.mp3" data-quoi="Program 86 · wheel: opens the filter · tied notes: glide" data-air="a sound effect"><b>6</b> Siren</a></li>
+<li><a class="son" href="assets/audio/087.mp3" data-quoi="Program 87 · tied notes: restart" data-air="a sound effect"><b>7</b> Wind</a></li>
+<li><a class="son" href="assets/audio/088.mp3" data-quoi="Program 88 · tied notes: restart" data-air="a sound effect"><b>8</b> Sea</a></li>
+<li><a class="son" href="assets/audio/089.mp3" data-quoi="Program 89 · wheel: opens the filter · tied notes: restart" data-air="a sound effect"><b>9</b> Chopper</a></li>
+<li><a class="son" href="assets/audio/090.mp3" data-quoi="Program 90 · tied notes: restart" data-air="a sound effect"><b>10</b> Rain</a></li>
+<li><a class="son" href="assets/audio/091.mp3" data-quoi="Program 91 · wheel: changes the wave · tied notes: glide" data-air="a sound effect"><b>11</b> UFO</a></li>
+<li><a class="son" href="assets/audio/092.mp3" data-quoi="Program 92 · wheel: more vibrato · tied notes: restart" data-air="a sound effect"><b>12</b> Insect</a></li>
+<li><a class="son" href="assets/audio/093.mp3" data-quoi="Program 93 · wheel: opens the filter · tied notes: restart" data-air="a sound effect"><b>13</b> Engine</a></li>
+<li><a class="son" href="assets/audio/094.mp3" data-quoi="Program 94 · wheel: vibrato · tied notes: restart" data-air="a sound effect"><b>14</b> Telephone</a></li>
+<li><a class="son" href="assets/audio/095.mp3" data-quoi="Program 95 · wheel: changes the wave · tied notes: restart" data-air="a sound effect"><b>15</b> Hit</a></li>
+<li><a class="son" href="assets/audio/096.mp3" data-quoi="Program 96 · wheel: opens the filter · tied notes: restart" data-air="a machine at work"><b>16</b> Machine</a></li>
+</ol>
+</div>
+<div class="banque" id="bank-7" data-nom="Chords">
+<h3>7. Chords</h3>
+<ol class="juke-liste">
+<li><a class="son" href="assets/audio/097.mp3" data-quoi="Program 97 · wheel: vibrato" data-air="Beethoven, Ode to Joy"><b>1</b> Trio</a></li>
+<li><a class="son" href="assets/audio/098.mp3" data-quoi="Program 98 · wheel: more vibrato" data-air="Amazing Grace"><b>2</b> Harmonium</a></li>
+<li><a class="son" href="assets/audio/099.mp3" data-quoi="Program 99 · wheel: vibrato" data-air="a chord progression"><b>3</b> Chip Piano</a></li>
+<li><a class="son" href="assets/audio/100.mp3" data-quoi="Program 100 · wheel: vibrato" data-air="Greensleeves"><b>4</b> Virginal</a></li>
+<li><a class="son" href="assets/audio/101.mp3" data-quoi="Program 101 · wheel: more vibrato" data-air="Pachelbel, Canon in D"><b>5</b> Quartet</a></li>
+<li><a class="son" href="assets/audio/102.mp3" data-quoi="Program 102 · wheel: vibrato" data-air="a chord progression"><b>6</b> Velvet</a></li>
+<li><a class="son" href="assets/audio/103.mp3" data-quoi="Program 103 · wheel: more vibrato" data-air="a fanfare"><b>7</b> Fanfare</a></li>
+<li><a class="son" href="assets/audio/104.mp3" data-quoi="Program 104 · wheel: vibrato" data-air="a tango"><b>8</b> Bandoneon</a></li>
+<li><a class="son" href="assets/audio/105.mp3" data-quoi="Program 105 · wheel: vibrato" data-air="a chord progression"><b>9</b> Lyre</a></li>
+<li><a class="son" href="assets/audio/106.mp3" data-quoi="Program 106 · wheel: vibrato" data-air="J. Strauss, The Blue Danube"><b>10</b> Carousel</a></li>
+<li><a class="son" href="assets/audio/107.mp3" data-quoi="Program 107 · wheel: vibrato" data-air="a gallop"><b>11</b> Gallop</a></li>
+<li><a class="son" href="assets/audio/108.mp3" data-quoi="Program 108 · wheel: vibrato" data-air="a medieval dance"><b>12</b> Medieval</a></li>
+<li><a class="son" href="assets/audio/109.mp3" data-quoi="Program 109 · wheel: vibrato" data-air="one arpeggio per key"><b>13</b> Minor Arp</a></li>
+<li><a class="son" href="assets/audio/110.mp3" data-quoi="Program 110 · wheel: vibrato" data-air="one arpeggio per key"><b>14</b> Major Arp</a></li>
+<li><a class="son" href="assets/audio/111.mp3" data-quoi="Program 111 · wheel: vibrato" data-air="a rave riff"><b>15</b> Rave Stab</a></li>
+<li><a class="son" href="assets/audio/112.mp3" data-quoi="Program 112 · wheel: vibrato" data-air="a drum fill"><b>16</b> Tom-toms</a></li>
+</ol>
+</div>
+</div>
+<div class="juke-droite">
+<p class="juke-info" id="juke-info" role="status">Pick a sound.</p>
+<p class="juke-cadre" aria-hidden="true">The wave</p>
+<canvas id="juke-onde" width="180" height="64" aria-hidden="true"></canvas>
+</div>
+</div>
+<div class="juke-piano" id="juke-piano" aria-hidden="true"></div>
+</div></div>
+<p class="note">A real CPC may sound slightly different. Tunes in the public domain, or written for this page. <a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/docs/sounds.md">The sound list as a table</a>.</p>
+</div>
+</section>
+
+<section id="screens" aria-labelledby="screens-h">
+<div class="wrap">
+<h2 id="screens-h">What it can do</h2>
+<div class="gallery">
+<figure class="crt-fig"><div class="crt"><img src="img/jeu-en.png" width="1032" height="672" alt="The synth while playing: the list of sounds, both waves, the filter, the envelopes, the output and a piano" loading="lazy" decoding="async"></div><figcaption><strong>Rich sounds, one note at a time</strong>The screen shows the waves, the filter and the envelopes while they are computed.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img src="img/accords-en.png" width="1032" height="672" alt="A chord sound: three voices, three lit piano keys" loading="lazy" decoding="async"></div><figcaption><strong>Three-note chords</strong>With the chip’s square waves, a pattern and a vibrato. No wavetables or filter here.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img src="img/reglages-en.png" width="1032" height="672" alt="The editor, filter page" loading="lazy" decoding="async"></div><figcaption><strong>An on-screen editor</strong><kbd>RETURN</kbd> opens it. You hear every change while you play. <a href="settings.html">All the settings</a>.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img src="img/enregistrer-en.png" width="1032" height="672" alt="The page that saves a sound" loading="lazy" decoding="async"></div><figcaption><strong>Your sounds on the disk</strong>Sixteen slots, in a bank of your own.</figcaption></figure>
+</div>
+<ul class="grid">
+<li class="card"><h3>It follows your keyboard</h3><p>Velocity, pitch and modulation wheels, pedal, programs 1 to 128.</p></li>
+<li class="card"><h3>It answers quickly</h3><p>11–14 ms from key to sound, 3–5 ms for chords (median values, in simulation).</p></li>
+<li class="card"><h3>No wiring needed</h3><p>The CPC’s keys play the notes, two octaves at a time.</p></li>
+<li class="card"><h3>Three languages</h3><p>One disk in English, one in French, one in Spanish.</p></li>
+</ul>
+</div>
+</section>
+
+<section id="how" aria-labelledby="how-h">
+<div class="wrap">
+<h2 id="how-h">How a CPC can do this</h2>
+<p>The CPC’s chip, an AY-3-8912, can only play square waves and noise. But each of its three channels has a volume, from 0 to 15. Change it <strong>15,625 times per second</strong>, and you can draw any wave you like.</p>
+<figure><div class="fig" tabindex="0" role="region" aria-label="Diagram, scrollable">
+<svg role="img" aria-label="A smooth wave, and the same one as a staircase, with the chip’s sixteen volumes" viewBox="0 0 760 250">
+<path d="M60 226.0H748" class="gr"/><path d="M60 223.9H748" class="gr"/><path d="M60 223.0H748" class="gr"/><path d="M60 221.6H748" class="gr"/><path d="M60 219.6H748" class="gr"/><path d="M60 216.4H748" class="gr"/><path d="M60 212.5H748" class="gr"/><path d="M60 203.4H748" class="gr"/><path d="M60 199.4H748" class="gr"/><path d="M60 183.0H748" class="gr"/><path d="M60 164.6H748" class="gr"/><path d="M60 147.7H748" class="gr"/><path d="M60 122.6H748" class="gr"/><path d="M60 92.6H748" class="gr"/><path d="M60 56.8H748" class="gr"/><path d="M60 16.0H748" class="gr"/>
+<path d="M60.0 33.7L62.4 27.6L64.8 22.9L67.3 19.5L69.7 17.4L72.1 16.3L74.5 16.0L77.0 16.4L79.4 17.3L81.8 18.5L84.2 19.7L86.6 20.9L89.1 21.9L91.5 22.6L93.9 23.1L96.3 23.2L98.8 23.0L101.2 22.6L103.6 22.0L106.0 21.4L108.5 21.0L110.9 20.7L113.3 20.9L115.7 21.5L118.1 22.7L120.6 24.5L123.0 27.0L125.4 30.2L127.8 34.0L130.3 38.3L132.7 43.0L135.1 48.0L137.5 53.1L139.9 58.1L142.4 62.8L144.8 67.0L147.2 70.5L149.6 73.2L152.1 74.9L154.5 75.7L156.9 75.3L159.3 73.8L161.7 71.3L164.2 67.9L166.6 63.7L169.0 58.9L171.4 53.7L173.9 48.4L176.3 43.2L178.7 38.3L181.1 34.1L183.5 30.7L186.0 28.3L188.4 27.1L190.8 27.3L193.2 28.7L195.7 31.6L198.1 35.7L200.5 41.1L202.9 47.5L205.4 54.8L207.8 62.7L210.2 71.0L212.6 79.3L215.0 87.5L217.5 95.3L219.9 102.4L222.3 108.6L224.7 113.8L227.2 117.8L229.6 120.5L232.0 122.0L234.4 122.3L236.8 121.4L239.3 119.5L241.7 116.8L244.1 113.4L246.5 109.5L249.0 105.5L251.4 101.4L253.8 97.7L256.2 94.3L258.6 91.6L261.1 89.6L263.5 88.4L265.9 88.2L268.3 88.8L270.8 90.3L273.2 92.5L275.6 95.5L278.0 98.9L280.5 102.8L282.9 106.9L285.3 111.1L287.7 115.2L290.1 119.1L292.6 122.7L295.0 125.9L297.4 128.8L299.8 131.1L302.3 133.1L304.7 134.8L307.1 136.3L309.5 137.7L311.9 139.1L314.4 140.8L316.8 142.7L319.2 145.2L321.6 148.2L324.1 151.8L326.5 156.2L328.9 161.3L331.3 167.1L333.7 173.4L336.2 180.2L338.6 187.3L341.0 194.5L343.4 201.5L345.9 208.1L348.3 214.0L350.7 219.0L353.1 222.8L355.5 225.2L358.0 226.0L360.4 225.1L362.8 222.3L365.2 217.6L367.7 211.1L370.1 202.9L372.5 193.0L374.9 181.6L377.4 169.1L379.8 155.6L382.2 141.5L384.6 127.0L387.0 112.6L389.5 98.5L391.9 84.9L394.3 72.2L396.7 60.6L399.2 50.2L401.6 41.2L404.0 33.7L406.4 27.6L408.8 22.9L411.3 19.5L413.7 17.4L416.1 16.3L418.5 16.0L421.0 16.4L423.4 17.3L425.8 18.5L428.2 19.7L430.6 20.9L433.1 21.9L435.5 22.6L437.9 23.1L440.3 23.2L442.8 23.0L445.2 22.6L447.6 22.0L450.0 21.4L452.5 21.0L454.9 20.7L457.3 20.9L459.7 21.5L462.1 22.7L464.6 24.5L467.0 27.0L469.4 30.2L471.8 34.0L474.3 38.3L476.7 43.0L479.1 48.0L481.5 53.1L483.9 58.1L486.4 62.8L488.8 67.0L491.2 70.5L493.6 73.2L496.1 74.9L498.5 75.7L500.9 75.3L503.3 73.8L505.7 71.3L508.2 67.9L510.6 63.7L513.0 58.9L515.4 53.7L517.9 48.4L520.3 43.2L522.7 38.3L525.1 34.1L527.5 30.7L530.0 28.3L532.4 27.1L534.8 27.3L537.2 28.7L539.7 31.6L542.1 35.7L544.5 41.1L546.9 47.5L549.4 54.8L551.8 62.7L554.2 71.0L556.6 79.3L559.0 87.5L561.5 95.3L563.9 102.4L566.3 108.6L568.7 113.8L571.2 117.8L573.6 120.5L576.0 122.0L578.4 122.3L580.8 121.4L583.3 119.5L585.7 116.8L588.1 113.4L590.5 109.5L593.0 105.5L595.4 101.4L597.8 97.7L600.2 94.3L602.6 91.6L605.1 89.6L607.5 88.4L609.9 88.2L612.3 88.8L614.8 90.3L617.2 92.5L619.6 95.5L622.0 98.9L624.5 102.8L626.9 106.9L629.3 111.1L631.7 115.2L634.1 119.1L636.6 122.7L639.0 125.9L641.4 128.8L643.8 131.1L646.3 133.1L648.7 134.8L651.1 136.3L653.5 137.7L655.9 139.1L658.4 140.8L660.8 142.7L663.2 145.2L665.6 148.2L668.1 151.8L670.5 156.2L672.9 161.3L675.3 167.1L677.7 173.4L680.2 180.2L682.6 187.3L685.0 194.5L687.4 201.5L689.9 208.1L692.3 214.0L694.7 219.0L697.1 222.8L699.5 225.2L702.0 226.0L704.4 225.1L706.8 222.3L709.2 217.6L711.7 211.1L714.1 202.9L716.5 193.0L718.9 181.6L721.4 169.1L723.8 155.6L726.2 141.5L728.6 127.0L731.0 112.6L733.5 98.5L735.9 84.9L738.3 72.2L740.7 60.6L743.2 50.2L745.6 41.2L748.0 33.7" class="lisse"/>
+<path d="M60.0 16.0H64.8H69.7H74.5H79.4H84.2H89.1H93.9H98.8H103.6H108.5H113.3H118.1H123.0H127.8V56.8H132.7H137.5H142.4H147.2H152.1V92.6H156.9V56.8H161.7H166.6H171.4H176.3H181.1V16.0H186.0H190.8H195.7H200.5V56.8H205.4H210.2V92.6H215.0H219.9V122.6H224.7H229.6H234.4H239.3H244.1H249.0V92.6H253.8H258.6H263.5H268.3H273.2H278.0H282.9V122.6H287.7H292.6H297.4H302.3H307.1V147.7H311.9H316.8H321.6H326.5V164.6H331.3H336.2V183.0H341.0V203.4H345.9V212.5H350.7V223.0H355.5V226.0H360.4V223.0H365.2V212.5H370.1V199.4H374.9V164.6H379.8V147.7H384.6V122.6H389.5V92.6H394.3V56.8H399.2H404.0V16.0H408.8H413.7H418.5H423.4H428.2H433.1H437.9H442.8H447.6H452.5H457.3H462.1H467.0H471.8V56.8H476.7H481.5H486.4H491.2H496.1V92.6H500.9V56.8H505.7H510.6H515.4H520.3H525.1V16.0H530.0H534.8H539.7H544.5V56.8H549.4H554.2V92.6H559.0H563.9V122.6H568.7H573.6H578.4H583.3H588.1H593.0V92.6H597.8H602.6H607.5H612.3H617.2H622.0H626.9V122.6H631.7H636.6H641.4H646.3H651.1V147.7H655.9H660.8H665.6H670.5V164.6H675.3H680.2V183.0H685.0V203.4H689.9V212.5H694.7V223.0H699.5V226.0H704.4V223.0H709.2V212.5H714.1V199.4H718.9V164.6H723.8V147.7H728.6V122.6H733.5V92.6H738.3V56.8H743.2H748.0" class="marches"/>
+<text x="52" y="21" text-anchor="end" class="d s">15</text><text x="52" y="231" text-anchor="end" class="d s">0</text>
+</svg>
+</div><figcaption>In blue, the wave we want. In yellow, the volume sent to the chip every 64 µs, from 0 to 15.</figcaption></figure>
+<p>The trick is well known for playing back recorded sounds. Here, nothing is recorded: while one wave plays, the 4 MHz Z80 computes the next one, filter included.</p>
+<figure><div class="fig" tabindex="0" role="region" aria-label="Diagram, scrollable">
+<svg role="img" aria-label="The path of the sound: two wavetable oscillators are added, then go through the drive, the filter and the 16 volume levels of the chip’s channel B; the sub is on channel A, the noise on channel C; the envelopes, the LFO, the wheels and the key velocity move the waves, the filter and the volume" viewBox="0 0 774 330">
+<defs><marker id="fl-chaine" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0H2V1H4V2H6V3H8V5H6V6H4V7H2V8H0z" fill="context-stroke"/></marker></defs>
+<path d="M144 117H186V136" class="fil tx"/>
+<path d="M144 181H186V162" class="fil tx"/>
+<path d="M200 149H219" class="fil tx" marker-end="url(#fl-chaine)"/>
+<path d="M348 149H371" class="fil tx" marker-end="url(#fl-chaine)"/>
+<path d="M482 149H503" class="fil tx" marker-end="url(#fl-chaine)"/>
+<path d="M626 149H649" class="fil tx" marker-end="url(#fl-chaine)"/>
+<path d="M144 245H649" class="fil v5" marker-end="url(#fl-chaine)"/>
+<path d="M144 297H649" class="fil gnd" marker-end="url(#fl-chaine)"/>
+<path d="M220 38H84V91" class="fil rx mod" marker-end="url(#fl-chaine)"/>
+<path d="M427 64V120" class="fil rx mod" marker-end="url(#fl-chaine)"/>
+<path d="M565 64V120" class="fil rx mod" marker-end="url(#fl-chaine)"/>
+<rect x="220" y="12" width="406" height="52" class="puce"/>
+<text x="423" y="33" text-anchor="middle" class="n bouge">WHAT MOVES</text>
+<text x="423" y="53" text-anchor="middle" class="d">2 envelopes, LFO, wheels, key velocity</text>
+<rect x="24" y="92" width="120" height="50" class="pcb"/>
+<text x="84" y="113" text-anchor="middle" class="n">OSC A</text><text x="84" y="132" text-anchor="middle">wavetable</text>
+<rect x="24" y="156" width="120" height="50" class="pcb"/>
+<text x="84" y="177" text-anchor="middle" class="n">OSC B</text><text x="84" y="196" text-anchor="middle">wavetable</text>
+<circle cx="186" cy="149" r="14" class="puce rond"/><text x="186" y="155" text-anchor="middle">+</text>
+<rect x="220" y="121" width="128" height="56" class="pcb"/>
+<text x="284" y="145" text-anchor="middle" class="n">DRIVE</text><text x="284" y="165" text-anchor="middle">four shapes</text>
+<rect x="372" y="121" width="110" height="56" class="pcb"/>
+<text x="427" y="145" text-anchor="middle" class="n">FILTER</text><text x="427" y="165" text-anchor="middle">resonant</text>
+<rect x="504" y="121" width="122" height="56" class="pcb"/>
+<text x="565" y="145" text-anchor="middle" class="n">16 LEVELS</text><text x="565" y="165" text-anchor="middle">of volume</text>
+<rect x="24" y="226" width="120" height="38" class="pcb"/><text x="84" y="250" text-anchor="middle" class="n">SUB</text>
+<rect x="24" y="278" width="120" height="38" class="pcb"/><text x="84" y="302" text-anchor="middle" class="n">NOISE</text>
+<rect x="650" y="92" width="100" height="224" class="puce"/>
+<text x="700" y="114" text-anchor="middle" class="n">THE CHIP</text>
+<text x="700" y="154" text-anchor="middle" class="ttx">channel B</text><text x="700" y="250" text-anchor="middle" class="tv5">channel A</text><text x="700" y="302" text-anchor="middle">channel C</text>
+</svg>
+</div><figcaption>The yellow path is computed by the Z80, point by point.</figcaption></figure>
+<h3>The CPC asks for the notes</h3>
+<p>With a point to send every 64 µs, it cannot listen to a MIDI line at the same time. So a small Arduino Pro Micro keeps the notes, and hands them over when the CPC sends a pulse on the STROBE wire of its printer port.</p>
+<p>To go further (in French): <a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/docs/moteur.md">the sound engine</a> and <a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/docs/liaison.md">the link with the Pro Micro</a>.</p>
+</div>
+</section>
+
+<section id="start" aria-labelledby="start-h">
+<div class="wrap">
+<h2 id="start-h">Get started</h2>
+<h3>With nothing to wire</h3>
+<ol class="steps">
+<li>Copy <a href="https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-en.dsk">cpc-wave-en.dsk</a> to your Gotek or to a real disk. You need a <strong>CPC 6128</strong>.</li>
+<li>Type <code>RUN"WAVE</code>. The synth appears after about twenty seconds.</li>
+<li>Play on the bottom row of the keyboard: the white notes, starting from a C. <kbd class="fn">f1</kbd> to <kbd class="fn">f8</kbd> select the bank, <kbd>↑</kbd> <kbd>↓</kbd> the sound.</li>
+</ol>
+<h3>With a MIDI keyboard</h3>
+<ol class="steps">
+<li>Build <a href="#wiring">the wiring</a>: a MIDI module, a Pro Micro and a few wires on the printer port.</li>
+<li>Put version 3.0 of the firmware in the Pro Micro: open <a href="https://github.com/ChristopheCruz/CPC-Wave/raw/main/promicro/promicro.ino">promicro.ino</a> in the Arduino IDE, “Arduino Leonardo” board.</li>
+<li>Power the Pro Micro, then type <code>RUN"WAVE</code>. The MIDI light, at the top right, fills in.</li>
+</ol>
+<div class="callout"><p><strong>On a Gotek with the HxC firmware, always give a new disk image a new name.</strong> Otherwise loading may fail: <a href="guide.html#gotek">here is why</a>.</p></div>
+<div class="actions"><a class="btn" href="guide.html">User guide<small>playing, editor, saving, fixes</small></a></div>
+</div>
+</section>
+
+<section id="wiring" aria-labelledby="wiring-h">
+<div class="wrap">
+<h2 id="wiring-h">The wiring</h2>
+<p>It is the <a href="https://cpc-midi.slr-ai.com/tutorial.html">CPC-MIDI</a> build, <strong>plus the STROBE wire</strong>, which is required here. The CPC is neither opened nor modified.</p>
+<figure><div class="fig" tabindex="0" role="region" aria-label="Diagram, scrollable">
+<svg role="img" aria-label="Wiring: the MIDI module takes 5 V and ground from the Pro Micro, its RX goes to RXI; the Pro Micro’s TXO goes through 470 ohms to pin 11 (BUSY) of the CPC printer port; pin 1 (STROBE) goes through 470 ohms to pin 2 of the Pro Micro; grounds are common" viewBox="0 0 760 492">
+<defs><marker id="fl-cablage" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0H2V1H4V2H6V3H8V5H6V6H4V7H2V8H0z" fill="context-stroke"/></marker></defs>
+<text x="24" y="28" class="n">MIDI KEYBOARD</text>
+<rect x="24" y="42" width="196" height="74" class="coque"/>
+<rect x="31" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="44" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="57" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="70" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="83" y="64" width="12" height="46" fill="#00ffff"/>
+<rect x="96" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="109" y="64" width="12" height="46" fill="#ffff00"/>
+<rect x="122" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="135" y="64" width="12" height="46" fill="#ff8080"/>
+<rect x="148" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="161" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="174" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="187" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="200" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="39" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="52" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="78" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="91" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="104" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="130" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="143" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="169" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="182" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="195" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="32" y="49" width="8" height="8" fill="#ff8080"/><rect x="46" y="49" width="8" height="8" fill="#ffff00"/>
+<path d="M84 116V262" class="gaine"/>
+<text x="98" y="150">MIDI cable</text><text x="98" y="168" class="d">OUT to IN</text>
+<text x="98" y="206" class="n">6N138 MODULE</text>
+<rect x="24" y="218" width="190" height="184" class="pcb"/>
+<circle cx="84" cy="304" r="43" class="puce rond"/>
+<rect x="54" y="300" width="8" height="8" fill="#ffff00"/>
+<rect x="61" y="281" width="8" height="8" fill="#ffff00"/>
+<rect x="80" y="273" width="8" height="8" fill="#ffff00"/>
+<rect x="99" y="281" width="8" height="8" fill="#ffff00"/>
+<rect x="106" y="300" width="8" height="8" fill="#ffff00"/>
+<rect x="78" y="340" width="12" height="8" fill="#6a6ae8"/>
+<text x="84" y="378" text-anchor="middle">MIDI IN</text>
+<rect x="132" y="234" width="48" height="30" class="puce"/><text x="156" y="254" text-anchor="middle" class="s">6N138</text>
+<rect x="208" y="282" width="12" height="12" class="pin"/>
+<text x="201" y="293" text-anchor="end">VCC</text>
+<rect x="208" y="308" width="12" height="12" class="pin"/>
+<text x="201" y="319" text-anchor="end">GND</text>
+<rect x="208" y="334" width="12" height="12" class="pin"/>
+<text x="201" y="345" text-anchor="end">RX</text>
+<rect x="208" y="360" width="12" height="12" class="pin off"/>
+<text x="201" y="371" text-anchor="end" class="off">TX</text>
+<text x="391" y="28" text-anchor="middle" class="n">PRO MICRO 5 V</text>
+<rect x="330" y="56" width="122" height="336" class="pcb"/>
+<rect x="370" y="380" width="42" height="28" fill="#c8c8dc" stroke="#8a8a9a" stroke-width="2"/>
+<rect x="363" y="172" width="56" height="54" class="puce"/><text x="391" y="204" text-anchor="middle">32U4</text>
+<rect x="324" y="74" width="12" height="12" class="pin off"/>
+<text x="343" y="85" text-anchor="start" class="off">10</text>
+<rect x="446" y="74" width="12" height="12" class="pin off"/>
+<text x="439" y="85" text-anchor="end" class="off">9</text>
+<rect x="324" y="100" width="12" height="12" class="pin off"/>
+<text x="343" y="111" text-anchor="start" class="off">16</text>
+<rect x="446" y="100" width="12" height="12" class="pin off"/>
+<text x="439" y="111" text-anchor="end" class="off">8</text>
+<rect x="324" y="126" width="12" height="12" class="pin off"/>
+<text x="343" y="137" text-anchor="start" class="off">14</text>
+<rect x="446" y="126" width="12" height="12" class="pin off"/>
+<text x="439" y="137" text-anchor="end" class="off">7</text>
+<rect x="324" y="152" width="12" height="12" class="pin off"/>
+<text x="343" y="163" text-anchor="start" class="off">15</text>
+<rect x="446" y="152" width="12" height="12" class="pin off"/>
+<text x="439" y="163" text-anchor="end" class="off">6</text>
+<rect x="324" y="178" width="12" height="12" class="pin off"/>
+<text x="343" y="189" text-anchor="start" class="off">A0</text>
+<rect x="446" y="178" width="12" height="12" class="pin off"/>
+<text x="439" y="189" text-anchor="end" class="off">5</text>
+<rect x="324" y="204" width="12" height="12" class="pin off"/>
+<text x="343" y="215" text-anchor="start" class="off">A1</text>
+<rect x="446" y="204" width="12" height="12" class="pin off"/>
+<text x="439" y="215" text-anchor="end" class="off">4</text>
+<rect x="324" y="230" width="12" height="12" class="pin off"/>
+<text x="343" y="241" text-anchor="start" class="off">A2</text>
+<rect x="446" y="230" width="12" height="12" class="pin off"/>
+<text x="439" y="241" text-anchor="end" class="off">3</text>
+<rect x="324" y="256" width="12" height="12" class="pin off"/>
+<text x="343" y="267" text-anchor="start" class="off">A3</text>
+<rect x="446" y="256" width="12" height="12" class="pin"/>
+<text x="439" y="267" text-anchor="end">2</text>
+<rect x="324" y="282" width="12" height="12" class="pin"/>
+<text x="343" y="293" text-anchor="start">VCC</text>
+<rect x="446" y="282" width="12" height="12" class="pin"/>
+<text x="439" y="293" text-anchor="end">GND</text>
+<rect x="324" y="308" width="12" height="12" class="pin off"/>
+<text x="343" y="319" text-anchor="start" class="off">RST</text>
+<rect x="446" y="308" width="12" height="12" class="pin off"/>
+<text x="439" y="319" text-anchor="end" class="off">GND</text>
+<rect x="324" y="334" width="12" height="12" class="pin"/>
+<text x="343" y="345" text-anchor="start">GND</text>
+<rect x="446" y="334" width="12" height="12" class="pin"/>
+<text x="439" y="345" text-anchor="end">RXI</text>
+<rect x="324" y="360" width="12" height="12" class="pin off"/>
+<text x="343" y="371" text-anchor="start" class="off">RAW</text>
+<rect x="446" y="360" width="12" height="12" class="pin"/>
+<text x="439" y="371" text-anchor="end">TXO</text>
+<path d="M391 408V436" class="gaine"/>
+<rect x="322" y="436" width="138" height="40" class="coque"/><text x="391" y="461" text-anchor="middle">USB charger</text>
+<text x="736" y="28" text-anchor="end" class="n">CPC 6128</text>
+<rect x="548" y="42" width="188" height="86" class="coque"/>
+<rect x="554" y="47" width="176" height="6" fill="#1c1c26"/><rect x="556" y="48" width="34" height="4" fill="#ececff"/><rect x="592" y="48" width="6" height="4" fill="#ff4040"/><rect x="599" y="48" width="6" height="4" fill="#40ff80"/><rect x="606" y="48" width="6" height="4" fill="#4080ff"/>
+<rect x="556" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="566" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="556" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="566" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="556" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="566" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="556" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="566" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="586" y="108" width="62" height="10" fill="#8a8a9e"/>
+<rect x="680" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="84" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="84" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="84" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="108" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="108" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="108" width="8" height="10" fill="#c8c8dc"/>
+<rect x="714" y="58" width="16" height="62" fill="#1c1c26"/><rect x="719" y="62" width="4" height="44" fill="#00002c"/><rect x="725" y="110" width="4" height="6" fill="#ff4040"/>
+<path d="M668 128V218" stroke="#8a8a9a" stroke-width="40"/>
+<path d="M654 130V216" stroke="#5a5a6a" stroke-width="1"/>
+<path d="M661 130V216" stroke="#5a5a6a" stroke-width="1"/>
+<path d="M668 130V216" stroke="#5a5a6a" stroke-width="1"/>
+<path d="M675 130V216" stroke="#5a5a6a" stroke-width="1"/>
+<path d="M682 130V216" stroke="#5a5a6a" stroke-width="1"/>
+<rect x="600" y="218" width="136" height="184" class="puce"/>
+<rect x="594" y="256" width="12" height="12" class="pin"/>
+<text x="613" y="267">1 STROBE</text>
+<rect x="594" y="282" width="12" height="12" class="pin"/>
+<text x="613" y="293">19-26 ground</text>
+<rect x="594" y="360" width="12" height="12" class="pin"/>
+<text x="613" y="371">11 BUSY</text>
+<text x="668" y="324" text-anchor="middle" class="d">printer port</text><text x="668" y="342" text-anchor="middle" class="d">34 contacts</text>
+<path d="M324 288H221" class="halo"/>
+<path d="M324 288H221" class="fil v5" marker-end="url(#fl-cablage)"/>
+<path d="M324 340H276V314H221" class="halo"/>
+<path d="M324 340H276V314H221" class="fil gnd"/>
+<path d="M220 340H250V353H476V340H459" class="halo"/>
+<path d="M331 353H451" class="halo p"/>
+<path d="M220 340H250V353H476V340H459" class="fil rx" marker-end="url(#fl-cablage)"/>
+<path d="M458 288H594" class="halo"/>
+<path d="M458 288H594" class="fil gnd"/>
+<path d="M458 366H593" class="halo"/>
+<path d="M458 366H593" class="fil tx" marker-end="url(#fl-cablage)"/>
+<path d="M594 262H459" class="halo"/>
+<path d="M594 262H459" class="fil st" marker-end="url(#fl-cablage)"/>
+<text x="272" y="278" text-anchor="middle" class="tv5">5 V</text>
+<text x="272" y="376" text-anchor="middle" class="trx">keyboard</text><text x="272" y="393" text-anchor="middle" class="trx">notes</text>
+<rect x="500" y="253" width="54" height="18" fill="#e8d2a0"/>
+<rect x="510" y="253" width="6" height="18" fill="#e0b800"/>
+<rect x="521" y="253" width="6" height="18" fill="#8020c0"/>
+<rect x="532" y="253" width="6" height="18" fill="#7b3f14"/>
+<text x="527" y="247" text-anchor="middle" class="tst">470 Ω</text>
+<rect x="500" y="357" width="54" height="18" fill="#e8d2a0"/>
+<rect x="510" y="357" width="6" height="18" fill="#e0b800"/>
+<rect x="521" y="357" width="6" height="18" fill="#8020c0"/>
+<rect x="532" y="357" width="6" height="18" fill="#7b3f14"/>
+<text x="527" y="351" text-anchor="middle" class="ttx">470 Ω</text>
+<text x="527" y="394" text-anchor="middle" class="ttx">answer</text>
+<text x="527" y="226" text-anchor="middle" class="tst">request</text>
+</svg>
+</div><figcaption>Boards seen from above, the Pro Micro’s USB socket at the bottom. Trust the printed names: the module’s pin order changes from one model to another.</figcaption></figure>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Role</th></tr></thead>
+<tbody>
+<tr><td data-label="From" class="wrapok">Pro Micro <strong>VCC</strong></td><td data-label="To" class="wrapok">module <strong>VCC</strong></td><td data-label="Role" class="wrapok">5 V</td></tr>
+<tr><td data-label="From" class="wrapok">Pro Micro <strong>GND</strong></td><td data-label="To" class="wrapok">module <strong>GND</strong></td><td data-label="Role" class="wrapok">ground</td></tr>
+<tr><td data-label="From" class="wrapok">module <strong>RX</strong></td><td data-label="To" class="wrapok">Pro Micro <strong>RXI</strong> (0)</td><td data-label="Role" class="wrapok">the notes from the keyboard</td></tr>
+<tr><td data-label="From" class="wrapok">Pro Micro <strong>GND</strong></td><td data-label="To" class="wrapok">CPC, any pin from <strong>19 to 26</strong></td><td data-label="Role" class="wrapok">ground</td></tr>
+<tr><td data-label="From" class="wrapok">Pro Micro <strong>TXO</strong> (1)</td><td data-label="To" class="wrapok">CPC <strong>11</strong> (BUSY), through 470 Ω</td><td data-label="Role" class="wrapok">the notes, when the CPC asks for them</td></tr>
+<tr><td data-label="From" class="wrapok">CPC <strong>1</strong> (STROBE), through 470 Ω</td><td data-label="To" class="wrapok">Pro Micro <strong>2</strong></td><td data-label="Role" class="wrapok"><strong>the CPC’s request</strong></td></tr>
+</tbody></table></div>
+<p>You need a <strong>6N138</strong> MIDI module, a <strong>5 V / 16 MHz Pro Micro</strong>, two 470 Ω resistors and a connector for the printer port. <a href="https://cpc-midi.slr-ai.com/tutorial.html">The CPC-MIDI tutorial</a> shows the build step by step.</p>
+</div>
+</section>
+
+<section id="download" aria-labelledby="download-h">
+<div class="wrap">
+<h2 id="download-h">Download</h2>
+<div class="table-wrap fichiers"><table>
+<thead><tr><th scope="col">File</th><th scope="col">What it is for</th></tr></thead>
+<tbody>
+<tr><td data-label="File" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-en.dsk">cpc-wave-en.dsk</a></strong></td><td data-label="What it is for" class="wrapok">The synth disk in English, for a Gotek, a real disk or an emulator. It also comes in <a href="https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-fr.dsk">French</a> and <a href="https://github.com/ChristopheCruz/CPC-Wave/raw/main/build/cpc-wave-es.dsk">Spanish</a>.</td></tr>
+<tr><td data-label="File" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-Wave/raw/main/promicro/promicro.ino">promicro.ino</a></strong></td><td data-label="What it is for" class="wrapok">The Pro Micro firmware 3.0, to open in the Arduino IDE. It also works with MIDITEST, the CPC-MIDI program.</td></tr>
+<tr><td data-label="File" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-Wave/raw/main/promicro/promicro-v3.0.hex">promicro-v3.0.hex</a></strong></td><td data-label="What it is for" class="wrapok">The same, already compiled, for arduino-cli.</td></tr>
+</tbody></table></div>
+<p>These are the latest files in the repository (the disk shows “V4” while loading). There is no numbered release yet.</p>
+</div>
+</section>
+
+<section id="status" aria-labelledby="status-h">
+<div class="wrap">
+<h2 id="status-h">Where the project stands</h2>
+<p class="vu"><strong>It works on a real CPC 6128</strong>, sound banks, editor and chords included, since 30 December 2026.</p>
+<div class="callout"><p><strong>Some sounds still crackle.</strong> This is the next improvement to the engine. The disks and the clips on this page will follow.</p></div>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Date</th><th scope="col">Test on the real CPC</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><td data-label="Date" class="wrapok"><strong>24 Dec. 2026</strong></td><td data-label="Test on the real CPC" class="wrapok">The engine, with six demos computed beforehand</td><td data-label="Result" class="wrapok"><span class="verdict oui">Same sound</span> as the simulation</td></tr>
+<tr><td data-label="Date" class="wrapok"><strong>29 Dec. 2026</strong></td><td data-label="Test on the real CPC" class="wrapok">The synth played from a MIDI keyboard, sixteen sounds</td><td data-label="Result" class="wrapok"><span class="verdict oui">It works</span></td></tr>
+<tr><td data-label="Date" class="wrapok"><strong>30 Dec. 2026</strong></td><td data-label="Test on the real CPC" class="wrapok">The 112 sounds, the editor, the chords</td><td data-label="Result" class="wrapok"><span class="verdict oui">It works</span> but some sounds crackle</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section id="projects" aria-labelledby="projects-h">
+<div class="wrap">
+<h2 id="projects-h">More CPC projects</h2>
+<p>CPC-Wave belongs to a small family of free projects for the CPC.</p>
+<ul class="grid projets">
+<li class="card"><img src="assets/img/voisins/seq16-en.png" width="672" height="432" alt="The SEQ-16 screen: a sixteen-step pattern, on four voices" loading="lazy" decoding="async">
+<h3><a href="https://seq16.slr-ai.com/">SEQ-16</a></h3>
+<p>A 4-voice chiptune sequencer: compose your own songs on the CPC, with ready-made instruments and drums.</p>
+<p class="liens"><span class="aller" aria-hidden="true">Visit the site</span> <a href="https://github.com/ChristopheCruz/CPC-SEQ-16">The code</a></p></li>
+<li class="card"><img src="assets/img/voisins/cpc-midi.png" width="672" height="432" alt="The CPC-MIDI picture: a sun shaped like a MIDI socket, above a piano keyboard" loading="lazy" decoding="async">
+<h3><a href="https://cpc-midi.slr-ai.com/">CPC-MIDI</a></h3>
+<p>Play the CPC’s sound chip from a MIDI keyboard, with 24 chiptune sounds. CPC-Wave uses the same wiring, plus the STROBE wire.</p>
+<p class="liens"><span class="aller" aria-hidden="true">Visit the site</span> <a href="https://github.com/ChristopheCruz/CPC-MIDI">The code</a></p></li>
+<li class="card"><img src="assets/img/voisins/cpc-disk-en.png" width="672" height="432" alt="The CPC DISK screen: the files of a disk and their contents" loading="lazy" decoding="async">
+<h3><a href="https://github.com/ChristopheCruz/CPC-DISK">CPC DISK</a></h3>
+<p>A disk editor for your PC: it opens and edits .dsk images, and prepares the USB stick of a Gotek.</p>
+<p class="liens"><span class="aller" aria-hidden="true">See the project</span> <a href="https://seq16.slr-ai.com/#pc">Overview</a></p></li>
+</ul>
+</div>
+</section>
+
+<section id="dev" aria-labelledby="dev-h">
+<div class="wrap">
+<h2 id="dev-h">For developers</h2>
+<p>The synth is written in Z80 assembly (<a href="https://github.com/EdouardBERGE/rasm">rasm</a>). Python programs build the wavetables and lay out the engine in slices of 64 µs, so that every point leaves on time. The code is commented in French.</p>
+<pre>RASM=/path/to/rasm ./build.sh
+
+python tools/test_moteur.py
+python tools/test_ensemble.py</pre>
+<p>The tests compare the simulated Z80 with a separate model, point by point. The disks also run in Caprice32, with the original ROMs. Everything is explained in <a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/README.md#dev">the README</a>.</p>
+<div class="thanks">
+<div><h3>Documents</h3>
+<ul>
+<li><a href="guide.html">User guide</a></li>
+<li><a href="settings.html">The editor’s settings</a></li>
+<li><a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/docs/moteur.md">The sound engine (in French)</a></li>
+<li><a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/docs/liaison.md">The link with the Pro Micro (in French)</a></li>
+<li><a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/docs/essai.md">The tests on the real CPC (in French)</a></li>
+</ul>
+</div>
+<div><h3>Tools and sources</h3>
+<ul>
+<li><a href="https://github.com/EdouardBERGE/rasm">rasm</a>, the Z80 assembler</li>
+<li><a href="https://github.com/ColinPitrat/caprice32">Caprice32</a>, the emulator used for the tests</li>
+<li><a href="https://www.cpcwiki.eu/index.php/PSG">CPCWiki</a>, the sound chip</li>
+<li><a href="OFL-PressStart2P.txt">Press Start 2P</a> and <a href="OFL-VT323.txt">VT323</a> fonts, OFL license</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>Made with <span class="heart" aria-label="love">♥</span> for the CPC · <a href="https://github.com/ChristopheCruz/CPC-Wave">CPC-Wave on GitHub</a></p>
+<p><strong>More CPC projects:</strong> <a href="https://seq16.slr-ai.com/">SEQ-16</a>, the chiptune sequencer · <a href="https://cpc-midi.slr-ai.com/">CPC-MIDI</a>, the MIDI interface · <a href="https://github.com/ChristopheCruz/CPC-DISK">CPC DISK</a>, the disk editor</p>
+<p>CPC-Wave is released under the <a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/LICENSE">MIT license</a>. The idea comes from wavetable synths such as Serum, a product of Xfer Records; this project is not connected with them and contains nothing from their software. Amstrad, Schneider, CPC and Arduino are trademarks of their respective owners.</p>
+</div>
+</footer>
+</body>
+</html>

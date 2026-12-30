@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPC-Wave · User guide</title>
+<meta name="description" content="The CPC-Wave user guide: the hardware, the disk on a Gotek, playing from a MIDI keyboard or from the CPC’s keys, chords, the editor, saving sounds and fixing problems.">
+<meta name="theme-color" content="#000080">
+<link rel="canonical" href="https://christophecruz.github.io/CPC-Wave/guide.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://christophecruz.github.io/CPC-Wave/guide.html">
+<meta property="og:site_name" content="CPC-Wave">
+<meta property="og:title" content="CPC-Wave · User guide">
+<meta property="og:description" content="The CPC-Wave user guide: the hardware, the disk on a Gotek, playing from a MIDI keyboard or from the CPC’s keys, chords, the editor, saving sounds and fixing problems.">
+<meta property="og:image" content="https://christophecruz.github.io/CPC-Wave/assets/img/og-cpc-wave.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The CPC-Wave picture: a sea of waves under a setting sun">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://christophecruz.github.io/CPC-Wave/guide.html">
+<link rel="alternate" hreflang="fr" href="https://christophecruz.github.io/CPC-Wave/fr/guide.html">
+<link rel="alternate" hreflang="es" href="https://christophecruz.github.io/CPC-Wave/es/guia.html">
+<link rel="alternate" hreflang="x-default" href="https://christophecruz.github.io/CPC-Wave/guide.html">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/PressStart2P-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script>document.documentElement.className+=" js";</script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="logo" href="index.html" aria-label="CPC-Wave, home page">CPC<span>-</span>Wave</a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav aria-label="Main" class="nav-wrap">
+<ul class="nav" id="nav"><li><a href="index.html#sounds">Listen</a></li><li><a href="index.html#wiring">Wiring</a></li><li><a href="index.html#download">Download</a></li><li><a href="guide.html" aria-current="page">User guide</a></li><li><a href="settings.html">Settings</a></li><li><a href="index.html#projects">More projects</a></li></ul>
+</nav>
+<ul class="langs" aria-label="Language"><li><span aria-current="true" title="English">EN</span></li><li><a href="fr/guide.html" hreflang="fr" lang="fr" title="Français" aria-label="Français">FR</a></li><li><a href="es/guia.html" hreflang="es" lang="es" title="Español" aria-label="Español">ES</a></li></ul>
+</div>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="hero court" aria-labelledby="top-title">
+<div class="wrap">
+<p class="tag">CPC-WAVE, STEP BY STEP</p>
+<h1 id="top-title">User guide</h1>
+<p class="lead">CPC-Wave is a synthesizer for the Amstrad CPC 6128. You play it with a MIDI keyboard, or with the CPC’s own keys.</p>
+<nav aria-label="Contents"><ul class="toc"><li><a href="#1-the-hardware">1. The hardware</a></li><li><a href="#2-updating-the-pro-micro">2. Updating the Pro Micro</a></li><li><a href="#3-putting-the-disk-on-a-gotek">3. Putting the disk on a Gotek</a></li><li><a href="#4-starting">4. Starting</a></li><li><a href="#5-choosing-a-sound">5. Choosing a sound</a></li><li><a href="#6-playing-from-the-midi-keyboard">6. Playing from the MIDI keyboard</a></li><li><a href="#7-playing-chords">7. Playing chords</a></li><li><a href="#8-playing-with-the-cpcs-keys">8. Playing with the CPC’s keys</a></li><li><a href="#9-editing-a-sound">9. Editing a sound</a></li><li><a href="#10-saving-a-sound">10. Saving a sound</a></li><li><a href="#11-the-screen">11. The screen</a></li><li><a href="#12-if-it-does-not-work">12. If it does not work</a></li></ul></nav>
+</div>
+</section>
+
+<section class="doc" aria-label="User guide">
+<div class="wrap">
+<figure class="crt-fig"><div class="crt"><img src="img/jeu-en.png" width="1032" height="672" alt="The synth while playing" loading="lazy" decoding="async"></div></figure>
+<h2 id="1-the-hardware">1. The hardware</h2>
+<ul>
+<li>A CPC 6128: the 128K are required.</li>
+<li>The <a href="https://cpc-midi.slr-ai.com/tutorial.html">CPC-MIDI</a> build: a MIDI module and a Pro Micro, on the printer port.</li>
+<li><strong>The STROBE wire is required here:</strong> printer port pin 1, a 470 Ω resistor, Pro Micro pin 2. MIDITEST could do without it.</li>
+</ul>
+<p>Without this build the synth still works: the CPC’s keys play the notes.</p>
+<h2 id="2-updating-the-pro-micro">2. Updating the Pro Micro</h2>
+<p><strong>Chords from the MIDI keyboard need version 3.0.</strong> With 2.0 everything else works, but a chord sound plays only one note at a time. MIDITEST works with both.</p>
+<ol class="steps">
+<li>Connect the Pro Micro to the PC by USB.</li>
+<li>Open <a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/promicro/promicro.ino">promicro/promicro.ino</a> in the Arduino IDE.</li>
+<li>In <strong>Tools</strong>, select the <strong>Arduino Leonardo</strong> board and its port.</li>
+<li>Click <strong>Upload</strong>.</li>
+<li>Open the serial monitor and type <code>c</code>. The answer must start with <code>CPC-MIDI v3.0</code>.</li>
+</ol>
+<p>With <code>arduino-cli</code>, replace COM10 with your port:</p>
+<pre>arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro/promicro-v3.0.hex</pre>
+<p>If the IDE cannot see the board, connect RST to GND twice in a row: it then waits for a program for 8 seconds.</p>
+<h2 id="3-putting-the-disk-on-a-gotek"><span id="gotek"></span>3. Putting the disk on a Gotek</h2>
+<p>The disk comes in three languages: <code>cpc-wave-en.dsk</code>, <code>cpc-wave-fr.dsk</code> and <code>cpc-wave-es.dsk</code>.</p>
+<p>With the HxC firmware, the Gotek remembers <strong>where</strong> each image is on the USB stick, not its name. If you replace an image with another of the same name, reading becomes unpredictable: one program may work and another may not (<a href="https://github.com/keirf/flashfloppy/wiki/Image-Navigation-Modes">explanation</a>).</p>
+<ol class="steps">
+<li>Copy the disk to the stick <strong>under a new name</strong>, without overwriting the old one.</li>
+<li>On the CPC, open the HxC loader: <code>RUN"HXC</code>.</li>
+<li>Choose a slot with Ctrl + left or right arrow.</li>
+<li>Go to the new image and press SPACE.</li>
+<li>Press ESC, then Y when it asks “Save ?”.</li>
+</ol>
+<p>If you did replace an image, repeat steps 2 to 5 before using it.</p>
+<h2 id="4-starting">4. Starting</h2>
+<ol class="steps">
+<li>Power the Pro Micro.</li>
+<li>Type <code>RUN"WAVE</code>. The picture below appears, then the synth, after about twenty seconds. The version number is at the top right, and a bar moves along under the picture.</li>
+<li>Look at the <strong>MIDI</strong> light, at the top right. It fills in as soon as the Pro Micro answers.</li>
+</ol>
+<figure class="crt-fig"><div class="crt"><img src="img/chargement-en.png" width="640" height="400" alt="The loading screen" loading="lazy" decoding="async"></div></figure>
+<p>If a file cannot be read, the loader tries four times, then shows its name and the error. On a Gotek, select the image again (<a href="#gotek">part 3</a>).</p>
+<p>Until the Pro Micro receives something from the MIDI keyboard, it plays C, E, G every 4 seconds. This is normal, and a handy way to check the wiring.</p>
+<h2 id="5-choosing-a-sound">5. Choosing a sound</h2>
+<p>The synth has <strong>112 ready-to-use sounds</strong>, in seven banks of sixteen. The eighth bank is for yours.</p>
+<div class="table-wrap reglages"><table>
+<thead><tr><th scope="col">Key</th><th scope="col">Bank</th><th scope="col">MIDI programs</th></tr></thead>
+<tbody>
+<tr><td data-label="Key" class="wrapok">f1</td><td data-label="Bank" class="wrapok">Essentials</td><td data-label="MIDI programs" class="wrapok">1 to 16</td></tr>
+<tr><td data-label="Key" class="wrapok">f2</td><td data-label="Bank" class="wrapok">Basses</td><td data-label="MIDI programs" class="wrapok">17 to 32</td></tr>
+<tr><td data-label="Key" class="wrapok">f3</td><td data-label="Bank" class="wrapok">Leads</td><td data-label="MIDI programs" class="wrapok">33 to 48</td></tr>
+<tr><td data-label="Key" class="wrapok">f4</td><td data-label="Bank" class="wrapok">Pads</td><td data-label="MIDI programs" class="wrapok">49 to 64</td></tr>
+<tr><td data-label="Key" class="wrapok">f5</td><td data-label="Bank" class="wrapok">Keys</td><td data-label="MIDI programs" class="wrapok">65 to 80</td></tr>
+<tr><td data-label="Key" class="wrapok">f6</td><td data-label="Bank" class="wrapok">Voices, FX</td><td data-label="MIDI programs" class="wrapok">81 to 96</td></tr>
+<tr><td data-label="Key" class="wrapok">f7</td><td data-label="Bank" class="wrapok">Chords</td><td data-label="MIDI programs" class="wrapok">97 to 112</td></tr>
+<tr><td data-label="Key" class="wrapok">f8</td><td data-label="Bank" class="wrapok">User</td><td data-label="MIDI programs" class="wrapok">113 to 128</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>On the CPC:</strong> f1 to f8 (the numeric keypad) select the bank, TAB goes to the next one, ↑ and ↓ select the sound.</li>
+<li><strong>On the MIDI keyboard:</strong> programs 1 to 128.</li>
+</ul>
+<p>The full list, with what the wheel does on each sound: <a href="index.html#sounds">the 112 sounds</a>.</p>
+<h2 id="6-playing-from-the-midi-keyboard">6. Playing from the MIDI keyboard</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Gesture</th><th scope="col">Effect</th></tr></thead>
+<tbody>
+<tr><td data-label="Gesture" class="wrapok">A key</td><td data-label="Effect" class="wrapok">The note. The harder you play, the louder the sound, and often the brighter.</td></tr>
+<tr><td data-label="Gesture" class="wrapok">A second key without releasing the first</td><td data-label="Effect" class="wrapok">The new note takes over. Some sounds glide from one to the other.</td></tr>
+<tr><td data-label="Gesture" class="wrapok">Pitch wheel</td><td data-label="Effect" class="wrapok">Two semitones up or down.</td></tr>
+<tr><td data-label="Gesture" class="wrapok">Modulation wheel</td><td data-label="Effect" class="wrapok">Opens the filter, changes the wave or adds vibrato, depending on the sound.</td></tr>
+<tr><td data-label="Gesture" class="wrapok">Pedal</td><td data-label="Effect" class="wrapok">Holds the notes.</td></tr>
+</tbody></table></div>
+<p>Releasing the last key stops the sound, even if others are still held. Chords are the exception: each note has its own voice there.</p>
+<p>If your keyboard has knobs, they work too: volume (controller 7), resonance (71), release (72), attack (73), filter cutoff (74). All MIDI channels are received.</p>
+<h2 id="7-playing-chords">7. Playing chords</h2>
+<figure class="crt-fig"><div class="crt"><img src="img/accords-en.png" width="1032" height="672" alt="Three voices, three notes" loading="lazy" decoding="async"></div></figure>
+<p>The sounds of bank 7 play <strong>up to three notes at once</strong>, one per channel of the sound chip. A fourth key takes the place of the oldest note.</p>
+<p>These sounds are simpler than the others: square waves, with no wavetables and no filter. They have their envelope, a vibrato, a short repeating pattern, a pitch jump at the start and noise on the attack.</p>
+<h2 id="8-playing-with-the-cpcs-keys">8. Playing with the CPC’s keys</h2>
+<ul>
+<li><strong>Bottom row of the keyboard:</strong> the white notes, starting from a C. The row just above plays the black ones.</li>
+<li><strong>Row under the digits:</strong> the next octave. The digits play the black notes.</li>
+<li><strong>← and →:</strong> one octave down, one octave up.</li>
+<li><strong>SPACE:</strong> silences the sound.</li>
+<li><strong>ESC:</strong> quits. The synth asks first: ESC again restarts the CPC, SPACE stays.</li>
+</ul>
+<h2 id="9-editing-a-sound">9. Editing a sound</h2>
+<figure class="crt-fig"><div class="crt"><img src="img/reglages-en.png" width="1032" height="672" alt="The editor, filter page" loading="lazy" decoding="async"></div></figure>
+<p><strong>RETURN</strong> opens the editor on the current sound. You can keep playing: every change is heard at once.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Key</th><th scope="col">Effect</th></tr></thead>
+<tbody>
+<tr><td data-label="Key" class="wrapok">↑ ↓</td><td data-label="Effect" class="wrapok">select a setting</td></tr>
+<tr><td data-label="Key" class="wrapok">← →</td><td data-label="Effect" class="wrapok">change its value; faster if you hold the key</td></tr>
+<tr><td data-label="Key" class="wrapok">f1 to f7, or TAB</td><td data-label="Effect" class="wrapok">change page (f1 to f5 for a chord sound)</td></tr>
+<tr><td data-label="Key" class="wrapok">ESC</td><td data-label="Effect" class="wrapok">close the editor</td></tr>
+</tbody></table></div>
+<p>A star after the name is a reminder that the sound has changed. It stays that way until you select another one.</p>
+<p>Every setting is explained in <a href="settings.html">the editor’s settings</a>.</p>
+<h2 id="10-saving-a-sound">10. Saving a sound</h2>
+<figure class="crt-fig"><div class="crt"><img src="img/enregistrer-en.png" width="1032" height="672" alt="The “Sound” page" loading="lazy" decoding="async"></div></figure>
+<ol class="steps">
+<li>Keep the synth’s disk in drive A. It must not be write-protected.</li>
+<li>In the editor, go to the last page (<strong>f7</strong>, or <strong>f5</strong> for a chord sound).</li>
+<li>To change the name, press RETURN on the first line, type, then RETURN. Ten letters at most.</li>
+<li>Choose a <strong>slot</strong>, from 1 to 16. The line below shows what is already there, and will be replaced.</li>
+<li>Go to <strong>Save</strong> and press RETURN.</li>
+</ol>
+<p>The sound stops for three to six seconds while the disk is written. The message “Saved!” confirms it. The sound is now in bank 8, and will be there next time you start.</p>
+<p>The original sounds never change. <strong>Undo edits</strong> cancels your changes.</p>
+<p>To take your sounds to a new version of the synth, copy the file <code>USER.BNK</code> from one disk to the other.</p>
+<h2 id="11-the-screen">11. The screen</h2>
+<ul>
+<li><strong>Osc A, Osc B:</strong> the frame read by each oscillator. It changes as the sound moves through its waves.</li>
+<li><strong>Filter:</strong> what goes through, from low on the left to high on the right. The bump is the resonance.</li>
+<li><strong>Vol, Env, LFO:</strong> the volume, the second envelope and the LFO, one over the other.</li>
+<li><strong>Output:</strong> the wave sent to the chip.</li>
+<li><strong>Voice 1, 2, 3:</strong> for a chord sound, the square wave of each voice; their volumes are in the fourth frame.</li>
+<li><strong>Piano:</strong> the notes being played.</li>
+</ul>
+<h2 id="12-if-it-does-not-work">12. If it does not work</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">What you see</th><th scope="col">What to check</th></tr></thead>
+<tbody>
+<tr><td data-label="What you see" class="wrapok">“This file cannot be read or is damaged.”</td><td data-label="What to check" class="wrapok">On an HxC Gotek, select the image again (<a href="#gotek">part 3</a>).</td></tr>
+<tr><td data-label="What you see" class="wrapok">The MIDI light stays empty</td><td data-label="What to check" class="wrapok">Is the Pro Micro powered? Does it have version 3.0? Is the STROBE wire connected?</td></tr>
+<tr><td data-label="What you see" class="wrapok">The light is on, but there are no notes</td><td data-label="What to check" class="wrapok">Does the RX light of the Pro Micro blink when you play? If not, look at the MIDI module or its cable.</td></tr>
+<tr><td data-label="What you see" class="wrapok">A chord sound plays only one note</td><td data-label="What to check" class="wrapok">The Pro Micro still has version 2.0 (<a href="#2-updating-the-pro-micro">part 2</a>).</td></tr>
+<tr><td data-label="What you see" class="wrapok">“Protected” when saving</td><td data-label="What to check" class="wrapok">Remove the write protection of the disk, or of the image on the USB stick.</td></tr>
+<tr><td data-label="What you see" class="wrapok">“No disk”</td><td data-label="What to check" class="wrapok">Drive A is empty, or no image is selected on the Gotek.</td></tr>
+<tr><td data-label="What you see" class="wrapok">“No USER.BNK”</td><td data-label="What to check" class="wrapok">This is not the synth’s disk.</td></tr>
+<tr><td data-label="What you see" class="wrapok">“Disk error”</td><td data-label="What to check" class="wrapok">Writing failed. Try again, or use a copy of the disk.</td></tr>
+<tr><td data-label="What you see" class="wrapok">“This program needs a 128K CPC (6128).”</td><td data-label="What to check" class="wrapok">The program does not run on a 464 or a 664.</td></tr>
+</tbody></table></div>
+<p>To make sure of the STROBE wire: while the synth is running, type <code>c</code> several times in the serial monitor. The number of pulses (<code>impulsions</code>) must go up.</p>
+</div>
+</section>
+
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>Made with <span class="heart" aria-label="love">♥</span> for the CPC · <a href="https://github.com/ChristopheCruz/CPC-Wave">CPC-Wave on GitHub</a></p>
+<p><strong>More CPC projects:</strong> <a href="https://seq16.slr-ai.com/">SEQ-16</a>, the chiptune sequencer · <a href="https://cpc-midi.slr-ai.com/">CPC-MIDI</a>, the MIDI interface · <a href="https://github.com/ChristopheCruz/CPC-DISK">CPC DISK</a>, the disk editor</p>
+<p>CPC-Wave is released under the <a href="https://github.com/ChristopheCruz/CPC-Wave/blob/main/LICENSE">MIT license</a>. The idea comes from wavetable synths such as Serum, a product of Xfer Records; this project is not connected with them and contains nothing from their software. Amstrad, Schneider, CPC and Arduino are trademarks of their respective owners.</p>
+</div>
+</footer>
+</body>
+</html>

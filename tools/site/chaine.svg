@@ -1,0 +1,33 @@
+<svg viewBox="0 0 774 330">
+<defs><marker id="fl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0H2V1H4V2H6V3H8V5H6V6H4V7H2V8H0z" fill="context-stroke"/></marker></defs>
+<path d="M144 117H186V136" class="fil tx"/>
+<path d="M144 181H186V162" class="fil tx"/>
+<path d="M200 149H219" class="fil tx" marker-end="url(#fl)"/>
+<path d="M348 149H371" class="fil tx" marker-end="url(#fl)"/>
+<path d="M482 149H503" class="fil tx" marker-end="url(#fl)"/>
+<path d="M626 149H649" class="fil tx" marker-end="url(#fl)"/>
+<path d="M144 245H649" class="fil v5" marker-end="url(#fl)"/>
+<path d="M144 297H649" class="fil gnd" marker-end="url(#fl)"/>
+<path d="M220 38H84V91" class="fil rx mod" marker-end="url(#fl)"/>
+<path d="M427 64V120" class="fil rx mod" marker-end="url(#fl)"/>
+<path d="M565 64V120" class="fil rx mod" marker-end="url(#fl)"/>
+<rect x="220" y="12" width="406" height="52" class="puce"/>
+<text x="423" y="33" text-anchor="middle" class="n bouge">CE QUI BOUGE</text>
+<text x="423" y="53" text-anchor="middle" class="d">2 enveloppes, LFO, molettes, force de frappe</text>
+<rect x="24" y="92" width="120" height="50" class="pcb"/>
+<text x="84" y="113" text-anchor="middle" class="n">OSC A</text><text x="84" y="132" text-anchor="middle">table d'ondes</text>
+<rect x="24" y="156" width="120" height="50" class="pcb"/>
+<text x="84" y="177" text-anchor="middle" class="n">OSC B</text><text x="84" y="196" text-anchor="middle">table d'ondes</text>
+<circle cx="186" cy="149" r="14" class="puce rond"/><text x="186" y="155" text-anchor="middle">+</text>
+<rect x="220" y="121" width="128" height="56" class="pcb"/>
+<text x="284" y="145" text-anchor="middle" class="n">SATURATION</text><text x="284" y="165" text-anchor="middle">quatre formes</text>
+<rect x="372" y="121" width="110" height="56" class="pcb"/>
+<text x="427" y="145" text-anchor="middle" class="n">FILTRE</text><text x="427" y="165" text-anchor="middle">résonant</text>
+<rect x="504" y="121" width="122" height="56" class="pcb"/>
+<text x="565" y="145" text-anchor="middle" class="n">16 NIVEAUX</text><text x="565" y="165" text-anchor="middle">de volume</text>
+<rect x="24" y="226" width="120" height="38" class="pcb"/><text x="84" y="250" text-anchor="middle" class="n">SOUS-BASSE</text>
+<rect x="24" y="278" width="120" height="38" class="pcb"/><text x="84" y="302" text-anchor="middle" class="n">BRUIT</text>
+<rect x="650" y="92" width="100" height="224" class="puce"/>
+<text x="700" y="114" text-anchor="middle" class="n">LA PUCE</text>
+<text x="700" y="154" text-anchor="middle" class="ttx">voie B</text><text x="700" y="250" text-anchor="middle" class="tv5">voie A</text><text x="700" y="302" text-anchor="middle">voie C</text>
+</svg>

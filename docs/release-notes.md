@@ -1,6 +1,6 @@
-# CPC-WAVE 1.0
+# CPC-Wave 1.0
 
-*Notes de publication, prêtes mais pas encore publiées : elles attendent l'[essai n° 3](essai.md) sur un vrai CPC.*
+*Notes de publication, pas encore publiées. Le programme marche sur un vrai CPC ([essai n° 3](essai.md)). La ligne « Known issue » sera à retirer quand les sons ne grésilleront plus.*
 
 ## English
 
@@ -15,6 +15,8 @@ A wavetable synthesizer for the Amstrad CPC 6128, played from a MIDI keyboard or
 **You need** a CPC 6128 and, for MIDI, the [CPC-MIDI](https://cpc-midi.slr-ai.com/tutorial.html) build with the STROBE wire. Put version 3.0 of the firmware in the Pro Micro: it is required for chords, and MIDITEST still works with it.
 
 **To start:** copy `cpc-wave-en.dsk` to your Gotek or to a real disk, then type `RUN"WAVE`. On a Gotek with the HxC firmware, always give a new disk image a new name.
+
+**Known issue:** some sounds crackle. This is being improved.
 
 The [user guide](guide.md) explains the rest.
 
@@ -32,6 +34,8 @@ Un synthé à tables d'ondes pour l'Amstrad CPC 6128, joué au clavier MIDI ou a
 
 **Pour commencer :** copie `cpc-wave-fr.dsk` sur ton Gotek ou sur une vraie disquette, puis tape `RUN"WAVE`. Sur un Gotek avec le firmware HxC, donne toujours un nouveau nom à une nouvelle image.
 
+**Défaut connu :** des sons grésillent. C'est en cours d'amélioration.
+
 Le [mode d'emploi](guide.fr.md) explique le reste.
 
 ## Español
@@ -47,5 +51,7 @@ Un sintetizador de tablas de ondas para el Amstrad CPC 6128, tocado con un tecla
 **Necesitas** un CPC 6128 y, para el MIDI, el montaje de [CPC-MIDI](https://cpc-midi.slr-ai.com/es/tutorial.html) con el cable STROBE. Pon la versión 3.0 del firmware en el Pro Micro: hace falta para los acordes, y MIDITEST sigue funcionando con ella.
 
 **Para empezar:** copia `cpc-wave-es.dsk` en tu Gotek o en un disco real y escribe `RUN"WAVE`. En un Gotek con el firmware HxC, da siempre un nombre nuevo a cada imagen nueva.
+
+**Defecto conocido:** algunos sonidos chisporrotean. Se está mejorando.
 
 La [guía de uso](guide.es.md) explica el resto.

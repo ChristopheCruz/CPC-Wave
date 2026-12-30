@@ -2,7 +2,7 @@
 
 [English](guide.md) · [Français](guide.fr.md) · **Español**
 
-CPC-WAVE es un sintetizador para el Amstrad CPC 6128. Se toca con un teclado MIDI o con las teclas del CPC.
+CPC-Wave es un sintetizador para el Amstrad CPC 6128. Se toca con un teclado MIDI o con las teclas del CPC.
 
 ![El sintetizador mientras se toca](img/jeu-es.png)
 
